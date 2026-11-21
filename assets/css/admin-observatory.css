@@ -1,0 +1,143 @@
+/**
+ * Rankit Agent Ready · Styles du sous-bloc "Et partager anonymement"
+ * v0.9.986 — placé sous la checkbox analytics_enabled dans l'onglet Configuration.
+ *
+ * Le sous-bloc est toujours visible mais bascule entre deux états selon
+ * l'état du tracking analytics local. Le toggle live est géré côté JS
+ * (admin-observatory.js) — ce CSS ne définit que les deux apparences.
+ */
+
+.rankagre-share-suboption {
+    margin-top: 14px;
+    margin-bottom: 8px;
+    background: linear-gradient(135deg, #f0f6fc 0%, #f7fafd 100%);
+    border: 1px solid #c5d9eb;
+    border-left: 4px solid #2271b1;
+    border-radius: 6px;
+    padding: 14px 16px;
+    position: relative;
+    max-width: 720px;
+    transition: opacity 0.2s, filter 0.2s;
+}
+
+.rankagre-share-suboption.rankagre-suboption-disabled {
+    opacity: 0.55;
+    filter: grayscale(0.6);
+    background: #fafafa;
+    border-color: #dcdcde;
+    border-left-color: #dcdcde;
+}
+
+.rankagre-share-suboption.rankagre-suboption-disabled input[type="checkbox"],
+.rankagre-share-suboption.rankagre-suboption-disabled .rankagre-share-label,
+.rankagre-share-suboption.rankagre-suboption-disabled .rankagre-share-label-text {
+    cursor: not-allowed;
+}
+
+.rankagre-share-flag {
+    position: absolute;
+    top: -9px;
+    right: 14px;
+    background: #2271b1;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 2px 8px;
+    border-radius: 3px;
+    line-height: 14px;
+}
+
+.rankagre-share-suboption.rankagre-suboption-disabled .rankagre-share-flag {
+    background: #787c82;
+}
+
+.rankagre-share-label {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    cursor: pointer;
+    margin: 0;
+}
+
+.rankagre-share-label input[type="checkbox"] {
+    margin: 1px 0 0 0;
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    cursor: pointer;
+}
+
+.rankagre-share-label-text {
+    font-weight: 600;
+    color: #1d2327;
+    font-size: 13px;
+}
+
+.rankagre-share-desc {
+    margin: 8px 0 0 26px;
+    color: #50575e;
+    font-size: 12.5px;
+    line-height: 1.55;
+}
+
+.rankagre-share-desc strong {
+    color: #1d2327;
+    font-weight: 600;
+}
+
+.rankagre-share-stats {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 10px;
+    margin-left: 26px;
+    padding: 3px 9px;
+    background: rgba(34, 113, 177, 0.1);
+    color: #2271b1;
+    border-radius: 11px;
+    font-size: 11.5px;
+    font-weight: 600;
+}
+
+.rankagre-share-stats svg {
+    vertical-align: 0;
+}
+
+.rankagre-share-locked {
+    margin: 8px 0 0 26px;
+    font-size: 11.5px;
+    color: #b26200;
+    display: flex;
+    align-items: flex-start;
+    gap: 5px;
+    font-style: italic;
+    line-height: 1.5;
+}
+
+.rankagre-share-locked svg {
+    color: #b26200;
+    margin-top: 2px;
+    flex-shrink: 0;
+}
+
+.rankagre-share-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-top: 12px;
+    margin-left: 26px;
+    color: #2271b1;
+    text-decoration: none;
+    font-size: 12.5px;
+    font-weight: 500;
+}
+
+.rankagre-share-link:hover {
+    text-decoration: underline;
+}
+
+.rankagre-share-link svg {
+    vertical-align: 0;
+}

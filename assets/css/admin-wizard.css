@@ -1,0 +1,55 @@
+/* Rankit Agent Ready — admin-wizard styles. Enqueued with wp_enqueue_style(). */
+/* from class-wizard.php */
+.rankagre-wizard-wrap { max-width: 760px; margin: 40px auto; padding: 0 20px; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+.rankagre-wizard-header { text-align: center; margin-bottom: 30px; }
+.rankagre-wizard-logo { display: inline-flex; align-items: center; gap: 10px; margin-bottom: 8px; color: #1d4ed8; }
+.rankagre-wizard-logo svg { width: 32px; height: 32px; flex-shrink: 0; }
+.rankagre-wizard-logo-text { font-size: 18px; font-weight: 600; color: #1d2327; }
+.rankagre-wizard-tagline { font-size: 13px; color: #787c82; margin: 0; }
+.rankagre-wizard-progress { display: flex; align-items: flex-start; gap: 0; margin: 30px 0; padding: 0; list-style: none; }
+.rankagre-wizard-progress-item { flex: 1; position: relative; text-align: center; padding: 0 10px; display: flex; flex-direction: column; align-items: center; }
+.rankagre-wizard-progress-num { width: 32px; height: 32px; border-radius: 50%; background: #f0f0f1; color: #787c82; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; margin-bottom: 8px; transition: all 200ms ease; position: relative; z-index: 2; }
+.rankagre-wizard-progress-label { font-size: 11px; color: #787c82; font-weight: 500; line-height: 1.4; }
+.rankagre-wizard-progress-item.is-active .rankagre-wizard-progress-num { background: #1d4ed8; color: #fff; box-shadow: 0 0 0 4px rgba(29, 78, 216, 0.15); }
+.rankagre-wizard-progress-item.is-active .rankagre-wizard-progress-label { color: #1d2327; font-weight: 600; }
+.rankagre-wizard-progress-item.is-done .rankagre-wizard-progress-num { background: #16a34a; color: #fff; }
+.rankagre-wizard-progress-item.is-done .rankagre-wizard-progress-label { color: #15803d; }
+.rankagre-wizard-progress-item:not(:last-child)::after { content: ''; position: absolute; top: 15px; left: calc(50% + 16px); right: calc(-50% + 16px); height: 2px; background: #f0f0f1; z-index: 1; }
+.rankagre-wizard-progress-item.is-done:not(:last-child)::after { background: #16a34a; }
+.rankagre-wizard-card { background: #fff; border: 1px solid #dcdcde; border-radius: 12px; padding: 32px 36px; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04); }
+.rankagre-wizard-card h1 { font-size: 22px; font-weight: 600; color: #1d2327; margin: 0 0 8px; }
+.rankagre-wizard-card .lead { font-size: 14px; color: #50575e; line-height: 1.6; margin: 0 0 20px; }
+.rankagre-wizard-actions { display: flex; align-items: center; gap: 12px; margin-top: 26px; padding-top: 20px; border-top: 1px solid #f0f0f1; flex-wrap: wrap; }
+.rankagre-wizard-btn-primary { display: inline-flex; align-items: center; gap: 6px; padding: 10px 20px; background: #1d4ed8; color: #fff; border: 1px solid #1e40af; border-radius: 6px; font-size: 14px; font-weight: 600; cursor: pointer; text-decoration: none; transition: background 150ms ease; }
+.rankagre-wizard-btn-primary:hover, .rankagre-wizard-btn-primary:focus { background: #1e40af; color: #fff; box-shadow: 0 0 0 2px #c7d7fc; outline: none; }
+.rankagre-wizard-btn-secondary { display: inline-flex; align-items: center; gap: 6px; padding: 9px 16px; background: transparent; color: #50575e; border: 1px solid #c3c4c7; border-radius: 6px; font-size: 13px; font-weight: 500; cursor: pointer; text-decoration: none; }
+.rankagre-wizard-btn-secondary:hover, .rankagre-wizard-btn-secondary:focus { background: #f6f7f7; color: #1d2327; outline: none; }
+.rankagre-wizard-btn-skip { color: #787c82; font-size: 12px; text-decoration: underline; margin-left: auto; cursor: pointer; background: none; border: none; padding: 4px 0; font-family: inherit; }
+.rankagre-wizard-btn-skip:hover { color: #50575e; }
+.rankagre-wizard-success { background: #16a34a; color: #fff; padding: 14px 18px; border-radius: 8px; margin-bottom: 20px; display: flex; align-items: center; gap: 10px; }
+.rankagre-wizard-success svg { width: 20px; height: 20px; flex-shrink: 0; }
+.rankagre-wizard-diag-grid { display: grid; gap: 8px; margin: 16px 0; }
+.rankagre-wizard-diag-item { display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: #f6f7f7; border-radius: 6px; font-size: 13px; }
+.rankagre-wizard-diag-icon { width: 20px; height: 20px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 11px; font-weight: 700; }
+.rankagre-wizard-diag-icon.ok { background: #dcfce7; color: #15803d; }
+.rankagre-wizard-diag-icon.warn { background: #fef3c7; color: #92400e; }
+.rankagre-wizard-diag-icon.error { background: #fee2e2; color: #991b1b; }
+.rankagre-wizard-diag-label { flex: 1; color: #1d2327; }
+.rankagre-wizard-diag-value { font-family: Consolas, monospace; font-size: 12px; color: #50575e; }
+.rankagre-wizard-pref-block { background: #f5f9ff; border: 1px solid #cdddf3; border-radius: 8px; padding: 16px 18px; margin-bottom: 14px; }
+.rankagre-wizard-pref-title { font-size: 14px; font-weight: 600; color: #0c2c5e; margin: 0 0 6px; }
+.rankagre-wizard-pref-desc { font-size: 12px; color: #4b6285; margin: 0 0 10px; line-height: 1.5; }
+.rankagre-wizard-pref-options label { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 6px; font-size: 13px; color: #1d2327; cursor: pointer; }
+.rankagre-wizard-pref-options input[type="radio"], .rankagre-wizard-pref-options input[type="checkbox"] { margin-top: 3px; flex-shrink: 0; }
+.rankagre-wizard-pref-recommended { font-size: 11px; color: #15803d; font-weight: 600; margin-left: 4px; }
+.rankagre-wizard-summary-list { list-style: none; padding: 0; margin: 16px 0; }
+.rankagre-wizard-summary-list li { padding: 8px 12px; background: #f6f7f7; border-radius: 5px; margin-bottom: 6px; font-size: 13px; color: #1d2327; display: flex; align-items: center; gap: 8px; }
+.rankagre-wizard-summary-list svg { width: 16px; height: 16px; color: #16a34a; flex-shrink: 0; }
+@media (max-width: 600px) {
+    .rankagre-wizard-card { padding: 22px; }
+    .rankagre-wizard-progress { flex-wrap: wrap; gap: 10px 0; }
+    .rankagre-wizard-progress-label { display: none; }
+    .rankagre-wizard-actions { flex-direction: column; align-items: stretch; }
+    .rankagre-wizard-btn-primary, .rankagre-wizard-btn-secondary { justify-content: center; }
+    .rankagre-wizard-btn-skip { margin-left: 0; text-align: center; }
+}

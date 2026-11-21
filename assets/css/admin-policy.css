@@ -1,0 +1,607 @@
+/**
+ * Rankit Agent Ready · Styles admin premium éditorial (v0.7.3)
+ *
+ * Style cible : rankit.fr / linkopresto.com (encadrés Astuce/Information avec
+ * liseré bleu fin, fond bleuté clair, icônes Lucide bleues fines, sans emoji).
+ *
+ * Charte :
+ *  - Bleu signature : #1d4ed8 (bleu Rankit)
+ *  - Bleu hover/foncé : #1e3a8a
+ *  - Fond bleuté très subtil : #f0f7ff
+ *  - Bordure bleue subtile : #dbe5f0
+ *
+ * Aucun emoji ne doit subsister dans l'admin du plugin : toutes les icônes
+ * sont des SVG Lucide inline, stroke #1d4ed8, width 1.75-2, taille 18-20px.
+ */
+
+/* ============================================================================
+   Variables internes (charte Rankit)
+   ============================================================================ */
+.rankagre-policy-section,
+.rankagre-callout,
+.rankagre-bot-matrix,
+.rankagre-policy-counter,
+.rankagre-notice,
+.rankagre-preview-card {
+    --rankagre-brand: #1d4ed8;
+    --rankagre-brand-dark: #1e3a8a;
+    --rankagre-brand-light: #f0f7ff;
+    --rankagre-brand-border: #dbe5f0;
+
+    --rankagre-spacing-sm: 8px;
+    --rankagre-spacing-md: 14px;
+    --rankagre-spacing-lg: 20px;
+    --rankagre-radius: 4px;
+    --rankagre-radius-lg: 6px;
+
+    --rankagre-cat-training: #dc2626;
+    --rankagre-cat-rag: #7c3aed;
+    --rankagre-cat-user-request: #d97706;
+    --rankagre-cat-search: #0369a1;
+    --rankagre-cat-hybrid: #ea580c;
+
+    --rankagre-bg-soft: #f8fafc;
+    --rankagre-border: #e5e7eb;
+    --rankagre-text: #1d2327;
+    --rankagre-text-muted: #50575e;
+    --rankagre-text-subtle: #6b7280;
+
+    --rankagre-success-bg: #ecfdf5;
+    --rankagre-success-text: #047857;
+    --rankagre-success-border: #d1fae5;
+    --rankagre-warning-bg: #fffbeb;
+    --rankagre-warning-text: #b45309;
+    --rankagre-warning-border: #fde68a;
+    --rankagre-danger-bg: #fef2f2;
+    --rankagre-danger-text: #b91c1c;
+    --rankagre-danger-border: #fecaca;
+}
+
+/* ============================================================================
+   ENCADRÉS "ASTUCE / INFORMATION / RECOMMANDATION" — style rankit.fr
+   ============================================================================ */
+.rankagre-callout {
+    display: flex;
+    gap: 14px;
+    padding: 18px 20px;
+    margin: 16px 0;
+    background: var(--rankagre-brand-light);
+    border: 1px solid var(--rankagre-brand-border);
+    border-left: 4px solid var(--rankagre-brand);
+    border-radius: var(--rankagre-radius-lg);
+    line-height: 1.6;
+    color: var(--rankagre-text);
+}
+.rankagre-callout-icon {
+    flex-shrink: 0;
+    width: 22px;
+    height: 22px;
+    color: var(--rankagre-brand);
+    margin-top: 1px;
+}
+.rankagre-callout-icon svg {
+    width: 100%;
+    height: 100%;
+    stroke-width: 1.75;
+}
+.rankagre-callout-body {
+    flex: 1;
+    min-width: 0;
+}
+.rankagre-callout-title {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--rankagre-brand);
+    margin-bottom: 6px;
+}
+.rankagre-callout-body p {
+    margin: 0 0 10px;
+    color: var(--rankagre-text);
+    font-size: 13px;
+}
+.rankagre-callout-body p:last-child {
+    margin-bottom: 0;
+}
+.rankagre-callout-body strong {
+    color: var(--rankagre-text);
+    font-weight: 600;
+}
+
+.rankagre-callout--accent {
+    background: #fffbeb;
+    border-color: #fde68a;
+    border-left-color: #d97706;
+}
+.rankagre-callout--accent .rankagre-callout-icon,
+.rankagre-callout--accent .rankagre-callout-title {
+    color: #b45309;
+}
+
+.rankagre-callout-bots {
+    background: rgba(255, 255, 255, 0.6);
+    border: 1px solid var(--rankagre-brand-border);
+    border-radius: var(--rankagre-radius);
+    padding: 10px 12px;
+    margin-top: 10px;
+    font-size: 12px;
+    color: var(--rankagre-text-muted);
+    line-height: 1.7;
+}
+.rankagre-callout-bots strong {
+    color: var(--rankagre-brand);
+    font-weight: 600;
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    display: block;
+    margin-bottom: 4px;
+}
+.rankagre-callout-bots code {
+    background: rgba(29, 78, 216, 0.08);
+    color: var(--rankagre-brand-dark);
+    padding: 1px 6px;
+    border-radius: 3px;
+    font-size: 11px;
+    margin: 1px 2px;
+    display: inline-block;
+    font-family: Consolas, Monaco, "Courier New", monospace;
+}
+
+/* ============================================================================
+   Mode selector cards (politique d'accès)
+   ============================================================================ */
+.rankagre-policy-mode-card {
+    display: block;
+    margin-bottom: var(--rankagre-spacing-md);
+    padding: 16px 18px;
+    border: 1px solid var(--rankagre-border);
+    border-radius: var(--rankagre-radius-lg);
+    cursor: pointer;
+    background: #fff;
+    transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+}
+.rankagre-policy-mode-card:hover {
+    border-color: var(--rankagre-brand);
+    background: var(--rankagre-brand-light);
+}
+.rankagre-policy-mode-card.is-active {
+    border-color: var(--rankagre-brand);
+    background: var(--rankagre-brand-light);
+    box-shadow: 0 0 0 1px var(--rankagre-brand);
+}
+.rankagre-policy-mode-card input[type="radio"] {
+    margin-right: var(--rankagre-spacing-sm);
+}
+.rankagre-policy-mode-card .rankagre-mode-title {
+    font-weight: 600;
+    color: var(--rankagre-text);
+}
+.rankagre-policy-mode-card .rankagre-mode-desc {
+    margin: 6px 0 0 26px;
+    font-size: 12px;
+    color: var(--rankagre-text-muted);
+    line-height: 1.55;
+}
+
+/* Badges count : sobres */
+.rankagre-mode-badge {
+    margin-left: 8px;
+    padding: 2px 9px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 500;
+    vertical-align: middle;
+    border: 1px solid;
+}
+.rankagre-mode-badge--success {
+    background: var(--rankagre-success-bg);
+    color: var(--rankagre-success-text);
+    border-color: var(--rankagre-success-border);
+}
+.rankagre-mode-badge--warning {
+    background: var(--rankagre-warning-bg);
+    color: var(--rankagre-warning-text);
+    border-color: var(--rankagre-warning-border);
+}
+.rankagre-mode-badge--danger  {
+    background: var(--rankagre-danger-bg);
+    color: var(--rankagre-danger-text);
+    border-color: var(--rankagre-danger-border);
+}
+.rankagre-mode-badge--info    {
+    background: var(--rankagre-brand-light);
+    color: var(--rankagre-brand);
+    border-color: var(--rankagre-brand-border);
+}
+
+/* ============================================================================
+   Compteur live + barre de progression
+   ============================================================================ */
+.rankagre-policy-counter {
+    margin: var(--rankagre-spacing-md) 0;
+    padding: 14px 18px;
+    background: var(--rankagre-brand-light);
+    border: 1px solid var(--rankagre-brand-border);
+    border-radius: var(--rankagre-radius-lg);
+}
+.rankagre-policy-counter-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 13px;
+    color: var(--rankagre-text);
+}
+.rankagre-policy-counter-icon {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+    color: var(--rankagre-brand);
+    stroke-width: 1.75;
+}
+.rankagre-policy-counter-label {
+    flex-shrink: 0;
+}
+.rankagre-policy-counter-value {
+    font-weight: 600;
+    color: var(--rankagre-brand-dark);
+}
+.rankagre-policy-progress {
+    flex: 1;
+    height: 8px;
+    background: rgba(29, 78, 216, 0.1);
+    border-radius: 4px;
+    overflow: hidden;
+    min-width: 120px;
+    max-width: 240px;
+}
+.rankagre-policy-progress-bar {
+    height: 100%;
+    background: var(--rankagre-brand);
+    transition: width 0.3s ease, background 0.3s ease;
+}
+.rankagre-policy-progress-bar--low    { background: #16a34a; }
+.rankagre-policy-progress-bar--medium { background: #d97706; }
+.rankagre-policy-progress-bar--high   { background: #dc2626; }
+
+.rankagre-policy-counter-percent {
+    font-weight: 600;
+    color: var(--rankagre-text-muted);
+    min-width: 38px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+/* ============================================================================
+   Matrice cliquable bot par bot
+   ============================================================================ */
+.rankagre-bot-matrix {
+    margin-top: var(--rankagre-spacing-md);
+    border: 1px solid var(--rankagre-border);
+    border-radius: var(--rankagre-radius-lg);
+    overflow: hidden;
+    background: #fff;
+}
+.rankagre-bot-matrix-header {
+    padding: 12px 18px;
+    background: var(--rankagre-bg-soft);
+    border-bottom: 1px solid var(--rankagre-border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--rankagre-spacing-sm);
+}
+.rankagre-bot-matrix-title {
+    font-weight: 600;
+    color: var(--rankagre-text);
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.rankagre-bot-matrix-title-icon {
+    width: 16px;
+    height: 16px;
+    color: var(--rankagre-brand);
+    stroke-width: 1.75;
+    flex-shrink: 0;
+}
+.rankagre-bot-matrix-actions {
+    display: flex;
+    gap: var(--rankagre-spacing-sm);
+    flex-wrap: wrap;
+}
+.rankagre-bot-matrix-actions button {
+    font-size: 12px;
+    height: auto;
+    padding: 4px 10px;
+    line-height: 1.5;
+}
+
+.rankagre-bot-matrix-section-header {
+    padding: 10px 18px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    border-top: 1px solid var(--rankagre-border);
+    border-bottom: 1px solid #f3f4f6;
+    background: #fafbfc;
+    display: flex;
+    align-items: center;
+    gap: var(--rankagre-spacing-sm);
+    color: var(--rankagre-text);
+}
+.rankagre-bot-matrix-section-header:first-of-type {
+    border-top: none;
+}
+.rankagre-bot-matrix-section-header .rankagre-cat-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+.rankagre-bot-matrix-section-count {
+    color: var(--rankagre-text-subtle);
+    font-weight: 400;
+    text-transform: none;
+    letter-spacing: 0;
+    margin-left: auto;
+    font-size: 11px;
+}
+
+.rankagre-bot-matrix-row {
+    display: grid;
+    grid-template-columns: 32px 1fr 1fr 2fr;
+    gap: var(--rankagre-spacing-md);
+    align-items: center;
+    padding: 10px 18px;
+    border-top: 1px solid #f3f4f6;
+    transition: background 0.1s ease;
+}
+.rankagre-bot-matrix-row:hover {
+    background: var(--rankagre-brand-light);
+}
+.rankagre-bot-matrix-row--checked {
+    background: var(--rankagre-brand-light);
+}
+.rankagre-bot-matrix-row label {
+    cursor: pointer;
+    display: contents;
+}
+
+.rankagre-bot-matrix-checkbox {
+    align-self: center;
+}
+.rankagre-bot-matrix-name {
+    font-family: Consolas, Monaco, "Courier New", monospace;
+    font-size: 12px;
+    color: var(--rankagre-brand-dark);
+    background: rgba(29, 78, 216, 0.06);
+    padding: 2px 7px;
+    border-radius: 3px;
+    display: inline-block;
+    word-break: break-all;
+}
+.rankagre-bot-matrix-vendor {
+    color: var(--rankagre-text-muted);
+    font-size: 12px;
+}
+.rankagre-bot-matrix-desc {
+    color: var(--rankagre-text-muted);
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.rankagre-bot-matrix-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 10px;
+    font-weight: 500;
+    margin-left: 6px;
+    vertical-align: middle;
+    border: 1px solid;
+}
+.rankagre-bot-matrix-tag svg {
+    width: 11px;
+    height: 11px;
+    stroke-width: 2;
+}
+.rankagre-bot-matrix-tag--aggregator {
+    background: var(--rankagre-warning-bg);
+    color: var(--rankagre-warning-text);
+    border-color: var(--rankagre-warning-border);
+}
+
+/* ============================================================================
+   APERÇU robots.txt — style IDE light premium (GitHub light)
+   ============================================================================ */
+.rankagre-preview-card {
+    max-width: 760px;
+    margin: 16px 0;
+    background: #fff;
+    border: 1px solid var(--rankagre-brand-border);
+    border-radius: var(--rankagre-radius-lg);
+    overflow: hidden;
+}
+.rankagre-preview-card-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 16px;
+    background: var(--rankagre-brand-light);
+    border-bottom: 1px solid var(--rankagre-brand-border);
+}
+.rankagre-preview-card-icon {
+    width: 16px;
+    height: 16px;
+    color: var(--rankagre-brand);
+    stroke-width: 1.75;
+    flex-shrink: 0;
+}
+.rankagre-preview-card-title {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--rankagre-brand);
+    flex: 1;
+}
+.rankagre-preview-card-action {
+    margin-left: auto;
+}
+.rankagre-robots-copy-btn {
+    padding: 4px 10px;
+    background: #fff;
+    border: 1px solid var(--rankagre-brand-border);
+    border-radius: 4px;
+    color: var(--rankagre-brand);
+    font-size: 11px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+.rankagre-robots-copy-btn:hover {
+    background: var(--rankagre-brand-light);
+    border-color: var(--rankagre-brand);
+}
+.rankagre-robots-copy-btn svg {
+    width: 12px;
+    height: 12px;
+    stroke-width: 2;
+}
+.rankagre-robots-copy-btn.is-copied {
+    background: var(--rankagre-success-bg);
+    border-color: var(--rankagre-success-border);
+    color: var(--rankagre-success-text);
+}
+.rankagre-robots-preview {
+    background: #f8fafc;
+    color: #1e3a8a;
+    padding: 16px 18px;
+    font-size: 12.5px;
+    line-height: 1.65;
+    max-height: 360px;
+    overflow: auto;
+    font-family: "SF Mono", Consolas, Monaco, "Courier New", monospace;
+    margin: 0;
+    white-space: pre;
+    border: none;
+    border-radius: 0;
+}
+.rankagre-robots-preview .rankagre-rt-comment   { color: #6b7280; font-style: italic; }
+.rankagre-robots-preview .rankagre-rt-directive { color: #1d4ed8; font-weight: 600; }
+.rankagre-robots-preview .rankagre-rt-disallow  { color: #b91c1c; font-weight: 600; }
+.rankagre-robots-preview .rankagre-rt-allow     { color: #047857; font-weight: 600; }
+.rankagre-robots-preview .rankagre-rt-signal    { color: #7c3aed; font-weight: 600; }
+.rankagre-robots-preview .rankagre-rt-value     { color: #1e3a8a; }
+.rankagre-robots-preview .rankagre-rt-path      { color: #6b21a8; }
+
+/* ============================================================================
+   Catégorie dots et labels
+   ============================================================================ */
+.rankagre-cat-dot--training     { background: var(--rankagre-cat-training); }
+.rankagre-cat-dot--rag          { background: var(--rankagre-cat-rag); }
+.rankagre-cat-dot--user-request { background: var(--rankagre-cat-user-request); }
+.rankagre-cat-dot--search       { background: var(--rankagre-cat-search); }
+.rankagre-cat-dot--hybrid       { background: var(--rankagre-cat-hybrid); }
+
+.rankagre-cat-label {
+    font-weight: 600;
+}
+.rankagre-cat-label--training     { color: var(--rankagre-cat-training); }
+.rankagre-cat-label--rag          { color: var(--rankagre-cat-rag); }
+.rankagre-cat-label--user-request { color: var(--rankagre-cat-user-request); }
+.rankagre-cat-label--search       { color: var(--rankagre-cat-search); }
+.rankagre-cat-label--hybrid       { color: var(--rankagre-cat-hybrid); }
+
+.rankagre-cat-inline-dot {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    margin-right: 6px;
+    vertical-align: 1px;
+}
+
+/* ============================================================================
+   Notices "Plugin SEO détecté" / "Textarea inactif" — style cohérent callout
+   ============================================================================ */
+.rankagre-notice {
+    display: flex;
+    gap: 12px;
+    padding: 12px 16px;
+    margin: 12px 0;
+    background: var(--rankagre-brand-light);
+    border: 1px solid var(--rankagre-brand-border);
+    border-left: 3px solid var(--rankagre-brand);
+    border-radius: var(--rankagre-radius);
+    font-size: 13px;
+    color: var(--rankagre-text);
+    line-height: 1.55;
+}
+.rankagre-notice-icon {
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    color: var(--rankagre-brand);
+    stroke-width: 1.75;
+    margin-top: 1px;
+}
+.rankagre-notice-body {
+    flex: 1;
+    min-width: 0;
+}
+.rankagre-notice-body strong {
+    color: var(--rankagre-brand-dark);
+    font-weight: 600;
+}
+.rankagre-notice--accent {
+    background: #fffbeb;
+    border-color: #fde68a;
+    border-left-color: #d97706;
+}
+.rankagre-notice--accent .rankagre-notice-icon {
+    color: #d97706;
+}
+.rankagre-notice--accent .rankagre-notice-body strong {
+    color: #b45309;
+}
+
+/* ============================================================================
+   Responsive < 782px
+   ============================================================================ */
+@media (max-width: 782px) {
+    .rankagre-bot-matrix-row {
+        grid-template-columns: 24px 1fr;
+        grid-template-rows: auto auto auto;
+        row-gap: 4px;
+    }
+    .rankagre-bot-matrix-checkbox {
+        grid-row: 1 / 4;
+    }
+    .rankagre-bot-matrix-name,
+    .rankagre-bot-matrix-vendor,
+    .rankagre-bot-matrix-desc {
+        grid-column: 2 / 3;
+    }
+    .rankagre-bot-matrix-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    .rankagre-bot-matrix-actions button {
+        width: 100%;
+    }
+    .rankagre-callout {
+        padding: 14px 16px;
+    }
+}

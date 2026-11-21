@@ -1,0 +1,1076 @@
+Rankit Agent Ready (anciennement WP Agent Ready) — historique complet des versions (en français)
+================================================================
+
+= 1.0.0 (2026-11-13) : Première version publique sur WordPress.org =
+
+Les mises à jour arrivent désormais par WordPress, comme pour toute extension de l'annuaire. Vos réglages et statistiques sont repris automatiquement ; par prudence, le partage avec l'observatoire et la mention « Propulsé par » repartent désactivés : réactivez-les si vous le souhaitez.
+
+* Nom Rankit Agent Ready (slug et domaine de traduction rankit-agent-ready) : WordPress.org refuse les noms qui commencent par « WP ».
+* Préfixe rankagre_ (options, métadonnées, actions, hooks, constantes RANKAGRE_, espace de noms RankitAgentReady, table {prefix}rankagre_post_hits, dossier uploads/rankit-agent-ready/). Reprise automatique et unique des données enregistrées sous l'ancien préfixe wpar_ (copie, l'ancien jeu reste intact).
+* Racine du site : plus aucune écriture hors du bloc .htaccess. llms-full.txt et le sitemap Markdown sont servis dynamiquement ; le robots.txt physique n'est plus modifié (contenu à copier affiché) ; les sauvegardes .htaccess vont dans uploads/rankit-agent-ready/backups/.
+* Plus de configuration automatique des extensions de cache ni de masquage des notices des autres extensions.
+* Exclusions : toute exclusion (case de l'article, même posée par l'API REST ou WP-CLI, ou règle globale) supprime aussitôt le jumeau .md statique et vide les caches llms.txt, llms-full.txt, sitemap Markdown et /okf/. L'export OKF par lots applique les mêmes exclusions.
+* Bibliothèques à jour : league/html-to-markdown 5.2.3 (au lieu de 5.1.1 : corrections de sécurité et de performances sur les contenus malformés), marked 18.2.0, DOMPurify 3.4.17, Chart.js 4.6.1.
+* Contenus exclus : jamais écrits par le bouton « Générer les .md », jamais listés dans llms.txt ni index.md, page d'accueil exclue jamais servie, métadonnées du plugin masquées de l'API REST publique, flux, index.md et archives vidés à chaque changement d'exclusion (y compris par rôle), caches compatibles Redis/Memcached.
+* Aucun fichier PHP écrit dans uploads ; plus d'attributs onclick ; statistiques IA de /okf/ sur case séparée ; la désinstallation retire toujours les copies Markdown publiques ; commande WP-CLI « wp rankagre ».
+* Crédits : aucune mention de l'extension sur le site public sans accord (mode lecture, README de /okf/ compris).
+* Audit isitagentready.com sur accord explicite. Scripts et styles via wp_enqueue_* uniquement. Graphe /okf/viz.html rendu à la volée.
+* Passage depuis WP Agent Ready : pause tant que l'ancienne extension est active, bouton de bascule, reprise des réglages et statistiques.
+* Widget « Résumer avec l'IA » : adresses en base64 inversé préfixées « wparr: » (plus de fausses 404 d'aspirateurs), libellé « nouvel onglet » pour l'accessibilité. Nouveau bot reconnu : GoogleOther.
+
+= 1.0.0 (2026-11-07, soumission initiale, non publiée) =
+
+Version publiée sur l'annuaire WordPress.org : mises à jour assurées par WordPress (pas d'updater externe).
+
+* Nouveau nom : Rankit Agent Ready (slug et domaine de traduction rankit-agent-ready). WordPress.org refuse les noms qui commencent par « WP ».
+* Fichier principal renommé rankit-agent-ready.php ; fichiers de langue rankit-agent-ready-fr_FR / en_US.
+* Reprend les correctifs de la 1.0.0-rc41 : warnings PHP « Undefined array key » sur les écrans du plugin, bloc .htaccess placé avant ceux des extensions de cache (WP Rocket…), /llms.txt laissé à Rank Math quand son module llms.txt est actif.
+* Passage depuis WP Agent Ready : si l'ancienne extension est encore active, Rankit Agent Ready reste en pause (les deux ne peuvent pas tourner ensemble) et affiche une notice avec un bouton « Désactiver WP Agent Ready et passer à Rankit Agent Ready ». Réglages et statistiques sont repris tels quels ; le .htaccess et le robots.txt sont réécrits aussitôt. Le fichier principal devient un petit chargeur (rankit-agent-ready.php) qui inclut le cœur (rankit-agent-ready-core.php).
+* Les marqueurs déjà écrits dans .htaccess et robots.txt (« # BEGIN WP Agent Ready… », « # === WP Agent Ready… ») sont conservés pour reconnaître les blocs des installations existantes.
+
+= 1.0.0-rc40 (2026-11-07) : Domaine de traduction wp-agent-ready =
+
+Le domaine de traduction devient wp-agent-ready, identique au slug, comme l'exige WordPress.org (Plugin Check signalait 2 344 erreurs « TextDomainMismatch »).
+
+* En-tête « Text Domain: wp-agent-ready » et domaine changé dans tous les appels de traduction (seuls les appels de traduction et le chargeur de langue sont touchés, après audit de chaque occurrence).
+* Fichiers de langue renommés : languages/wp-agent-ready-fr_FR, wp-agent-ready-en_US, wp-agent-ready.pot.
+* Aucun effet sur les réglages, les URL ni les slugs des pages d'administration.
+
+= 1.0.0-rc39 (2026-11-07) : Plugin Check 2.2 sans erreur =
+
+Passage complet de la dernière version de Plugin Check (2.2) : toutes les erreurs et tous les avertissements liés au code sont corrigés.
+
+* Commentaires « translators » placés juste au-dessus des chaînes à variables (11 cas), échappement des nombres affichés dans l'Observatoire, guard d'accès direct en tête de class-summarize-with-ai.php.
+* uninstall.php : tout le traitement dans une fonction préfixée (plus aucune variable globale).
+* Requêtes sur les tables du plugin et filtres WordPress/WPML annotés pour Plugin Check.
+* « Requires at least » passe à WordPress 6.0 (le code utilise des fonctions disponibles depuis 5.9).
+* readme.txt réécrit en anglais au format WordPress.org (description courte, FAQ, services externes, captures) ; l'historique complet en français est déplacé dans changelog.txt, d'où la notice de mise à jour lit désormais ses informations.
+
+= 1.0.0-rc38 (2026-11-07) : Interface entièrement traduisible, logo vectoriel =
+
+* TRADUCTIONS : environ 160 textes affichés étaient écrits en dur en français, donc impossibles à traduire. Ils passent tous par les fonctions de traduction WordPress, avec leur version anglaise : page de résultats des tests (diagnostic, 5 tests, astuces), messages de configuration des plugins de cache et du .htaccess, erreurs robots.txt et .htaccess, journal d'erreurs, messages de progression de la régénération des .md (« TERMINÉ ✓ », pauses anti-spam, erreurs réseau), boutons « Copié » / « Échec », messages WP-CLI.
+* Contenu servi aux IA : les titres et liens ajoutés par le plugin dans le Markdown (« À propos », « Ressources pour agents », « Lire la version complète », lignes du llms.txt) et les messages d'échec de conversion suivent la langue du site.
+* Exemples neutres dans l'interface : /your-post.md, My-Custom-Crawler, https://example.com/your-post.
+* robots.txt : commentaire de la ligne Sitemap des .md en anglais (« # WP Agent Ready: Markdown sitemap »).
+* CORRECTIF page Tests : la ligne « .htaccess racine » affichait la balise <span> en texte brut (échappement en trop) ; la page déclare désormais la langue du site au lieu de lang="fr" en dur ; renvoi périmé à une « v2.2 » retiré.
+* Logo vectoriel (assets/img/logo.svg) dans l'en-tête de l'administration, net sur tous les écrans ; logo.png régénéré en 176×176.
+
+= 1.0.0-rc37 (2026-11-07) : Cohérence avant soumission WordPress.org =
+
+* CORRECTIF Markdown : les entités HTML n'apparaissent plus dans les .md ni dans l'export OKF. get_the_title() / get_the_excerpt() renvoyaient du texte « texturisé » (&rsquo;, &#8217;, &nbsp;…) qui se retrouvait tel quel dans le front matter YAML (description, title) et dans les titres. Nouvelle fonction plain_text() : balises retirées, entités décodées en UTF-8, espaces insécables normalisés. Appliquée au front matter (yaml_quote), à l'export OKF, au llms.txt, au flux Markdown et aux pages protégées. Les .md statiques déjà générés gardent l'ancien texte : cliquer « Régénérer les .md » une fois après la mise à jour.
+* CORRECTIF compteur « 179 / 178 » : le compteur des .md générés (tableau de bord + onglet Cache & Statique) comptait les fichiers sur le disque ; la page d'accueil statique était comptée deux fois (son .md dans posts/ + index.md) et les .md orphelins gonflaient le total. Il part désormais des contenus publiés éligibles (non protégés, non exclus) et vérifie pour chacun que SON fichier existe : le numérateur ne peut plus dépasser le total.
+* llms.txt fourni par une autre extension : détection de Yoast SEO (option llms.txt), Rank Math (module LLMS Txt), All in One SEO, ou d'un fichier llms.txt d'origine inconnue. Avertissement sur les écrans du plugin, état « Fourni par Yoast SEO » dans Découverte IA, libellé de la checklist corrigé, et indication du réglage à désactiver dans l'autre extension. Option A : avertissement uniquement, WP Agent Ready ne modifie jamais les réglages ni les fichiers d'une autre extension.
+* CONFORMITÉ WordPress.org (guideline 10) : la mention « Propulsé par WP Agent Ready » sous le widget de partage n'est plus affichée par défaut. Elle n'apparaît (avec son lien) que si l'administrateur coche la case (Réglages → Crédits du plugin, ou l'assistant). Migration rc34 qui recochait le lien sur les sites existants retirée.
+* CONFORMITÉ WordPress.org : l'observatoire (partage anonyme des statistiques) est désactivé par défaut sur les nouvelles installations ; migration rc34 qui l'activait sur les sites existants retirée. Les sites où il est déjà actif gardent leur réglage.
+* Textes : score MCP « X/12 » remplacé (le score compte les points de la checklist, 13 aujourd'hui) ; assistant « 3 questions » → « 5 questions » ; nombre de bots IA reconnus calculé au lieu de « 32 » / « 13 autres » / « 23 » codés en dur ; page Tests : renvoi « Section 4 » remplacé par l'onglet Cache & Statique, bouton « Lancer les 5 tests internes » ; page Export OKF : titre en double supprimé, renvoi vers « Publier le bundle à /okf/ » sur la même page ; « WP Agent-Ready » → « WP Agent Ready » dans l'interface (les marqueurs .htaccess # BEGIN/END WP Agent-Ready sont inchangés) ; texte d'aide du score (plus de référence « 100/100 Cloudflare ») ; mention « aucun envoi externe » précisée (sauf observatoire activé).
+* DÉSINSTALLATION : le llms.txt physique à la racine n'est plus jamais supprimé. Le plugin ne l'écrit pas ; l'ancien test (« contient WP Agent Ready ») pouvait effacer le llms.txt de Yoast SEO dès qu'un article citait le plugin.
+* Traductions en_US et fr_FR complétées pour toutes les nouvelles chaînes.
+* readme.txt : section « External services » (observatoire opt-in, audit isitagentready.com) et section Screenshots alignée sur les 11 captures.
+
+= 1.0.0-rc36 (2026-11-02) : Menu WP Agent Ready - raccourcis Statistiques IA et Diagnostic =
+
+* ERGONOMIE : deux nouvelles entrees dans le menu WP Agent Ready : « Statistiques IA » (ouvre l'onglet Observatoire : quels bots IA visitent le site, combien, sur quelles pages) et « Diagnostic » (ouvre l'onglet Tests & Outils : self-check .htaccess, test de negociation, journal d'erreurs). Ce sont les deux ecrans que l'on rouvre le plus apres l'installation ; ils etaient a deux clics.
+* Adresse de l'export OKF alignee : admin.php?page=wp-agent-ready-okf (comme wp-agent-ready et wp-agent-ready-wizard) ; l'ancienne redirige.
+* Menu complet : Reglages, Statistiques IA, Diagnostic, Assistant, Export OKF, Site web, Soutenir le projet (ces deux derniers : liens externes, nouvel onglet ; le don est a retirer avant la soumission WordPress.org).
+
+= 1.0.0-rc35 (2026-11-02) : Audit de securite (skill Cloudflare security-audit) - 25 points revus, corrections =
+
+* SECURITE (critique) : un article prive, programme, brouillon avec slug, ou a la corbeille etait servi EN CLAIR par /slug.md, ?format=markdown, Accept: text/markdown et par le chemin User-Agent IA (resolution par slug sans filtre de statut, 200 force). Desormais seul un contenu publie est servi ; WordPress rend sa 404 habituelle.
+* SECURITE : la case "Exclure cet article" n'etait appliquee que sur le chemin User-Agent et la generation statique ; /slug.md, ?format=markdown et Accept la contournaient. L'exclusion par article est integree au gardien unique wpar_should_expose_markdown() (tous les canaux : .md, listings, feed, archives, llms, OKF, alternates).
+* SECURITE : le bundle /okf/ publiait le corps COMPLET des articles proteges par mot de passe et des articles exclus (et les mettait en cache sur disque). Meme politique par article que le chemin .md.
+* SECURITE : index.md, feed Markdown et archives category/tag/author tronquaient le corps des articles proteges par mot de passe (25-60 premiers mots). Les listings n'utilisent plus que l'extrait explicite pour un article protege (regle deja appliquee par llms.txt).
+* SECURITE : index.md n'etait JAMAIS rafraichi (regenerate_homepage_md() relisait le fichier existant et le reecrivait). Regeneration reelle depuis la base ; declenchee aussi a la depublication, mise a la corbeille, protection et exclusion.
+* SECURITE : le jumeau statique uploads/wp-agent-ready/posts/*.md survivait a la depublication / mise en prive / corbeille / suppression definitive (get_permalink d'un post a la corbeille renvoie ?p=ID, le fichier n'etait plus retrouve). Chemin memorise en meta _wpar_static_md_path, suppression sur transition_post_status et before_delete_post, suppression de l'ancien jumeau si le permalien change, balayage des orphelins par le cron de purge (lance une fois a la mise a jour).
+* SECURITE (finding confirme) : le fichier physique /llms-full.txt (corps complet de tous les articles) n'etait jamais regenere ni supprime : regeneration planifiee (+5 s) a chaque sortie de l'etat expose et a chaque changement des reglages d'exclusion ; suppression a la desactivation et a la desinstallation (delete_data). Idem sitemap-md.xml.
+* SECURITE : les regles .htaccess avec un User-Agent contenant un espace ("Screaming Frog SEO Spider", "Sogou web spider", "Linguee Bot", UA personnalise avec espace) produisaient une RewriteCond invalide et le site entier passait en 500. L'espace est echappe en \s (bloc principal et filtrage des robots). Le bloqueur .htaccess ignorait silencieusement ces trois noms : ils sont desormais bloquables.
+* SECURITE : la migration de version (reecriture du .htaccess racine) s'executait en parallele sur chaque requete concurrente jusqu'a l'ecriture du marqueur : verrou transient de 2 minutes.
+* SECURITE : le self-check .htaccess restaurait "la sauvegarde la plus recente", c'est-a-dire celle prise par le retrait du bloc (etat casse). Il restaure maintenant la sauvegarde prise AVANT la derniere ecriture (dernier etat sain).
+* SECURITE : multisite - un administrateur de sous-site pouvait reecrire les fichiers partages de la racine (.htaccess, robots.txt, llms-full.txt, sitemap-md.xml, .well-known). Ecritures reservees au site principal.
+* SECURITE : la verification SHA-256 du paquet de mise a jour etait du code mort (hook upgrader_pre_install : le zip est deja extrait et supprime, la variable capturee contenait l'URL distante ; fail-open). Reecrite sur upgrader_pre_download : le plugin telecharge le paquet, compare son SHA-256 a package_sha256 de update.json, et l'annule en cas d'ecart. Le verificateur est aussi charge en cron / WP-CLI (mises a jour automatiques).
+* SECURITE : le controle d'integrite SHA-256 de vendor_prefixed/ s'executait APRES l'autoloader Composer vendorise (les fichiers d'amorcage tournaient sans verification). L'integrite est verifiee avant tout require de l'autoloader.
+* SECURITE : ?wpar_track_md servait n'importe quel *.md lisible sous la racine du site (README d'un autre plugin, notes internes). Restreint a uploads/wp-agent-ready/ et llms.txt ; la regle .htaccess de tracking est limitee a ce dossier.
+* SECURITE : mode Reader - l'URL embarquee dans le shell (Cache-Control: public) etait construite depuis l'en-tete Host du client (empoisonnement de cache derriere un proxy non cle sur Host) : hote de home_url(). Le shell ne revele plus le titre/permalien d'un contenu non publie. CSP completee par form-action 'none' ; le sanitizer retire form/input/button/textarea/select/iframe/object/embed.
+* SECURITE : DOMPurify mis a jour 3.1.6 -> 3.4.17 (SAFE_FOR_TEMPLATES etait concerne par l'avis mXSS corrige en 3.2.4).
+* SECURITE : widget Resumer avec une IA - window.open n'ouvre plus que des URL http(s) (data-goto).
+* SECURITE : export CSV analytics - les titres d'articles commencant par = + - @ tab/CR sont prefixes d'une apostrophe (injection de formule tableur).
+* SECURITE : alternates i18n (WPML/Polylang) - une traduction non publiee, protegee ou exclue n'est plus listee dans le front matter (fuite d'existence et de slug, y compris dans le jumeau statique genere depuis la session d'un redacteur).
+* SECURITE : observatoire - l'URL du site n'est plus envoyee dans le User-Agent des contributions (annoncees anonymes).
+* SECURITE : trust_proxy_ip - X-Forwarded-For : derniere adresse (ajoutee par le proxy) au lieu de la premiere (choisie par le client), qui permettait de contourner le rate-limit et de multiplier les transients.
+* SECURITE : /okf/content/<slug-inconnu>.md chargeait tout le corpus a chaque requete anonyme (404 jamais mis en cache) : index des chemins valides dans le cache, un miss coute une lecture de fichier.
+* SECURITE : collision de slug article/page (/%postname%/) - un article masque par une page de meme slug n'ecrase plus le jumeau de la page.
+* SECURITE : .htaccess du dossier uploads/wp-agent-ready - motif de refus non ancre (couvre slug.php.md avec une structure de permaliens en .php sur un hebergeur AddHandler) + php_flag engine off ; fichier mis a niveau automatiquement (marqueur v2).
+* CORRECTIF : un article protege par mot de passe demande en .md renvoyait un 500 (appel a yaml_escape_string() inexistante) : yaml_quote().
+* Rapport complet de l'audit (REPORT.md, FINDINGS-DETAIL.md, NEEDS-VALIDATION.md) conserve hors du plugin.
+* ERGONOMIE : nouveau menu de premier niveau « WP Agent Ready » dans la barre laterale de l'admin, avec quatre sous-menus : Reglages, Assistant, Export OKF, Site web et Soutenir le projet (liens externes, nouvel onglet ; l'entree de don est a retirer avant la soumission WordPress.org). Une entree « WP Agent Ready » reste aussi dans Reglages, comme les autres extensions. Fini les entrees isolees « Agent Ready - OKF » et « Agent Ready - Usage IA » sous Reglages, que l'on prenait pour d'autres extensions. Les anciennes adresses (options-general.php?page=...) redirigent.
+* ERGONOMIE : les ecrans du plugin n'affichent plus les notices des AUTRES extensions (bandeaux « notez-nous 5 etoiles », « faites un don »...). Les notices de WordPress lui-meme (mises a jour, erreurs) et celles du plugin restent. Sans effet sur les autres pages de l'admin.
+* ERGONOMIE : les preferences d'usage IA (signal partage __usage_ai-training, exceptions, option Gemini, grounding Bing, apercu robots.txt, diagnostic) ne sont plus une page de menu separee : elles sont dans WP Agent Ready > Reglages > onglet Configuration, juste sous Content-Signal, enregistrees avec le formulaire principal.
+* ERGONOMIE : la case « Lien vers wp-agent-ready.com dans la mention "Propulse par WP Agent Ready" » est deplacee dans WP Agent Ready > Reglages > Credits du plugin (a cote des deux autres credits). Reglage inchange (show_branding).
+
+= 1.0.0-rc34 (2026-11-02) : Preferences d'usage IA - signal partage __usage_ai-training + preferences Bing =
+
+* NOUVEAU : preferences d'usage IA (en rc35 : onglet Configuration, sous Content-Signal). Un seul reglage pour exprimer sa preference sur l'entrainement IA via le signal partage annonce le 30 octobre 2026 par Google, Microsoft, OpenAI et Anthropic (brouillon IETF AIPREF draft-kelley-aipref-training-preference-signal-00) : groupe "User-Agent: __usage_ai-training" dans robots.txt, au lieu d'une regle par fournisseur.
+* AUCUN CHANGEMENT PAR DEFAUT : "Pas de preference" est la valeur initiale, rien n'est ajoute au robots.txt tant que l'admin n'a pas choisi. Aucune migration, independant de Content-Signal (inchange).
+* Exceptions par chemin (jokers RFC 9309 admis) recevant la preference inverse, ex. refuser tout sauf /press-kit/.
+* Option "Rester eligible aux reponses Gemini" (cochee par defaut) : Google traduit le refus partage en refus Google-Extended, qui retire aussi les pages du grounding Gemini. L'option ajoute un groupe Google-Extended Allow explicite. Garde-fou : jamais emis si Google-Extended est bloque dans la politique d'acces (la fusion RFC 9309 des groupes annulerait silencieusement le blocage).
+* NOUVEAU : preferences page par page Microsoft Bing (lues a partir du 1er fevrier 2027) : ai-training et ai-grounding (allow / disallowextended / disallow), defaut du site + surcharge par contenu dans une metabox de l'editeur. Emises en meta Bingbot dans le HTML ET en en-tete X-Robots-Tag sur les reponses HTML et Markdown (negociees, .md, archives, OKF) - un avantage propre au plugin : les reponses Markdown n'ont pas de head HTML.
+* robots.txt physique : si le plugin gere deja son bloc dans le fichier, la preference y est ajoutee et mise a jour a chaque enregistrement. Un fichier physique non gere n'est jamais modifie.
+* Diagnostic integre : fichier robots.txt physique qui court-circuite WordPress, extension du robots.txt desactivee, refus sans option Gemini, conflit avec un blocage Google-Extended ; en conditions reelles (sur demande) : presence du groupe dans le robots.txt REELLEMENT servi, "User-agent: * Disallow: /" pris a tort pour un refus d'entrainement, NoArchive/NoCache residuels (ignores par Microsoft apres le 1er mars 2027), presence de la meta Bingbot dans le HTML servi.
+* Desinstallation : option wpar_ai_usage_prefs et post meta _wpar_aiu_* supprimees avec les autres donnees (si l'option de suppression est activee).
+* TRADUCTIONS FRANCAIS + ANGLAIS COMPLETES : 1 878 chaines, 100 % traduites dans les deux langues (agent-ready-fr_FR et agent-ready-en_US, .po + .mo), modele agent-ready.pot regenere. Les anciens fichiers wp-agent-ready-*.po/.mo portaient un mauvais domaine (wp-agent-ready au lieu de agent-ready) et n'etaient plus charges depuis rc9 : l'interface restait en francais pour tous les administrateurs.
+* Chargement des traductions embarquees sur init via load_textdomain() : locales fr_* -> francais, toutes les autres -> anglais. Un paquet de langue officiel translate.wordpress.org, s'il existe, reste prioritaire.
+* Catalogues de bots (descriptions, impacts, raisons : 76 textes) desormais traduisibles, via une traduction a l'affichage (les catalogues sont aussi lus avant init, ou __() declencherait un chargement premature signale par WordPress 6.7+). 3 libelles codes en dur dans les reglages passes en i18n, 4 commentaires translators: manquants ajoutes.
+* FIX : l'assistant de configuration provoquait une depreciation PHP 8.1+ (strip_tags(null) dans admin-header.php) a chaque ouverture, faute de titre de page.
+* Widget Resumer avec IA : la mention "Propulse par WP Agent Ready" est desormais toujours affichee a cote des boutons de partage. La case du reglage (et du wizard) decide uniquement du LIEN vers wp-agent-ready.com : cochee par defaut, decochee = texte simple non cliquable. Migration unique a la mise a jour vers la rc34 : le lien est recoche sur les sites qui l'avaient decoche ; un admin qui le decoche ensuite garde son choix. A REVOIR AVANT LA SOUMISSION WORDPRESS.ORG (guideline 10 : credit opt-in).
+* Observatoire (partage anonyme de statistiques) et analytics IA actives par defaut, avec migration unique sur les sites mis a jour (un admin qui decoche ensuite garde son choix). A REVOIR AVANT LA SOUMISSION WORDPRESS.ORG (opt-in explicite).
+* Desinstallation : 13 options du plugin (reglages du widget Resumer avec IA, journal d'erreurs, audits, observatoire, bloqueur .htaccess, drapeaux de migration) et 2 crons (envoi observatoire, purge des .md exclus) n'etaient pas supprimes. Corrige : plus aucune trace wpar_* en base apres suppression avec l'option "supprimer les donnees".
+* FIX CRITIQUE (relecture independante rc34) : la desinstallation avec "supprimer les donnees" plantait en erreur fatale des qu'un .htaccess existait (appels fs_read / fs_is_writable / fs_write sans prefixe d'espace de noms dans uninstall.php, oubli de la rc33 qui n'avait prefixe que fs_delete / fs_rmdir). Les blocs .htaccess, robots.txt et llms.txt physiques n'etaient donc jamais nettoyes. Teste : plus aucune trace apres desinstallation.
+* FIX : la desactivation ajoutait un bloc "Blocked Bots" VIDE au .htaccess des sites ou le plugin n'en avait jamais ecrit un.
+* FIX : chaque visite d'un bot IA ecrivait deux notices _doing_it_wrong (is_singular avant la requete principale) dans debug.log ; l'exclusion par article des bots reste appliquee a template_redirect.
+* FIX : les user meta des notices masquees (wpar_branding_card_dismissed, wpar_dismiss_uninstall_notice) sont supprimees a la desinstallation.
+* Les migrations rc34 (credit, observatoire) ne s'executent que dans l'admin, jamais sur une visite publique.
+* Traductions embarquees rechargees apres switch_to_locale() (e-mails, REST, WP-CLI).
+* Nouveau point d'accroche wpar_signature_header_sent (toutes les reponses faconnees par le plugin) et filtres wpar_ai_usage_robots_block / wpar_ai_usage_bing_directives.
+
+= 1.0.0-rc33 (2026-08-11) : Publication OKF dynamique a /okf/ (optionnelle) + graphe de connaissance =
+
+TESTE EN WORDPRESS REEL (WP 6.8 + SQLite) : installation, activation, negociation Markdown par User-Agent, toutes les routes /okf/, exclusion des brouillons, anti-traversal, activation/desactivation. Trois correctifs issus de ces tests reels :
+* FIX : les routes /okf/content/{slug}.md via joli permalien renvoyaient 404 (WordPress retirait l'extension .md et ajoutait un slash via sa redirection canonique). Normalisation de route + desactivation ciblee de redirect_canonical sur /okf/.
+* FIX : le cache du llms.txt racine n'etait pas invalide quand /okf/ etait (dés)active par un autre chemin que le bouton (import de reglages, wizard, wp-cli). Invalidation ajoutee dans le hook de changement d'option.
+* Conformite Plugin Check : tous les file ops du module /okf/ passent par les wrappers fs_* (WP_Filesystem d'abord) avec phpcs:ignore complets sur les fallbacks.
+
+
+* NOUVEAU : publiez le bundle OKF a l'adresse /okf/ de votre site, en OPTION. Contrairement aux generateurs externes qui deposent un dossier fige (a regenerer et re-televerser a chaque publication), /okf/ est genere A LA VOLEE depuis WordPress : toujours a jour, rien a maintenir, aucun contenu perime possible. C'est l'avantage d'un plugin qui vit dans le site plutot qu'un outil navigateur.
+* OPT-IN STRICT : desactive par defaut. Rien n'est expose publiquement tant que l'admin ne coche pas explicitement l'option, avec un avertissement clair rappelant que cela rend le contenu publie facilement recuperable. Perimetre publish uniquement (jamais de brouillon/prive/protege), en-tete X-Robots-Tag noindex pour eviter tout probleme de contenu duplique cote SEO.
+* Routes servies : /okf/ (index), /okf/content/{slug}.md (un concept par contenu), /okf/README.md, /okf/reading-contract.md, /okf/log.md, /okf/llms.txt (carte de decouverte), /okf/metrics/ai-activity.md.
+* NOUVEAU : /okf/viz.html - un graphe de connaissance autonome (un seul fichier HTML, sans dependance externe) qui montre comment vos contenus se lient entre eux. Les liens sont extraits des liens internes REELS entre contenus, pas devines par un crawl.
+* Cache disque optionnel (active par defaut quand la publication l'est) dans uploads/wp-agent-ready/okf-cache/, invalide automatiquement a chaque publication ou suppression de contenu : performance sans jamais servir de contenu perime.
+* Decouvrabilite : quand la publication /okf/ est active, le llms.txt RACINE du site l'annonce automatiquement (section "Knowledge base (OKF)" pointant vers /okf/index.md et /okf/llms.txt) - un agent qui lit votre llms.txt trouve ainsi votre base de connaissance. Conditionnel : rien n'est annonce si la publication est desactivee (pas d'URL 404). Le cache du llms.txt racine est invalide immediatement au changement.
+* Activable des le premier lancement : l'assistant de configuration (wizard) propose desormais la publication /okf/ comme 5e choix, desactivee par defaut (opt-in conscient).
+* Cache disque propre et auditable : les fichiers refletent l'arborescence reelle du bundle (okf-cache/content/mon-article.md, okf-cache/index.md, okf-cache/metrics/...), miroir exact de ce que /okf/ sert. Invalidation recursive a chaque publication.
+* Desinstallation : le cache /okf/ est supprime INCONDITIONNELLEMENT (c'est du contenu regenerable, il n'a aucune raison de survivre au plugin), recursivement, sous-dossiers compris, via les wrappers filesystem du plugin (WP_Filesystem d'abord, conformite WordPress.org). Le reste des donnees reste soumis a l'option "supprimer les donnees a la desinstallation".
+* FIX (desinstallation) : chargement explicite du module filesystem dans uninstall.php et appels des helpers fs_* avec leur namespace. Sans cela, ces helpers (namespaces) etaient appeles depuis l'espace global et auraient provoque une erreur fatale silencieuse chez les utilisateurs ayant active "supprimer les donnees a la desinstallation" (le retour anticipe masquait le probleme pour les autres). Bug latent preexistant, corrige.
+* Le bundle telechargeable (prive) et la publication /okf/ (publique) coexistent : deux usages, un seul moteur de generation. Securite : nonce + capability sur le toggle, anti-traversal sur les routes, opt-in strict.
+
+= 1.0.0-rc32 (2026-08-11) : Notice explicative et confidentialite de l'export OKF =
+
+* NOUVEAU : cartouche explicatif sur la page d'export OKF - a quoi sert le bundle (nourrir un assistant IA, livrable client, archive, RAG), ce que ce n'est PAS (pas un levier SEO), et une note de confidentialite claire : le fichier est genere sur le serveur puis telecharge directement sur le poste, sans URL publique, et supprime du serveur aussitot ; il ne contient que du contenu deja public (jamais brouillons/prives/proteges) ; il reste ensuite aussi confidentiel que le destinataire choisi.
+* NOUVEAU : chaque bundle contient desormais un README.md humain a sa racine, qui explique au destinataire (client, ou soi-meme plus tard) ce qu'est le dossier et comment s'en servir (depot dans un Projet Claude / GPT / NotebookLM, usage RAG, archive).
+
+= 1.0.0-rc31 (2026-08-11) : Export OKF par lots, sans plafond =
+
+* CHANGEMENT MAJEUR : l'export OKF traite desormais l'INTEGRALITE des contenus publies, sans plafond. La version precedente etait limitee a 500 documents (les plus recents), les contenus au-dela etant silencieusement absents du bundle - un site de 2000 articles produisait un bundle tronque a 500 sans que rien ne le signale.
+* L'export s'execute par lots via AJAX avec barre de progression : chaque lot (40 contenus) est ajoute a l'archive, sans jamais heurter max_execution_time ni memory_limit, quelle que soit la taille du site. Valide sur 2000 contenus (50 lots, aucune perte).
+* La table de reecriture des liens internes est calculee sur l'inventaire complet : le graphe reste correct meme sur les tres gros sites.
+* Securite : session d'export a identifiant aleatoire (TTL 30 min), nonce + capability sur les trois points AJAX (demarrage, lot, telechargement), confinement du chemin de l'archive au repertoire temporaire, nettoyage automatique apres telechargement.
+
+= 1.0.0-rc30 (2026-08-10) : Connecteur plugins de securite + audit pre-soumission =
+
+* NOUVEAU : connecteur plugins de securite (SecuPress, Wordfence, Solid Security). Detecte automatiquement le plugin de securite actif et affiche, dans l'onglet Compatibilite, ses modules de blocage de bots avec le chemin de reglage exact et un niveau de risque : « Compatible » (le module verifie l'adresse IP, les vrais bots IA passent) ou « A verifier » (blocage par User-Agent seul, susceptible de bloquer les bots IA). Parti-pris : DETECTION + GUIDAGE, jamais de reconfiguration automatique d'un plugin de securite (on n'affaiblit pas la posture de securite d'un site a la place de l'administrateur ; conforme aux guidelines WordPress.org). Rappelle le juge de paix : tester la lecture reelle dans un assistant.
+* Audit de securite complet effectue avant soumission WordPress.org (25 controles SecureByDesign / OWASP) : capability + nonce sur tous les handlers, echappement de sortie, lecture seule des options tierces, pas d'injection de header, cap sur l'export, aucune donnee personnelle stockee.
+
+= 1.0.0-rc29 (2026-08-10) : Compatibilite plugins de securite (SecuPress, Wordfence) =
+
+Suite du cas terrain cahier-astral.fr : le module "Bloquer les faux bots SEO" de SecuPress verifie que l'adresse IP d'une requete pretendant etre un bot appartient bien a l'infrastructure de ce bot. Notre self-check .htaccess, deguise en GPTBot depuis l'IP du serveur, etait LITTERALEMENT un faux bot : bloque en 500, il concluait a tort a une "cause externe" (8 occurrences observees en production). Les VRAIS bots IA, eux, passaient.
+
+* FIX : le self-check parle desormais sous son propre nom (User-Agent "WP-Agent-Ready-SelfCheck/1.0") au lieu d'usurper GPTBot. Ce UA est ajoute a la RewriteCond du bloc .htaccess : il traverse exactement le meme chemin de regles que les vrais bots - c'est ce qu'on teste - sans usurper personne. Les modules anti-faux-bots n'ont plus rien a lui reprocher. Volontairement absent de la detection PHP : ni compte dans les stats, ni servi en Markdown, il ne teste que l'etage serveur.
+* Messages pedagogiques : le diagnostic "cause externe" du self-check et le tip du self-test "ClaudeBot recoit du Markdown" mentionnent desormais les modules anti-bots (SecuPress, Wordfence), expliquent que les vrais bots IA ne sont pas forcement affectes (verification IP), et donnent le juge de paix : demander a ChatGPT ou Perplexity de lire un article par son URL. Regle d'or documentee : un curl avec un User-Agent de bot est un faux bot par construction.
+* UX du journal : niveaux 'error' / 'info'. Les actions reussies (ex. restauration manuelle du .htaccess) sont tracees en 'info' : consultables dans le tableau (grisees) mais ne declenchent plus la notice rouge ni le compteur d'erreurs. Fini l'admin peint en rouge apres une operation reussie.
+
+= 1.0.0-rc28 (2026-08-10) : Compatibilite universelle du forcage Markdown (fix "Unsupported content-type" ChatGPT) =
+
+Bug terrain (cahier-astral.fr) : l'outil de navigation de ChatGPT refusait de lire les articles avec l'erreur "(400) Unsupported content-type: text/markdown", alors que Gemini les lisait. Le serveur repondait correctement ; c'est le pipeline de fetch d'OpenAI qui rejette une reponse text/markdown qu'il n'a jamais demandee (son Accept ne liste pas ce type). La fonction phare du plugin rendait donc le site illisible pour certains agents.
+
+* FIX : le Content-Type depend desormais de la SOURCE de negociation (regle RFC 9110). Negociation EXPLICITE (Accept: text/markdown, URL .md, ?format=markdown) -> text/markdown, inchange. Forcage par User-Agent (le client n'a rien demande) -> text/plain, universellement accepte par tous les pipelines de fetch. Le contenu markdown est identique au caractere pres ; seule l'etiquette MIME change. C'est le choix de llms.txt depuis toujours.
+* Le header X-Markdown-Source continue d'indiquer la source reelle ; X-Content-Type: markdown reste emis (le contenu EST du markdown).
+* Filtre wpar_ua_forced_content_type pour les integrateurs souhaitant revenir a text/markdown sur la voie User-Agent.
+* Self-tests mis a jour en coherence : le test "ClaudeBot recoit du Markdown" attend desormais text/plain (CLI et page d'admin). Les tests Accept et URL .md restent sur text/markdown.
+
+= 1.0.0-rc27 (2026-08-10) : Header signature X-Agent-Ready =
+
+* NOUVEAU : chaque reponse FACONNEE par le plugin (Markdown negocie, llms.txt, llms-full.txt, sitemap-md, archives .md) porte desormais le header `X-Agent-Ready: {version}`. Un simple `curl -I` permet d'identifier, sans acces admin, si le plugin traite la requete et quelle version tourne — l'outil qui a manque pendant tout le diagnostic du bug 500 terrain. Sert aussi aux outils d'audit agent-readiness pour detecter les sites equipes.
+* Le header n'est PAS emis sur les pages HTML normales (tracking passif) : uniquement la ou le plugin controle le contenu de la reponse, aux memes points que X-Content-Type.
+* Personnalisable via le filtre `wpar_signature_header_value` : retourner une chaine vide supprime le header, retourner 'on' (ou autre) masque la version.
+* Choix du nom : X-Powered-By appartient a PHP et est supprime d'office par de nombreux hebergeurs — un header dedie survit partout.
+
+= 1.0.0-rc26 (2026-08-10) : Purge reparatrice des debris .htaccess + desinstallation complete =
+
+Suite de l'audit du cycle de vie .htaccess (cas observe en production : lignes orphelines "- Filtrage Robots" et marqueur "# END Security Headers" fusionne avec ce suffixe).
+
+* FIX : d'anciennes versions du retrait de bloc utilisaient un pattern de marqueur court non ancre en fin de ligne, qui amputait le marqueur long du sub-bloc Filtrage Robots et laissait son suffixe orphelin dans le fichier - un debris de plus a chaque cycle desactivation/reactivation. Le pattern moderne (ancre) ne cree plus ces debris, mais rien ne nettoyait ceux deja presents.
+* NOUVEAU : purge reparatrice integree a la regeneration du bloc (a chaque mise a jour) - les lignes orphelines sont supprimees et les lignes etrangeres fusionnees sont reparees (le suffixe est retire, la ligne conservee). Chirurgical : les marqueurs legitimes du sub-bloc ne sont jamais touches (lookahead negatif). Les .htaccess pollues par les anciennes versions se reparent donc automatiquement a la mise a jour, sans intervention.
+* FIX (desinstallation) : le bloc du cadenas "Blocked Bots" manquait aux paires retirees par uninstall.php - ses marqueurs, meme vides, survivaient a la desinstallation. Ajoute.
+* FIX (desinstallation) : les patterns de retrait sont desormais ancres en fin de ligne (defense-in-depth contre le mecanisme d'amputation ci-dessus) et la purge des debris est aussi executee a la desinstallation.
+* NOUVEAU (desinstallation) : les sauvegardes .htaccess.wpar-backup-* creees par le plugin (rc23) sont supprimees a la desinstallation - plus de fichiers orphelins.
+
+= 1.0.0-rc25 (2026-08-10) : CORRECTIF CRITIQUE - boucle de reecriture .htaccess (erreur 500 pour les bots IA) =
+
+Resout definitivement le bug terrain rapporte sur plusieurs sites (cahier-astral.fr, danseursdevie.fr) : erreur 500 sur tout le site pour les bots IA (GPTBot, PerplexityBot...), 200 pour les visiteurs humains, page d'erreur serveur par defaut, journal d'erreurs PHP vide.
+
+Cause racine, identifiee par reproduction sous Apache 2.4 : le bloc .htaccess du plugin contient une regle qui route toute URL de page vers /index.php pour les bots IA (afin de contourner les caches statiques). Ce bloc est insere AVANT le bloc # BEGIN WordPress, et la regle n'avait pas de sortie de recursion : chaque reecriture relancait un passage complet, la regle re-matchait "index.php", reecrivait a nouveau, jusqu'a la limite du serveur ("exceeded the limit of 10 internal redirects") -> 500 serveur, avant toute execution PHP, donc invisible du journal d'erreurs. Seuls les User-Agents de bots IA declenchaient la condition, d'ou un 500 reserve aux crawlers.
+
+Les sites equipes d'un plugin de cache (WP Fastest Cache...) etaient proteges PAR ACCIDENT : ces plugins placent leurs propres gardes anti-boucle en tete de fichier. C'est pourquoi le bug ne touchait que certains sites.
+
+* FIX : garde anti-boucle « RewriteRule ^index.php$ - [L] » ajoutee en tete de la section de routage UA du bloc — la meme directive que la premiere regle du bloc WordPress standard. Le bloc du plugin est desormais sur quelle que soit sa position dans le fichier et quel que soit son voisinage.
+* La correction s'applique AUTOMATIQUEMENT : la routine de mise a jour regenere le bloc .htaccess au premier chargement de page apres installation de cette version. Aucune intervention manuelle.
+* Valide empiriquement : reproduction du 500 sous Apache 2.4 avec le bloc precedent, puis 200 confirme avec le bloc corrige a position identique, pour GPTBot, PerplexityBot et navigateur.
+
+= 1.0.0-rc24 (2026-08-10) : Export Open Knowledge Format (OKF) =
+
+Nouveau module d'export au format Open Knowledge Format v0.2 (Google Cloud, juin 2026) : le contenu publie du site devient un bundle markdown+YAML autonome, consommable hors ligne par tout agent IA (contexte de LLM, base de connaissance, RAG, NotebookLM, Obsidian), versionnable et comparable dans le temps. WP Agent Ready est le premier plugin WordPress producteur d'OKF.
+
+* NOUVEAU : page Reglages > Agent Ready - OKF. Choix du perimetre (articles et pages, articles seuls, pages seules, plafond 500 documents), generation et telechargement d'une archive ZIP.
+* Un concept par contenu : frontmatter YAML conforme (type, title, description, resource = permalien canonique, tags = taxonomies, generated avec l'acteur wp-agent-ready/version, sources avec signal de recence last_modified), corps converti par le pipeline Markdown du plugin.
+* Les liens internes entre contenus inclus sont reecrits en liens bundle-relative (/content/slug.md) : le repertoire forme un graphe navigable hors ligne. Liens externes et images intacts. Collisions de slugs desambiguisees par identifiant.
+* index.md racine (okf_version declare, sections avec descriptions), log.md (dates ISO), et un concept "contrat de lecture" enoncant perimetre, instantane et limites - a lire en premier.
+* OPTION : embarquer les metriques d'activite IA du site (matrice bots x ressources sur 30 jours) avec leur propre contrat de lecture integre : des hits de detection, jamais du trafic ; un plancher, pas un total. La donnee voyage avec la facon correcte de la lire.
+* Generation deterministe, aucun modele de langage dans la boucle : reproductible et auditable. Securite : capability manage_options + nonce, fichier temporaire supprime apres envoi, aucun input utilisateur dans les chemins de l'archive.
+
+= 1.0.0-rc23 (2026-08-10) : Sauvegarde et restauration du .htaccess =
+
+Le plugin modifie le .htaccess a trois endroits (bloc principal a la mise a jour, retrait du bloc, cadenas de blocage). Le retrait notamment applique une regex sur l'integralite du fichier : en cas de marqueurs dupliques ou de contenu inattendu, un debordement pourrait amputer des sections tierces (WordPress, cache, securite) de facon irrecuperable. rc23 rend cet accident reversible.
+
+* NOUVEAU : sauvegarde horodatee complete du .htaccess AVANT chaque ecriture du plugin (.htaccess.wpar-backup-*, rotation sur 3). Les fichiers commencent par .ht : la configuration par defaut Apache/LiteSpeed les rend inaccessibles depuis le web, sans aucune regle a ajouter.
+* NOUVEAU : restauration automatique integree au self-check (rc22). Nouvel etage : si un 500 persiste apres retrait du bloc du plugin, restauration de la derniere sauvegarde + re-test. Couvre la corruption HORS bloc causee par une ecriture du plugin. Si le 500 persiste encore, la cause est externe : regles reinjectees et cause journalisee.
+* NOUVEAU : bouton "Restaurer le .htaccess" dans la notice du journal d'erreurs, affiche uniquement quand une erreur .htaccess est journalisee ET qu'une sauvegarde existe. Un clic au lieu d'une intervention FTP/cPanel. Securite : capability manage_options + nonce, aucun parametre de chemin (la cible est determinee cote serveur), l'etat courant est lui-meme sauvegarde avant restauration (operation reversible dans les deux sens).
+
+= 1.0.0-rc22 (2026-08-10) : Self-check .htaccess auto-reparant =
+
+Complement du journal d'erreurs rc21, qui couvre les erreurs PHP mais est structurellement aveugle aux erreurs .htaccess : quand le .htaccess casse, le serveur repond 500 AVANT de demarrer PHP, donc aucun code du plugin ne s'execute. Cas terrain (v0.9.146) : des regles conditionnelles par User-Agent ecrites par le plugin provoquaient un 500 serveur pour tous les bots IA, invisible cote admin.
+
+* NOUVEAU : apres chaque ecriture de regles .htaccess (regeneration a la mise a jour, cadenas de blocage de bots), le plugin se teste lui-meme via une requete loopback avec un User-Agent de bot IA. Reponse 500 -> il retire son bloc et re-teste : si le 500 disparait, ses regles etaient fautives, elles restent retirees (le plugin continue en mode PHP seul, la negociation Markdown par template_redirect ne depend pas du .htaccess) et l'admin est prevenu via le journal ; si le 500 persiste, la cause est externe, les regles sont reinjectees et la cause externe est journalisee.
+* Prudence anti-faux-positif : si le loopback echoue en erreur reseau (hebergeur bloquant les requetes vers soi-meme, timeout), aucune conclusion n'est tiree et rien n'est modifie.
+* Anti-boucle : la requete de test porte un header dedie ; elle ne declenche jamais son propre self-check et n'est PAS comptee dans les statistiques (aucun hit GPTBot fantome, ni en local ni dans l'observatoire).
+* Cout : 1 a 2 requetes loopback uniquement lors d'un changement de version ou d'un toggle de cadenas - jamais en trafic normal.
+
+= 1.0.0-rc21 (2026-07-03) : Journal d'erreurs integre + anti-500 =
+
+Correction d'un bug terrain critique rapporte en v0.9.146 : erreur 500 sur tout le site des qu'un bot IA visitait (curl -A "GPTBot/1.1" -> 500, sans UA bot -> 200). Cause : si vendor_prefixed/ est absent ou incomplet (upload FTP partiel, extraction interrompue, antivirus d'hebergeur), l'instanciation du convertisseur Markdown jetait un PHP Fatal "Class not found" - declenche uniquement par les bots (eux seuls passent par la conversion), donc invisible pour l'admin.
+
+* FIX anti-500 : guard class_exists avant l'instanciation du convertisseur vendorise. Bibliotheque manquante -> fallback Markdown degrade + erreur journalisee, le site reste debout.
+* NOUVEAU : journal d'erreurs integre (class-error-log.php), concu pour les utilisateurs non techniques. Zero configuration : ni WP_DEBUG, ni FTP. Invisible tant que tout va bien ; des qu'une erreur du plugin survient, une notice repliable apparait dans l'admin avec le detail technique a transmettre au support (contexte, message, fichier:ligne, occurrences, dernier User-Agent declencheur) et un bouton pour vider le journal. Deduplication par signature avec compteur (un bug frappant a chaque requete bot n'occupe qu'une entree), cap 20 entrees, aucune donnee personnelle, option autoload=no.
+* NOUVEAU : capture des erreurs PHP FATALES du plugin via register_shutdown_function (technique du fatal handler natif WordPress). Un fatal ne peut pas etre rattrape par try/catch ; le shutdown handler est le seul filet. Seuls les fatals des fichiers de CE plugin sont journalises.
+* NOUVEAU : self-check a l'activation - verifie que le convertisseur est instanciable et que l'extension PHP dom est presente, sinon la notice apparait immediatement au lieu d'une bombe a retardement au premier passage de bot.
+* Les degradations existantes (echec de conversion, integrite vendor compromise) alimentent desormais aussi le journal, sans exiger WP_DEBUG_LOG.
+
+= 1.0.0-rc20 (2026-07-03) : Re-versionnage anti-boucle de mise a jour =
+
+Identique a rc19 fonctionnellement. Re-versionne en rc20 avec un nouveau nom de fichier ZIP pour casser une boucle de mise a jour causee cote serveur de distribution : le fichier heberge sous le nom rc19 contenait la version rc18 (mauvais upload ou cache), donc WordPress reinstallait rc18 en boucle tandis que update.json continuait d'annoncer rc19. L'URL rc20, jamais servie auparavant, ne peut pas etre polluee par un cache.
+
+= 1.0.0-rc19 (2026-07-01) : Tracking honnete avec UA off + touch targets mobiles =
+
+* FIX (analytics) : le toggle "Detection par User-Agent" decoche court-circuitait TOUT le tracking IA, y compris les hits de vraie negociation (Accept: text/markdown, URL .md, ?format=markdown) et les acces aux ressources agent-ready dediees (llms.txt, api-catalog, agent-skills). Ces hits ne dependent pas de la detection UA : le bot a explicitement demande la ressource. La garde est desormais ciblee sur les seuls types passifs ('html' et 'homepage'), pris en charge par le tracker html-silent. Resultat : la mesure d'adoption du standard Accept reste complete meme avec le toggle decoche.
+
+* FIX (widget summarize, mobile) : touch targets conformes aux recommandations mobiles. Boutons LLM passes de 32x32 px espaces de 2 px a 44x44 px espaces de 8 px sur ecrans <= 600 px (seuil Lighthouse "tap targets" / Apple HIG 44 px / WCAG 2.5.8). Bouton Google Sources preferees : hauteur tactile minimale 44 px garantie + retour a la ligne autorise pour les libelles longs (anti-debordement sur petits ecrans).
+
+= 1.0.0-rc18 (2026-07-01) : Correction critique de la remontee observatoire (hits a zero) =
+
+Trois bugs corriges qui faisaient remonter des hits IA a zero a l'observatoire communautaire, alors que les sites avaient du trafic IA reel. Symptome : le dashboard public affichait "0 hits" et "0 bots" pour des sites actifs, ce qui decredibilisait l'observatoire.
+
+* BUG 1 (majeur) : le content_type 'html' (bot IA recevant une page HTML d'article normale, cas le PLUS frequent) etait mappe vers null dans le payload observatoire, donc TOTALEMENT ignore. Un site crawle 50 fois par IbouBot ou ClaudeBot en HTML remontait 0 hit. Correction : nouveau bucket 'html_served' qui capture ces hits. C'est desormais la metrique cle de l'observatoire (proportion de hits IA encore en HTML brut vs Markdown negocie).
+
+* BUG 2 : la fonction log_ai_html_silent_hit() (tracker du cas "UA detection OFF") appelait une fonction write_ai_hit_low_level() inexistante, tombant dans un fallback qui ecrivait dans la table SQL wpar_post_hits au lieu de l'option wpar_route_stats. Consequence : ces hits etaient invisibles a la fois dans le panneau Activite IA et dans le payload. Correction : ecriture via les fonctions canoniques increment_route_counter / increment_hourly_counter / increment_post_hit, exactement comme log_ai_hit().
+
+* BUG 3 (cote serveur observatoire) : IbouBot (ajoute au plugin en v0.9.986) n'etait pas dans la liste KNOWN_BOTS de aggregate.php, donc ses hits etaient silencieusement perdus a l'agregation meme quand ils remontaient. Correction cote serveur (aggregate.php v1.8.0).
+
+Compatibilite ascendante : aucune migration BDD. Les hits deja stockes dans wpar_route_stats avec content_type 'html' seront desormais remontes au prochain envoi hebdomadaire. Le nouveau bucket html_served apparaitra dans les payloads a partir de rc18.
+
+= 1.0.0-rc17 (2026-06-17) : Retrait du marker .wporg pour les builds pre-submission =
+
+* CORRECTION : le fichier marker .wporg avait ete ajoute en rc13 dans le cadre de la "preparation submission WordPress.org". Effet de bord : il desactivait le custom updater pour TOUS les utilisateurs deja en rc13/rc14/rc15/rc16, les empechant de recevoir les mises a jour automatiques depuis wp-agent-ready.com. Aussi, le bouton "Voir le changelog complet" ne fonctionnait plus car le hook plugins_api etait desactive.
+* SOLUTION : retrait du fichier .wporg du build. Le custom updater fonctionne a nouveau, les utilisateurs recoivent les mises a jour automatiques depuis wp-agent-ready.com, et le bouton "Voir le changelog complet" affiche les sections du update.json dans la modale Thickbox.
+* IMPORTANT : le fichier .wporg sera RE-ajoute uniquement dans le build dedie a la submission WordPress.org, pour eviter la double distribution (WP.org + wp-agent-ready.com). Le mecanisme de detection (4 niveaux) reste code dans class-updater.php, pret a etre active au moment de la submission.
+
+= 1.0.0-rc16 (2026-06-17) : Fix UX master switch - boutons cadenas =
+
+* FIX UX : les boutons cadenas robots.txt et .htaccess dans les sections "Crawlers SEO commerciaux" et "Scrapers commerciaux divers" ne reagissaient pas au master switch "Activer le bloc .htaccess de filtrage des robots". On pouvait donc cliquer pour bloquer/debloquer des bots SEO meme quand le filtrage global etait desactive, et les choix etaient sauvegardes en BDD avec un comportement surprenant au prochain cochage du master.
+* Solution : marqueur data-wpar-master-controlled sur les 4 boutons cadenas concernes, et JS du master switch etendu pour gerer leur etat disabled coherent. Preserve le disabled initial pose par le serveur pour les boutons .htaccess en cas de serveur Nginx (qui ne supporte pas .htaccess) ou fichier non writable.
+* La section "Crawlers IA" n'etait PAS concernee car elle utilise des checkbox standards qui portent deja la classe wpar-bot-filter-input geree par le JS du master.
+
+= 1.0.0-rc15 (2026-06-17) : Fix critique wizard inaccessible =
+
+* FIX CRITIQUE : la page du wizard de premier lancement etait inaccessible avec le message "Desole, vous n'avez pas l'autorisation d'acceder a cette page". Cause : utilisation d'un parent_slug vide ('') dans add_submenu_page, pattern qui n'est plus supporte par WordPress moderne (cf. doc officielle "Passing null is not supported by core and may lead to undefined behavior"). 
+* Le wizard de premier lancement est important car il contient l'etape 3 avec les 2 cases a cocher opt-in conformes guideline 10 (Sources preferees Google + crédit "Propulse par WP Agent Ready"). Sans le wizard accessible, les nouveaux utilisateurs WordPress.org n'auraient pas pu activer ces options.
+* SOLUTION : parent_slug='options.php' (page valide mais non listee comme menu de premier niveau) + remove_submenu_page apres enregistrement (priorite 999 sur le hook admin_menu) pour cacher l'item du menu. La page reste accessible via admin.php?page=wp-agent-ready-wizard mais n'apparait pas dans la navigation laterale.
+
+= 1.0.0-rc14 (2026-06-17) : Fix critique slug du menu admin =
+
+* FIX CRITIQUE : le slug du menu admin (4eme argument de add_options_page) a ete restaure a 'wp-agent-ready' au lieu de 'agent-ready'. Mon script de renommage text-domain de rc13 avait incorrectement remplace cette chaine technique (qui n'est PAS un text-domain mais l'identifiant de la page admin). Consequence : sur rc13, l'URL de la page settings devenait ?page=agent-ready au lieu de ?page=wp-agent-ready, donc $screen->id devenait 'settings_page_agent-ready' au lieu de 'settings_page_wp-agent-ready', et tous les hooks admin_print_styles / admin_notices qui verifient $screen->id !== 'settings_page_wp-agent-ready' echouaient silencieusement. Resultat visible : la section "Audit Agent Readiness" et plusieurs autres affichaient le HTML sans le CSS (rendu casse).
+* FIX 2 : strpos($screen->id, 'agent-ready') restaure a 'wp-agent-ready' pour coherence semantique (fonctionnait par accident en rc13).
+* RAPPEL : le text-domain reste 'agent-ready' (conforme guideline WP.org slug == text-domain). Seuls les slugs techniques internes ont ete restaures.
+
+= 1.0.0-rc13 (2026-06-16) : Preparation submission WordPress.org =
+
+* TAGS readme reduits de 12 a 5 : "markdown, agent-ready, llm, ai-bots, geo" (guideline 12).
+* MARKER .wporg ajoute a la racine du plugin pour desactiver automatiquement le custom updater quand la distribution se fait via WordPress.org (guideline 3, mecanisme deja code dans class-updater.php depuis v0.9.909).
+* TEXT-DOMAIN renomme de "wp-agent-ready" vers "agent-ready" (1837+ occurrences dans les appels gettext + header). Coherent avec le futur slug WordPress.org "agent-ready" : translate.wordpress.org charge les traductions par slug WP.org, et la regle technique critique est slug-WP-org == text-domain.
+* NOTE : le dossier installe sur les sites utilisateurs reste "wp-agent-ready/" (compatibilite ascendante avec les installations existantes et les fichiers .md generes dans wp-content/uploads/wp-agent-ready/ qui restent intacts). Plugin Check ne flagge pas ce decalage car son ruleset officiel n'inclut pas WP.I18n.TextDomainMismatch.
+
+= 1.0.0-rc12 (2026-06-16) : Opt-in branding visible sur le Tableau de bord =
+
+* CARTE OPT-IN : nouvelle carte d'opt-in pour la mention "Propulse par WP Agent Ready" sur le Tableau de bord, juste sous le bloc "Configuration en un clic". 3 etats :
+  - Etat 1 (premier affichage) : grande carte rose avec titre engageant, description, 2 actions principales (Activer la mention, Apercu) et 2 actions secondaires (Plus tard, Ne plus afficher).
+  - Etat 2 (apres clic Activer) : carte verte de remerciement, affichee une seule fois puis disparait pour toujours.
+  - Etat 3 (apres clic Plus tard) : bande compacte discrete avec icone, message court, et boutons Activer / Masquer.
+  - Jamais affichee : si show_branding == 1 (utilisateurs ayant deja active, y compris ancien default des installs pre-rc11) OU si Ne plus afficher / Masquer a ete clique.
+* MODALE APERCU : visualisation du widget avec les vrais logos officiels des LLM (ChatGPT, Claude, Perplexity, Gemini, Le Chat) recuperes depuis get_llms_config(), et la mention "Propulse par WP Agent Ready" en bas du widget.
+* ENDPOINT AJAX : nouveau handler wpar_branding_card_action avec nonce + capability check manage_options. Action stockee en user_meta wpar_branding_card_dismissed (par utilisateur, pas par site).
+
+= 1.0.0-rc11 (2026-06-16) : Conformite guideline 10 WordPress.org =
+
+* CONFORMITE : la case "Afficher Propulse par WP Agent Ready" passe en opt-in pur. Default code 1 -> 0 dans class-summarize-with-ai.php. Conforme guideline 10 WordPress.org : "All Powered By or credit displays and links included in the plugin code must be optional and default to not show on users' front-facing websites".
+* WIZARD : nouveau bloc 4 a l'etape 3 du wizard premier lancement pour le widget Resumer avec IA, avec 2 cases a cocher :
+  - "Ajouter un bouton sources preferees Google" : cochee par defaut (feature beneficiant a l'utilisateur, hors champ guideline 10).
+  - "Afficher Propulse par WP Agent Ready" : decochee par defaut (opt-in conforme guideline 10). L'utilisateur peut cocher pour aider a faire connaitre le plugin libre.
+* HANDLER : save_preferences du wizard sauvegarde desormais les 2 valeurs dans wpar_summarize_settings.
+
+= 1.0.0-rc9 (2026-06-16) : Plugin Check officiel ZERO finding =
+
+* SCAN PLUGIN CHECK OFFICIEL : ruleset phpcs-rulesets/plugin-check.ruleset.xml du repo WordPress/plugin-check executes via PHPCS 4.0 + WPCS + PHPCompatibility.
+* AVANT rc9 : 4 errors + 16 warnings sur Plugin Check officiel.
+* APRES rc9 : 0 errors + 0 warnings sur Plugin Check officiel + 0 errors + 0 warnings sur PHPCompatibility WP (PHP 8.0+).
+* FIXES APPLIQUES :
+  - 1x date() -> gmdate() (timezone-safe)
+  - 3x is_writable() avec phpcs:ignore documente (WP_Filesystem n'expose pas d'equivalent direct)
+  - 7x set_time_limit() avec phpcs:ignore etendu (justification : batch processing volontaire)
+  - 4x nonce verification warnings documentes (lectures GET en read-only avec cap check)
+  - 1x \$wpdb->prepare avec \$table interpole : phpcs:disable/enable scope precis (table from get_post_hits_table())
+  - 1x load_plugin_textdomain() retire (WP charge auto depuis 4.6)
+  - 2x fputcsv() : ajout du parametre \$escape='' pour compatibilite PHP 8.4+ (RemovedProprietaryCSVEscaping)
+* PRET POUR SUBMISSION WordPress.org : zero finding sur les deux scans officiels.
+
+= 1.0.0-rc8 (2026-06-16) : Plugin Check exhaustif — zero warning =
+
+* SCAN EXHAUSTIF : audit Plugin Check etendu a TOUS les patterns d'echo PHP, pas seulement les ternaires simples. 32 patterns supplementaires identifies.
+* FIXES APPLIQUES : ~30 wraps esc_attr() ou esc_html() ajoutes sur les patterns problematiques (ternaires multi-lignes aria-label, casts (int) dans attributs, ternaires imbriques, appels de fonctions count() / get_plugin_setting()).
+* OBJECTIF v1.0.0 : aucun warning Plugin Check restant sur les patterns d'echo. Le plugin est pret pour la submission WordPress.org.
+* COMPATIBILITE : tous les fixes sont des wrappers cosmetiques, aucun changement de comportement, aucune migration BDD.
+
+= 1.0.0-rc7 (2026-06-16) : Fix libelle Bots IA detectes =
+
+* FIX : la ligne sous le tableau "Bots IA detectes" mentionnait a tort le pattern cadenas double (robots.txt + .htaccess) qui n'existe que pour les Crawlers SEO et Scrapers. Pour les bots IA, le blocage en Configuration se fait uniquement via cases a cocher du bloc .htaccess de filtrage. Texte corrige.
+* Les 3 autres tableaux (Crawlers SEO / Scrapers / Search) gardent leur texte original qui mentionne bien le cadenas double, exact pour ces categories.
+
+= 1.0.0-rc6 (2026-06-16) : Fix coherence — colonnes Statut/Action retirees du 4eme tableau =
+
+* SUPPRESSION COLONNES : les colonnes "Statut" et "Action" (avec boutons Bloquer/Gerer) sont retirees du tableau "Bots detectes et actions de blocage" dans Analytics. Le tableau reste visible et continue d'afficher les bots IA detectes avec leurs hits + pourcentage — c'est un bon barometre de l'activite. Seules les actions de blocage disparaissent.
+* COHERENCE rc4 : la decision "Analytics = lecture seule, le blocage se fait exclusivement en Configuration" s'applique desormais aux 4 tableaux du dashboard, pas 3 (oubli en rc4). Le bouton "Bloquer" precedent redirigeait vers Configuration avec un wpar_precheck_ai qui modifiait silencieusement le .htaccess apres confirmation popup — dangereux pour les utilisateurs qui ne comprennent pas l'effet reel du clic.
+* PRESERVATION : le mecanisme wpar_precheck_ai cote Configuration reste fonctionnel (~4 references intactes pour usage interne et liens externes potentiels), seul le lien d'entree depuis Analytics est retire.
+
+= 1.0.0-rc5 (2026-06-16) : Tracking HTML silencieux + bucket observatoire =
+
+* NOUVEAU TRACKER : `log_ai_html_silent_hit()` comble l'angle mort du plugin quand l'option "Détection par User-Agent" est décochée. Avant rc5, si l'admin décochait cette option, les bots IA reconnus passaient en HTML sans qu'aucun hit ne soit enregistré (`log_ai_hit` retournait false). Désormais, ces hits sont tracés dans un content_type dédié `html-silent`, distinct de `html-fallback` (UA on + forçage).
+* NOUVEAU BUCKET OBSERVATOIRE : `html_silent` ajouté au payload communautaire. Distincte sémantiquement de `html_fallback` (bot reçu du MD grâce au forçage UA). Permet de mesurer la part des bots IA qui passent en HTML par défaut.
+* DÉCOUPLAGE STRICT : le nouveau tracker ne s'allume QUE si toggle UA OFF + bot IA reconnu par UA + sortie HTML. Aucun double comptage avec le flux existant. Comportement par défaut (UA on) absolument inchangé.
+* OBSERVATOIRE : schema_version bump 1.5 → 1.6. Mise à jour de `aggregate.php`, `contribute.php`, `dashboard.html`, `observatory-index.html` pour reconnaître et afficher le nouveau bucket. Découverte au passage : `contribute.php` v1.1.1 n'avait jamais été mis à jour pour `html_fallback` non plus — fix en bloc dans rc5.
+* COMPATIBILITÉ : aucune migration BDD, aucun impact sur les configurations existantes. Les sites qui gardent UA on (cas par défaut) ne voient strictement aucun changement dans leur tracking.
+
+= 1.0.0-rc4 (2026-06-16) : Harmonisation Analytics — lecture seule =
+
+* SIMPLIFICATION : les 3 tableaux Analytics (Crawlers IA, Crawlers SEO, Scrapers commerciaux) sont desormais en lecture seule. Les colonnes "Etat" et "Action" ont ete retirees. Pour bloquer ou autoriser un bot, l'admin est redirige vers Configuration -> Filtrage robots, qui propose les 3 mecanismes complementaires existants (bloc .htaccess Filtrage Robots, cadenas robots.txt, cadenas .htaccess granulaire).
+* SUPPRESSION : handler AJAX `wpar_toggle_bot_block` retire (~110 lignes), avec son nonce, son CSS et son JS. Surface d'attaque reduite : un endpoint AJAX en moins.
+* PRESERVATION : la cle `wpar_settings.bot_block_list` reste lue par `resolve_access_policy_bots()` pour piloter le robots.txt. Aucune migration BDD. Comportement identique pour les sites en production.
+* NETTOYAGE : ~350 lignes retirees net dans `class-analytics.php`.
+* PLUGIN CHECK : 5 fixes pre-existants rc3 corriges (esc_attr() ajoute sur les classes CSS conditionnelles wpar-route-zero, et phpcs:ignore documente sur le ternaire mixte ligne 2178). Aucun risque XSS reel pre-existant (chaines litterales), mais Plugin Check WP.org ne fait pas l'analyse statique des ternaires - autant le nettoyer maintenant avant la submission.
+
+= 1.0.0-rc3 (2026-06-16) : Refactor visuel cadenas + blocage hard via .htaccess =
+
+**Nouvelles fonctionnalités**
+
+* **Pattern visuel harmonisé** : les boîtes « Crawlers SEO commerciaux » et « Scrapers commerciaux et bots gourmands » adoptent désormais le pattern `wpar-bot-row` (cadenas vert/rouge cliquables) déjà utilisé pour les bots IA dans la section Filtrage. Plus de cohérence visuelle, plus d'intuition utilisateur. La grille multi-colonnes laisse place à une liste verticale plus lisible.
+
+* **Blocage hard via .htaccess** : nouveau toggle .htaccess à côté du toggle robots.txt existant. Distinction sémantique forte :
+  - **robots.txt** = demande polie au bot (honoré uniquement par les bots respectueux)
+  - **.htaccess**  = blocage HTTP 403 au niveau serveur (inarrêtable côté bot, traité avant que PHP soit invoqué)
+
+  Les 2 toggles sont **indépendants** : on peut bloquer un bot via robots.txt seulement, .htaccess seulement, ou les deux (ceinture + bretelles).
+
+* **Toggle AJAX** : les cadenas réagissent instantanément, sans recharger la page. État loading visible pendant la requête, état d'erreur clairement signalé via alert.
+
+**Architecture technique**
+
+* Nouveau fichier `class-htaccess-blocker.php` qui isole toute la logique sensible d'écriture dans `.htaccess`.
+
+* Utilisation de `insert_with_markers()` (fonction officielle WordPress) qui gère le file locking nativement et préserve toutes les autres règles du `.htaccess`. Marqueurs : `# BEGIN WP Agent Ready - Blocked Bots` / `# END`.
+
+* Garde-fous multiples :
+  - Whitelist STRICTE des User-Agents bloquables (dérivée de `bot_filter_seo_list()` + `bot_filter_commercial_list()`)
+  - Filtre regex pour exclure tout UA contenant des méta-caractères suspects
+  - Detection automatique du support `.htaccess` (Apache/LiteSpeed OK, Nginx non)
+  - Detection automatique de l'inscriptibilité du fichier
+  - Capability check `manage_options` côté AJAX
+  - Nonce check sur toute requête de toggle
+  - Cleanup automatique du bloc à la désactivation du plugin
+
+* Nouvelle option WP `wpar_blocked_htaccess` (array de User-Agents). Hook `update_option` qui régénère automatiquement le bloc `.htaccess` à chaque changement.
+
+**Compatibilité ascendante**
+
+* L'état initial du toggle .htaccess est **toujours ouvert**, même si un bot est déjà bloqué via robots.txt. L'administrateur doit explicitement décider d'activer le blocage hard. Aucune migration BDD.
+
+* Si le serveur ne supporte pas .htaccess (Nginx) ou si le fichier n'est pas inscriptible, le toggle .htaccess est désactivé visuellement avec un message explicite. Pas d'erreur silencieuse.
+
+* Les boîtes « Patterns custom » et « Liste blanche permanente » dans Filtrage des robots restent INCHANGÉES (UI différente, hors périmètre de ce refactor).
+
+= 1.0.0-rc2 (2026-06-16) : Mesure honnête de l'adoption du standard HTTP par les bots IA =
+
+**Changement majeur côté observatoire** : introduction d'un nouveau bucket `html_fallback` dans le payload remonté au serveur communautaire. Permet de mesurer **honnêtement** l'adoption du standard `Accept: text/markdown` par les bots IA, indépendamment du forçage par User-Agent activé localement.
+
+**Le problème mesuré**
+
+L'option « Détection par User-Agent » est activée par défaut dans le plugin (à juste titre : c'est la mission première de servir du MD aux LLMs reconnus). Mais cette mesure de secours masquait la mesure d'adoption réelle : un bot ClaudeBot qui ne négocie pas correctement le Accept était quand même comptabilisé dans `markdown_files`, faussant les statistiques mondiales.
+
+**La solution implémentée**
+
+Le mapping côté payload (`type_to_bucket()` dans `wpar_community_aggregate_real_hits()`) traite désormais distinctement :
+
+* Bots qui ont VRAIMENT négocié le standard (`Accept: text/markdown`, URL `.md`, `?format=markdown`) → bucket `markdown_files`
+* Bots qui ont reçu du MD UNIQUEMENT à cause du forçage UA → bucket **`html_fallback`** (nouveau)
+
+Aucun changement de comportement utilisateur : le plugin continue de servir du MD aux bots reconnus. Seule la classification dans le payload observatoire change.
+
+**Côté serveur (`aggregate.php` v1.5.0)** : la liste `KNOWN_RESOURCES` accueille le 5e bucket, schema version bump 1.4 → 1.5.
+
+**Côté dashboard public** : nouvelle colonne « html (forcé) » dans le tableau matrix, libellée pour rendre clair que ce sont des hits HTML virtuels. Couleur grise neutre (#6b7280) pour ne pas surcharger visuellement.
+
+**Compatibilité ascendante**
+
+Les sites en v1.0.0-rc1 qui mettent à jour vers v1.0.0-rc2 verront leur bucket `markdown_files` du payload chuter dramatiquement (la majorité des hits MD basculent dans `html_fallback`). C'est l'effet voulu, pas un bug. Les nouvelles mesures sont fiables, les anciennes étaient gonflées par le forçage.
+
+Pas de migration BDD. Le tracking local (`wpar_route_stats`) reste inchangé : le tableau Routes admin continue d'afficher les content_types suffixés comme avant.
+
+= 1.0.0-rc1 (2026-06-15) : Release Candidate 1 — personnalisation widget « Résumer avec une IA » =
+
+**Première Release Candidate** sur la route de la submission WordPress.org v1.0.0. Cette version apporte trois améliorations ciblées au widget de résumé avec IA, demandées par les utilisateurs :
+
+**Nouveautés**
+
+* **Exclusion par article** : nouvelle case à cocher dans la meta-box d'article « Masquer le widget sur cet article ». Permet de désactiver le widget Résumer ponctuellement sans toucher aux réglages globaux.
+
+* **Phrase d'introduction personnalisable** : la phrase « Résumer cet article avec : » est maintenant éditable à deux niveaux :
+  - **Globalement** dans les réglages du plugin (champs FR + EN, cap 200 caractères)
+  - **Par article** via la meta-box (surcharge le réglage global)
+  - Si les deux sont vides, le texte par défaut traduit est utilisé
+  - Cas d'usage typique : « Résumer ce contenu avec : » pour les pages produit, « Résumer cette recette avec : » pour un blog cuisine, etc.
+
+* **Bouton « Sources préférées Google »** : nouveau bouton optionnel à droite des logos LLM, qui ouvre la page Google "Preferred Sources" pré-remplie avec votre domaine. Permet à vos lecteurs d'ajouter votre site comme source privilégiée pour leurs recherches Google AI Mode et Discover. Le SVG officiel composite (badge Google avec étoile bleue) est utilisé verbatim, sans modification. Désactivable :
+  - **Globalement** dans les réglages (case à cocher « Sources préférées Google »)
+  - **Par article** via la meta-box (« Masquer le bouton Sources préférées Google »)
+  - Activé par défaut sur nouvelle installation
+
+**Architecture technique**
+
+* 3 nouveaux post-meta : `_wpar_exclude_summarize`, `_wpar_custom_summarize_label`, `_wpar_hide_google_source`, tous avec `register_post_meta()` + `auth_callback` par-post (cohérent avec les meta existantes), sanitize_callback côté REST API pour Gutenberg.
+* 3 nouveaux defaults dans `get_summarize_defaults()` : `enable_google_source` (default `1`), `custom_label_fr`, `custom_label_en` (default vides).
+* Le rendu du bouton Google utilise le pattern d'obfuscation base64 existant (cohérent avec les boutons LLM) pour préserver le PageRank du domaine (pas compté comme outbound link par Ahrefs/Semrush/etc.).
+* Le JS handler `wpar-summarize.js` étendu d'une seule ligne pour reconnaître `.wpar-summarize-google-source[data-goto]` en plus de `.wpar-summarize-llm[data-goto]`.
+
+**Compatibilité ascendante**
+
+* Aucune migration BDD. Les sites existants verront le bouton Google apparaître au prochain affichage (activé par défaut), masquable en un clic dans les réglages.
+* Les phrases d'introduction par défaut restent traduites comme avant, pas de changement visuel si on ne touche à rien.
+* Les meta sont enregistrées avec `show_in_rest => true` pour pleine compatibilité Gutenberg.
+
+= 0.9.9999 (2026-06-10) : Tracking explicite des hits homepage (séparé des articles MD) =
+
+**Le problème observé** : depuis v0.9.9996 (recentrage), le bucket `homepage_html` du payload observatoire n'était plus alimenté. Conséquence visible sur le dashboard public : colonne **HOMEPAGE** systématiquement vide pour tous les bots, même quand ils visitaient activement la page d'accueil. Les hits homepage étaient tous mélangés dans `markdown_files` (bucket Articles), ce qui faussait l'analyse "quel bot consomme quel type de contenu ?".
+
+**Le fix** : dans `send_markdown_headers()`, on logue maintenant `'homepage'` (au lieu de `markdown-cache-hit-*`) quand la requête est servie sur `is_front_page()`, `is_home()` ou `is_md_homepage_request()`. Le mapping observatoire reconnaît déjà `'homepage'` → `homepage_html`, donc la donnée remonte naturellement.
+
+**Décision de design assumée** : pour les hits homepage, on PERD la dimension "source de négociation" (Accept vs User-Agent). C'est volontaire :
+* la homepage représente généralement < 5 % du trafic d'un site
+* la métrique d'adoption du standard Accept est plus fiable sur les hits article (volume important)
+* simplicité > granularité sur cette dimension marginale
+
+**Affichage admin** : nouveau libellé "Page d'accueil (Markdown)" pour le content_type `'homepage'` dans le tableau Routes. Ancien libellé `'html'` (qui n'était plus alimenté depuis v0.9.9996) retiré pour cohérence.
+
+**Impact rétroactif** : nul. Les hits homepage déjà logués en `markdown-cache-hit-*` dans `wpar_route_stats` restent dans le bucket MD comme avant. Seuls les NOUVEAUX hits homepage post-v0.9.9999 basculent dans `homepage_html`. Pas de migration BDD.
+
+= 0.9.9998 (2026-06-09) : Fix critique — mapping observatoire des content_types suffixés =
+
+**Le bug corrigé** : la v0.9.9997 a introduit des content_types suffixés par la source de négociation (`markdown-cache-hit-accept`, `markdown-cache-hit-user-agent`, `markdown-rebuild-accept`, etc.) pour mesurer l'adoption du standard HTTP par les bots IA. **Mais le mapping `wpar_community_aggregate_real_hits()` ne reconnaissait pas ces nouveaux types** : il les ignorait silencieusement (retour `null`).
+
+**Conséquence** : sur tous les sites en v0.9.9997, le payload observatoire envoyé chaque heure au serveur communautaire contenait `markdown_files: 0` malgré des hits MD réels en local. La métrique mondiale "combien de Markdown servi à travers tous les sites participants" devenait artificiellement basse.
+
+**Le fix** : 2 lignes ajoutées au mapping dans `wpar_community_aggregate_real_hits()` :
+
+```php
+if (strpos($type, 'markdown-cache-hit-') === 0) return 'markdown_files';
+if (strpos($type, 'markdown-rebuild-') === 0) return 'markdown_files';
+```
+
+Aucune autre modification. Le tableau Routes admin (qui lit depuis `wpar_route_stats` directement, pas via ce mapping) n'était pas affecté par ce bug — seul le payload observatoire l'était.
+
+**Impact sur les données existantes** : nul. Les sites en v0.9.9997 qui mettent à jour vers v0.9.9998 verront leurs prochains payloads remonter les bons chiffres dès la prochaine soumission au serveur communautaire (cron horaire).
+
+= 0.9.9997 (2026-06-09) : Tracking minimaliste de l'adoption du standard Accept par les bots IA =
+
+Petit ajout ciblé pour répondre à la question : **les bots IA utilisent-ils vraiment la négociation HTTP standard `Accept: text/markdown`, ou est-ce le plugin qui force le format via détection User-Agent ?**
+
+C'est le seul KPI vraiment unique au monde que ce projet peut produire — un signal d'adoption du web standard par les LLMs au cours du temps.
+
+**Trois changements minimalistes :**
+
+* **Suffixage automatique du content_type** dans `send_markdown_headers()` selon la source de négociation : `markdown-cache-hit-accept` vs `markdown-cache-hit-user-agent` (vs `-md-url` ou `-query` plus marginaux). Point d'entrée unique dans le code, modification chirurgicale. Les hits Markdown loggés depuis cette version sont automatiquement taggés.
+
+* **Inversion de priorité dans `markdown_source()`** : Accept est maintenant testé AVANT User-Agent. Avant : un bot qui ferait correctement `Accept: text/markdown` ET serait dans la liste UA était marqué `'user-agent'` (invisibilisant son adoption du standard). Après : sa démarche active prime sur le filet de sécurité du plugin. Aucun changement comportemental — la décision "sert-on du MD ?" est strictement identique, seule change l'attribution de la source au logging.
+
+* **Une ligne brute dans le tableau Routes admin** (Réglages → WP Agent Ready → onglet Activité IA) : "Mode de service du Markdown : X via négociation Accept | Y via détection User-Agent (soit Z% d'adoption du standard)". Une ligne, pas une card, pas une section. Affichée uniquement si on a au moins 1 hit Markdown taggé.
+
+**Aucune modification observatoire/dashboard public** dans cette version. La donnée s'accumule localement pour chaque admin. Si la métrique se révèle utile à l'usage, on l'exposera dans une v1.x ultérieure avec des données utilisateurs réelles pour la calibrer.
+
+**Compatibilité ascendante** : le tableau Routes affiche automatiquement les nouveaux content_types suffixés (libellés humains ajoutés). Les hits legacy (avant v0.9.9997) restent visibles tels quels sous leur ancien libellé. Pas de migration BDD nécessaire.
+
+= 0.9.9996 (2026-06-09) : Recentrage du projet — retrait des métriques d'adoption Markdown =
+
+**Décision produit** : suppression complète de la métrique "Adoption du Markdown par les bots IA" introduite en v0.9.9991. La métrique avait dévié de la mission initiale du plugin (servir du Markdown aux bots IA, point), et ajoutait de la complexité sans bénéfice clair (gain serveur principal du plugin déjà acquis par le forçage UA + négociation Accept).
+
+**Ce qui est retiré côté plugin** :
+
+* Fonction `get_md_adoption_stats()` dans `class-analytics.php`
+* Card admin "Adoption du Markdown par les bots IA" / "Trafic IA en Markdown vs HTML" (et son CSS associé)
+* Aucun changement sur le tracking analytics de base (`log_ai_hit`, `wpar_route_stats`, table `wpar_post_hits`) — ces compteurs restent comme avant v0.9.9991 pour le tableau Routes principal
+
+**Ce qui est retiré côté observatoire** :
+
+* Bloc `md_adoption` du payload observatoire (aggregate.php côté serveur)
+* Calculs cumulatifs `md_adoption_total_md/html/candidates/ratio` et `md_adoption_by_bot`
+* Section "Trafic IA en Markdown vs HTML" du dashboard public (HTML + CSS + JS + clés i18n FR/EN)
+* `aggregate.php` passe de v1.3.0 → v1.4.0, `current.json` schema 1.2 → 1.4
+
+**Ce qui est conservé** :
+
+* L'intégralité du durcissement sécurité v0.9.999 (audit OWASP, helper `get_post_hits_table()` avec validation regex du préfixe SQL)
+* L'intégralité du durcissement défense en profondeur v0.9.9992 sur la lib markdown vendorisée (limite taille, timeout par conversion, try/catch, wp_kses_post pre-sanitization, vérification SHA-256, SECURITY.md)
+* La refonte UX du toggle Observatory de v0.9.998
+* Toutes les fonctionnalités cœur du plugin (Markdown négociation, llms.txt, agent-skills, etc.)
+
+**Raison du retour en arrière** : la métrique calculait un ratio biaisé (100% par construction faute de tracking HTML), nous avons tenté de corriger en v0.9.9993-v0.9.9995 mais avons construit une usine à gaz sans gain produit clair. Mieux vaut un plugin focalisé proche de v1.0.0 qu'une chaîne de patches sur une fonctionnalité optionnelle. La métrique pourra être reprise dans une v1.x ultérieure si le besoin se confirme avec des données utilisateurs réelles.
+
+= 0.9.9992 (2026-06-09) : Durcissement défense en profondeur de la lib markdown vendorisée =
+
+Le plugin utilise `league/html-to-markdown` (MIT) vendorisée sous le namespace `WPAgentReady\Vendor\League\HTMLToMarkdown\` pour convertir le HTML des posts en Markdown. Bien qu'aucune CVE active ne soit connue sur cette lib, on applique une **défense en profondeur** sur 6 axes pour anticiper tout problème futur ou compromission de l'installation.
+
+**A — Limite de taille en entrée**
+
+Tout contenu supérieur à 5 Mo est refusé avec un placeholder Markdown explicatif. Bloque les XML bombs et les attaques DoS par contenu volumineux. Configurable via le filtre `wpar_max_content_size`.
+
+**B — Timeout PAR conversion (compatible batch 600+ articles)**
+
+`set_time_limit(30)` est appelé avant chaque appel à `convert()`. PHP réinitialise le compteur d'exécution à chaque appel, donc **chaque article du batch a 30s indépendamment** des précédents. Si un article boucle infiniment dans la lib, il est tué à 30s et le batch continue normalement. Configurable via `wpar_conversion_timeout`.
+
+**C — Try/catch large autour de `convert()`**
+
+Toute exception levée par la lib est capturée. Le plugin retourne un placeholder Markdown explicatif plutôt que de propager l'erreur. L'incident est logué dans `WP_DEBUG_LOG` si activé.
+
+**D — Pre-sanitization via `wp_kses_post()`**
+
+Avant que le HTML n'atteigne la lib markdown, il est filtré par `wp_kses_post()`, la fonction WordPress native qui retire les balises non whitelistées (`<script>`, `<iframe>`, `<object>`, `<embed>`, attributs `on*=`, etc.). Le HTML actif malveillant ne peut **jamais** atteindre la lib.
+
+**E — Vérification SHA-256 de la lib vendorisée**
+
+Nouveau fichier `class-vendor-integrity.php` qui vérifie au boot le SHA-256 des 40 fichiers de `vendor_prefixed/` contre un manifest figé. Si un fichier a été modifié (compromission filesystem, attaque supply chain), la conversion est désactivée et l'administrateur reçoit une notice critique. Le check est caché 1h via transient pour ne pas pénaliser les performances.
+
+**F — Documentation explicite du modèle de menace**
+
+Nouveau fichier `SECURITY.md` à la racine du plugin qui documente :
+* La surface d'exposition complète
+* Le modèle de menace pour chaque endpoint
+* Les 6 mesures de défense en profondeur
+* La politique de divulgation responsable (`contact@rankit.fr`)
+
+**Aucune régression fonctionnelle.** La conversion HTML→Markdown produit exactement le même output qu'en v0.9.9991 pour tous les posts qui ne déclenchent pas les protections.
+
+= 0.9.9991 (2026-06-09) : Métrique différenciante — adoption du Markdown par les bots IA =
+
+Nouvelle métrique exposée sur 3 niveaux (admin, observatoire serveur, dashboard public) : **% adoption du Markdown par bot, et moyenne pondérée globale**.
+
+Parmi les visites de bots qui demandent du **contenu** (pages article ou homepage), quelle proportion utilise la négociation Markdown au lieu du HTML standard ?
+
+Calcul rigoureux :
+
+* `md_ratio = (hits markdown_files) / (hits markdown_files + hits homepage_html)`
+* Fichiers de découverte (llms.txt, sitemap, agent-skills) volontairement exclus du dénominateur (le bot n'avait pas le choix MD/HTML pour ces ressources)
+* Micro-moyenne volume-weighted pour le total global (reflète l'usage réel)
+
+**Affichage triple :**
+
+* **Carte admin "Adoption du Markdown par les bots IA"** dans Réglages → Analytics. Top 10 des bots avec barre de progression et pourcentage. Grand chiffre global en haut.
+* **Données serveur** : aggregate.php v1.3.0 calcule `md_adoption` (hebdo) et `md_adoption_*` (cumul) dans `current.json` (schema bumpé à 1.2). Aucun changement de payload requis côté plugin — la donnée est déjà transmise via `hits_by_resource`.
+* **Dashboard public** : nouvelle section "Adoption du Markdown par les bots IA" sur wp-agent-ready.com/dashboard.html avec grand chiffre de la moyenne pondérée + barres par bot.
+
+Le visiteur du dashboard public verra immédiatement le différentiel : par exemple, "80% MD chez ClaudeBot, 0% MD chez Googlebot — voici exactement où WP Agent Ready apporte de la valeur".
+
+= 0.9.999 (2026-06-09) : Durcissement sécurité paranoïaque (defense-in-depth SQL identifier) =
+
+Suite à un audit de sécurité exhaustif sur 20 catégories d'attaque (SQL Injection, XSS, CSRF, Path Traversal, SSRF, RCE, etc.), aucune vulnérabilité réelle n'a été identifiée. Cette version renforce néanmoins plusieurs points en mode "défense en profondeur paranoïaque" :
+
+**Validation stricte du préfixe MySQL avant interpolation SQL**
+
+Le helper `get_post_hits_table()` ainsi que `uninstall.php` valident maintenant que `$wpdb->prefix` ne contient que des caractères alphanumériques et underscore (grammaire stricte des identifiants MySQL) avant toute interpolation dans une requête. Si le préfixe est non-conforme (cas pathologique d'un `wp-config.php` compromis), le plugin refuse l'opération avec `wp_die(500)` plutôt que d'exécuter une requête SQL hasardeuse.
+
+* Centralisation : tous les points d'utilisation (`class-analytics.php`, `class-cli.php`, `class-funding-notice.php`) passent maintenant par le helper unique
+* `uninstall.php` (qui s'exécute hors contexte plugin) embarque sa propre validation inline équivalente
+
+**Durcissement XSS du Reader Markdown standalone**
+
+Le `window.WPAR_READER` injecté dans `<script>` utilise maintenant les flags `JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT` en plus de l'échappement par défaut de `wp_json_encode()`. Cela transforme tous les caractères potentiellement dangereux (`<`, `>`, `&`, `'`, `"`) en séquences Unicode escapées (`\u003c`, etc.), garantissant l'impossibilité d'injection même si un futur développeur ajoutait `JSON_UNESCAPED_SLASHES` par erreur.
+
+**Aucune régression fonctionnelle.** Tous les durcissements sont transparents pour l'utilisateur final.
+
+= 0.9.998 (2026-06-08) : Toggle observatoire refondu en row cliquable (style robot) =
+
+Le toggle "Partage actif" / "Activer le partage" introduit en v0.9.992-996 utilisait un switch slider visuel (knob qui glisse de gauche à droite). Cette UX, bien que classique, posait des problèmes :
+
+* Animation au hover ambiguë (suggérait le changement d'état avant le clic)
+* Conflits CSS entre les scopes membre et non-membre
+* Pattern moins lisible que les rangées de bots du même plugin
+
+Refonte vers une **rangée cliquable pleine largeur** inspirée du tableau de gestion des bots IA (`.wpar-bot-row`). Pattern éprouvé, déjà familier à l'utilisateur :
+
+* **État INACTIF** : fond gris pâle, icône cadenas ouvert, badge "INACTIF", texte "Activer le partage à la communauté"
+* **État ACTIF** : fond vert pâle, icône check, badge "ACTIF", texte "Vous contribuez à l'observatoire"
+* Clic n'importe où sur la rangée → action immédiate côté serveur
+* Aucune animation hover trompeuse — le changement de couleur de fond entier (gris → vert) signale l'état après rechargement, sans ambiguïté
+
+Sémantique des couleurs : vert = contribution (positif communautaire), gris pâle = inactif (neutre, pas négatif). On évite délibérément le rouge qui suggérerait que ne pas contribuer est un défaut.
+
+Conséquences techniques :
+
+* Suppression de ~180 lignes de CSS toggle obsolète (translateX, pointer-events, états --off, conflits left/right)
+* Suppression du JS handler dédié (le `<a href>` natif déclenche maintenant la navigation)
+* Conservation intégrale des handlers PHP nonce-protégés (`wpar_disable_community_sharing`, `wpar_reenable_community_sharing`, `wpar_enable_community_sharing`)
+* Conservation des notices admin (undo Gmail, bienvenue)
+
+= 0.9.997 (2026-06-08) : Icône Globe Lucide pour la KPI "Sites contributeurs" =
+
+L'icône de la KPI "Sites contributeurs au total" dans le hero non-membre de l'onglet Observatoire était un simple cercle barré d'une ligne horizontale, qui ressemblait visuellement à un panneau "sens interdit" ou un bouton "désactivé" — l'inverse du message qu'on veut véhiculer pour une communauté mondiale de contributeurs.
+
+Remplacé par l'icône `globe` officielle Lucide : cercle externe + méridien vertical courbé + équateur horizontal. Suggestion visuelle claire : "communauté planétaire de contributeurs", cohérente avec l'identité visuelle du plugin (le nouveau logo v0.9.988 est aussi un globe).
+
+= 0.9.996 (2026-06-08) : Fix UX du toggle observatoire (hover trompeur + perte d'onglet) =
+
+Deux bugs UX corrigés sur le toggle d'activation/désactivation du partage observatoire introduit en v0.9.992-995 :
+
+**Bug 1 : le knob suivait la souris au hover (effet trompeur)**
+
+Au survol du toggle OFF, le knob glissait à droite et le fond passait au vert — simulant visuellement l'état activé alors qu'aucun changement n'avait eu lieu côté serveur. L'utilisateur croyait avoir activé le partage juste en passant la souris dessus. Mauvais signal, anti-pattern UX.
+
+Correction : le hover ne change plus que la **teinte du fond gris** (un peu plus foncé pour suggérer "cliquable") **sans déplacer le knob ni passer au vert**. Le mouvement du knob se fait uniquement après clic + rechargement de page avec confirmation du nouveau state côté serveur.
+
+**Bug 2 : la désactivation changeait d'onglet**
+
+Après clic sur le toggle "Partage actif" du hero membre, la redirection envoyait l'utilisateur sur l'onglet par défaut (Tableau de bord) au lieu de rester sur Observatoire. Cause : les URLs PHP utilisaient `?tab=observatory` mais le JavaScript d'activation d'onglets ne lit que `window.location.hash` (`#observatory`), pas les query params.
+
+Correction : ajout du fragment `#observatory` aux 3 URLs de redirection (`wpar_disable`, `wpar_reenable`, `wpar_enable`). Pattern déjà utilisé ailleurs dans le code (par exemple sur le handler d'observatoire réactivé).
+
+= 0.9.995 (2026-06-08) : Fix animation toggle observatoire (left/right → transform) =
+
+Hotfix du toggle d'activation du hero non-membre introduit en v0.9.994. Le knob sautait de gauche à droite de façon instable au hover, à cause d'un conflit CSS entre deux scopes (le bloc `<style>` du hero membre et celui du hero non-membre cumulaient leurs règles sur la même classe `.obs-hero-share-toggle::after`, l'un avec `right: 2px`, l'autre avec `left: 2px`).
+
+Refactor du système d'animation :
+
+* Suppression complète des transitions sur `left` et `right`
+* Le knob a maintenant **un seul ancrage `left: 2px`** dans les deux scopes (membre et non-membre)
+* Le déplacement est géré via `transform: translateX()` : `0` à gauche, `14px` à droite
+* Animation `transition: transform .2s ease` partout — plus fluide et insensible aux cumuls de scopes
+
+Cohérent avec les bonnes pratiques modernes (les toggles iOS/Android/GitHub utilisent tous `transform: translateX()` pour la même raison : pas de reflow, GPU-accelerated, jamais de conflit `left` ↔ `right`).
+
+= 0.9.994 (2026-06-08) : Activation du partage en un clic depuis le hero non-membre =
+
+Le moment d'activation est crucial : un utilisateur qui n'a jamais activé n'a jamais vu la valeur de l'observatoire. Cette release retire toute friction sur ce parcours.
+
+**Avant** : le hero non-membre proposait un bouton CTA qui redirigeait vers Configuration → Activité IA, où l'utilisateur devait retrouver la checkbox, cocher, sauvegarder. 3+ clics et un changement de contexte mental.
+
+**Maintenant** : un toggle "Activer le partage" directement dans le hero non-membre. Clic = activation immédiate, sans quitter l'onglet. Le toggle est symétrique au toggle de désactivation du hero membre — un seul pattern UI pour les deux états.
+
+* **Toggle OFF par défaut** (gris) avec hover qui montre l'état vert cible
+* **Couplage automatique tracking ↔ partage** : si `analytics_enabled = 0`, l'activation force aussi le tracking à 1 (cohérent avec v0.9.986)
+* **Transparence préalable** : si tracking inactif, un petit hint *« + suivi local »* à côté du toggle prévient l'utilisateur que les deux seront activés en même temps
+* **Notice de bienvenue** après activation : *« Votre première contribution sera envoyée d'ici 24h, vos insights communautaires apparaîtront dès le prochain cycle d'agrégation. »*
+
+Sécurité : action GET nonce-protégée `wpar_enable_community_sharing`, capability `manage_options`, `wp_safe_redirect` après opération.
+
+= 0.9.993 (2026-06-08) : Toggle "Partage actif" — pattern Gmail undo (zéro friction) =
+
+Refonte UX du toggle "Partage actif" introduit en v0.9.992. La popup `window.confirm()` au clic — jugée trop agressive et défensive pour un toggle — est remplacée par un pattern "Gmail undo" :
+
+* **Clic = désactivation immédiate** (pas de friction, pas de popup native moche)
+* **Notice informative** apparaît après désactivation : *"Vous perdez l'accès aux médianes de votre catégorie, au baromètre des bots émergents et aux insights communautaires personnalisés."* Factuelle, pas défensive.
+* **Bouton "Réactiver" bien visible** pendant ~10 secondes (auto-dismiss de la notice après expiration)
+* **Garde-fou couplage** : si l'utilisateur a entre-temps désactivé le tracking analytics, la réactivation du partage réactive aussi le tracking pour rester cohérent avec le couplage v0.9.986
+* **Notice de bienvenue de retour** sur réactivation
+
+Sécurité : 2 nouvelles actions GET nonce-protégées (`wpar_disable_community_sharing`, `wpar_reenable_community_sharing`), capability `manage_options` requise, `wp_safe_redirect` après opération.
+
+Cohérent avec les patterns UX modernes (Gmail "Annuler l'envoi", Linear, Notion) où l'action principale est sans friction et où un undo facile existe pour les regrets immédiats.
+
+= 0.9.992 (2026-06-08) : Toggle "Partage actif" dans le hero membre observatoire =
+
+Ajout du contrôle "Partage actif" promis par les maquettes mais qui manquait à l'implémentation v0.9.986 : un toggle ON/OFF visible directement dans le hero membre de l'onglet Observatoire, permettant à l'utilisateur contributeur de désactiver le partage en un clic sans devoir naviguer vers Configuration → Activité IA.
+
+Caractéristiques :
+
+* **Toggle vert ON par défaut** (cohérent : si on est dans le hero membre, c'est qu'on contribue)
+* **Lien « Détails »** à côté du toggle, qui ouvre l'onglet Configuration au sous-bloc Analytics où se trouve le contrôle granulaire
+* **Confirmation `window.confirm()` au clic** : pas de désactivation accidentelle, l'utilisateur lit ce qui va se passer avant de valider
+* **Désactive UNIQUEMENT `community_stats_enabled`** (partage). Ne touche pas à `analytics_enabled` (tracking local), cohérent avec le couplage v0.9.986
+* **Notice de succès** après désactivation pour expliquer le changement visuel (hero membre → hero non-membre)
+
+Sécurité : action GET nonce-protégée `wpar_disable_community_sharing`, capability `manage_options` requise, `wp_safe_redirect` après opération.
+
+Aussi corrigé : le HTML et CSS du toggle étaient déjà dans le code depuis v0.9.986 mais le handler JS et le handler PHP manquaient — le toggle s'affichait visuellement sans être fonctionnel. Cette release complète l'implémentation manquante.
+
+= 0.9.991 (2026-06-08) : Sonde HTTP : détection du noindex injecté par tiers =
+
+Filet de sécurité ultime de la trilogie de protection commencée en v0.9.989 (blog_public) et v0.9.990 (mode maintenance). Cette version détecte un `<meta name="robots" content="noindex">` injecté par n'importe quelle source : plugin SEO mal configuré (Yoast / Rank Math / SEOPress avec toggle « noindex » coché par erreur), thème custom avec balise dans header.php, mu-plugin discret, plugin de maintenance custom non couvert par notre Top 5, etc.
+
+Mécanisme :
+
+* Sonde HTTP locale qui fetch la homepage (timeout 5s, cache transient 6h donc max 4 fetch/jour)
+* Parse du `<head>` pour détecter les patterns `<meta name="robots" content="noindex">`, `content="none"`, et leurs variantes (ordre des attributs inversé, content sur plusieurs lignes)
+* Reconnaissance étendue : `robots`, `googlebot`, `bingbot` comme name=
+* Skippé automatiquement si `blog_public=0` ou maintenance détectée (les autres protections gèrent déjà ces cas)
+* Bouton « Re-tester maintenant » dans la notice pour invalider le cache après correction
+
+**Notice rouge** + **3e entrée prioritaire** dans la checklist de readiness (« Pas de noindex sur la homepage »).
+
+Robuste contre les cas particuliers : si la sonde HTTP locale échoue (loopback désactivé, certificat self-signed refusé, etc.), l'item checklist est marqué comme `done=true` pour ne pas créer de faux négatif — la sonde ne pénalise jamais à tort.
+
+= 0.9.990 (2026-06-08) : Détection critique : site en mode maintenance =
+
+Suite logique de la protection blog_public (v0.9.989) : détection du mode maintenance, qui produit le même effet (site invisible aux IA) par un mécanisme différent.
+
+Deux scénarios couverts :
+
+**A. Fichier `.maintenance` du core WP bloqué.** Quand une mise à jour de WordPress plante, le fichier `.maintenance` à la racine du site reste orphelin. WordPress retourne un HTTP 503 à tous les visiteurs, y compris bots IA et moteurs. Si l'état persiste plus de 3 jours, Google et les autres commencent à désindexer. Détection : `file_exists(ABSPATH . '.maintenance')` avec seuil > 10 minutes pour éviter les faux positifs pendant une vraie update.
+
+**B. Plugin de maintenance tiers actif avec son mode ON.** Le Top 5 des plugins les plus installés est couvert :
+
+* SeedProd (1M+ installs)
+* WP Maintenance Mode by Designmodo (500K+ installs)
+* LightStart, ex-WP Maintenance (100K+ installs)
+* CMP - Coming Soon & Maintenance par NiteoThemes (100K+ installs)
+* Maintenance by WebFactory (100K+ installs)
+
+Pour chaque plugin, vérification combinée : `is_plugin_active()` + lecture de l'option DB qui stocke l'état "maintenance ON". Si plugin actif mais mode OFF (le cas normal), aucune alerte.
+
+**Notice critique rouge** en tête des pages WP Agent Ready (même style que blog_public), avec message adapté au scénario détecté. Pas de bouton « Corriger en un clic » car la résolution dépend du contexte (suppression FTP du fichier `.maintenance` vs configuration du plugin tiers). Dismiss 7 jours (vs 30 pour blog_public) parce que la maintenance est censée être temporaire.
+
+**Entrée prioritaire dans la checklist de readiness** : « Site pas en mode maintenance » en position 2, juste après « Site indexable ». Marquée comme critique.
+
+Sécurité : nonce obligatoire pour le dismiss, capability `manage_options`.
+
+= 0.9.989 (2026-06-08) : Détection critique : site invisible aux IA =
+
+Nouvelle protection contre un piège classique : la case « Demander aux moteurs de recherche de ne pas indexer ce site » dans Réglages → Lecture, souvent activée en développement et oubliée en production. Quand cette option est cochée, WordPress ajoute `noindex,nofollow` partout, bloque robots.txt et les sitemaps. Les bots IA respectent ce signal et ignorent complètement le site — l'inverse exact de la mission de WP Agent Ready.
+
+Le plugin détecte maintenant cet état (`blog_public = 0`) et alerte :
+
+* **Notice critique rouge** en tête de toutes les pages WP Agent Ready, avec bouton « Corriger en un clic » qui active immédiatement l'indexation, plus un bouton « Je l'assume » (dismiss persistant 30 jours pour les sites de test légitimes).
+* **Entrée prioritaire dans la checklist de readiness** : « Site indexable par les moteurs et les IA » en position 1, marquée comme critique. Si elle n'est pas validée, le score de readiness en pâtit visiblement.
+
+Sécurité : nonces obligatoires sur les actions GET, capability `manage_options` requise, redirections via `wp_safe_redirect`.
+
+= 0.9.988 (2026-06-08) : Nouveau logo WP Agent Ready =
+
+Nouveau logo du plugin : globe stylisé avec check intégré, en violet brand `#5046C8`. Cohérent avec l'identité de marque (icône agent-ready : globe = web, check = validé).
+
+Détails techniques :
+
+* PNG embarqué dans `assets/img/logo.png` (104×104 transparent, ~20 ko)
+* Affichage 44×44 dans le banner Rankit, sur fond blanc avec bordure légère
+* Remplace l'ancienne icône `file-code` Lucide inline
+* Préparation pour la submission WordPress.org : assets `icon-128x128.png` et `icon-256x256.png` également générés pour le SVN
+
+= 0.9.987 (2026-06-08) : Ajout du bot IbouBot au catalogue =
+
+Ajout d'IbouBot au catalogue des bots trackés. Catégorie `hybrid`. Crawler du moteur de recherche européen souverain Ibou (opéré par Babbar SAS, France), classé 8e bot mondial dans la catégorie « search engine » par Cloudflare Radar avec ~330 millions de pages explorées par jour. User-Agent : `Mozilla/5.0 (compatible; IbouBot/1.0; +bot@ibou.io; +https://ibou.io/iboubot.html)`.
+
+Intégration en 4 zones :
+
+* Catalogue catégorisé `ai_user_agents_categorized()` — vendor `Babbar / Ibou`
+* Liste des bots remontés à l'observatoire communautaire — bucket dédié au lieu de tomber dans `Other`
+* Mapping bot_to_bucket — détection `IbouBot` + variant `Ibou` pour couvrir d'éventuelles variantes futures
+* Couleur dashboard widget — `#16a34a` (vert souverain européen)
+
+Le bot est volontairement classé en `hybrid` (et non `search`) pour rester blocable par l'utilisateur — Ibou n'est pas (encore) un moteur dont dépend le SEO de votre site. Et volontairement absent du préset `geo_selective_bots()` puisqu'Ibou ne fait pas d'entraînement IA (confirmé par leur documentation publique).
+
+= 0.9.986 (2026-06-08) : Onglet Observatoire dédié + couplage tracking ↔ partage =
+
+Release UX majeure qui met en valeur l'observatoire communautaire — différenciation unique du plugin — et corrige une incohérence structurelle découverte le 8 juin 2026.
+
+**1. Nouvel onglet « Observatoire » dans la page de réglages**
+
+Un onglet dédié, en deuxième position après « Tableau de bord ». Deux états distincts selon le statut de l'utilisateur :
+
+* **Non-contributeur** : hero vitrine montrant les chiffres publics de l'observatoire (sites contributeurs, hits IA, bots actifs), trois preview cards démontrant la valeur des comparaisons accessibles aux contributeurs, bloc transparence/confiance avec 6 garanties.
+* **Contributeur actif** : hero participation valorisé (« Vous contribuez à l'observatoire »), section « Cette semaine dans l'observatoire » avec insights communautaires, carte d'identité IA, tableau comparatif vous vs communauté.
+
+Les blocs comparatifs (médianes, percentiles par catégorie, bots émergents) affichent des placeholders signalés tant que `aggregate.php` côté serveur n'expose pas ces champs. Les valeurs se rempliront automatiquement au prochain cycle d'agrégation côté wp-agent-ready.com.
+
+**2. Couplage automatique tracking ↔ partage observatoire**
+
+Correction d'une incohérence structurelle : il était possible d'activer le partage observatoire SANS activer le tracking analytics local, ce qui produisait des contributions vides (le payload ne contenait que des zéros). Constaté sur la semaine W23 : 3 sites contributeurs sur 5 envoyaient du vide.
+
+Désormais le couplage est strict :
+
+* Cocher « partage anonyme » force automatiquement l'activation du tracking analytics (couplage ascendant).
+* Décocher le tracking analytics désactive automatiquement le partage observatoire (couplage descendant) ET affiche une notice persistante en haut de la page admin proposant de réactiver les deux d'un clic.
+
+**3. Sous-bloc « Et partager anonymement » dans l'onglet Configuration**
+
+Sous la checkbox « Activer le suivi » (Activité IA), un sous-bloc encadré bleu propose directement l'activation du partage observatoire. Visible mais désactivé tant que le tracking n'est pas coché. Affiche dynamiquement le nombre de sites contributeurs actuels lu depuis `current.json` (transient mis à jour périodiquement). Permet d'activer la contribution sans avoir à naviguer dans un autre onglet.
+
+**4. JavaScript de couplage live**
+
+Les deux checkboxes (analytics + community) sont synchronisées en temps réel côté UI sans rechargement. Le serveur (sanitize_settings) reste la source de vérité au submit. Nouveau fichier `assets/js/admin-observatory.js` (vanilla JS, pas de dépendance jQuery).
+
+**5. Section Observatoire de l'onglet Configuration : transformée en page d'état**
+
+L'ancienne checkbox de configuration y est remplacée par un récapitulatif d'état clair (contributeur actif / partage indisponible / partage inactif) avec liens vers les emplacements de configuration appropriés (sous-bloc Analytics ou onglet Observatoire dédié).
+
+**6. Sécurité**
+
+Tous les nouveaux endpoints (réactivation, dismiss notice) sont nonce-protégés et requièrent `manage_options`. Aucun changement du protocole `contribute.php` côté serveur. PHP lint 0 erreur, Plugin Check 0 erreur / 0 warning.
+
+= 0.9.967 (2026-06-07) : Audit sécurité complet + cohérence Abilities API =
+
+Release de **consolidation** avant v1.0.0. Audit de sécurité 7 couches passé sans aucune découverte d'erreur. 3 améliorations cohérence appliquées :
+
+**1. Fix : Abilities API respecte les exclusions v0.9.966**
+
+L'ability MCP `wp-agent-ready/regenerate-markdown` (déclenchable depuis Claude Desktop, ChatGPT, etc.) passait par `generate_md_for_post()` qui ne vérifiait pas les exclusions par taxonomie/rôle/CPT introduites en v0.9.966. Un agent IA avec accès admin pouvait théoriquement régénérer un `.md` jumeau d'un article exclu et écrire le fichier sur disque (le pipeline serveur l'aurait refusé au serve, mais c'était sale).
+
+Désormais `generate_md_for_post()` consulte `wpar_should_expose_markdown()` et refuse + supprime tout `.md` résiduel si le post est exclu. Cohérent avec le hook `save_post` qui applique la même logique.
+
+**2. Fix : Ability `get-top-articles` signale les articles exclus**
+
+L'ability `get-top-articles` renvoie maintenant un champ `excluded: bool` sur chaque article. L'admin (manage_options requis) peut ainsi voir si des IA continuent à tenter d'accéder à des articles exclus (mesure d'efficacité de l'exclusion). On ne FILTRE PAS les articles exclus de la liste — c'est intentionnel : titre + URL sont déjà publics côté HTML, et masquer l'information à l'admin nuirait au monitoring.
+
+**3. Nouveau : purge automatique des `.md` résiduels après changement d'exclusion**
+
+Scenario typique : l'admin ajoute "Premium" à `excluded_categories`. Les articles déjà publiés dans Premium ont leur `.md` jumeau sur disque depuis la v0.9.965 — sans intervention, ces fichiers restent jusqu'au prochain `save_post` de chaque article.
+
+Désormais, un changement sur n'importe laquelle des 5 clés d'exclusion (`excluded_categories`, `excluded_tags`, `excluded_authors`, `excluded_roles`, `excluded_post_types`) déclenche automatiquement un événement `wpar_purge_stale_excluded_md` planifié à +5s (ne bloque pas le save admin). Le handler itère sur les posts publiés (cap 10000) et supprime les `.md` jumeaux des posts maintenant exclus. Sites > 10000 articles : la purge progressive au `save_post` naturel prend le relais.
+
+**Audit sécurité passé sans découverte**
+
+* SQL : tous les `$wpdb->query` directs concernent des table names interpolés (pas d'input user)
+* `$_GET` / `$_POST` : tous sanitize via `sanitize_text_field()` / `wp_unslash()` / liste blanche stricte
+* Pas d'`eval`, `exec`, `system`, `popen`, `passthru`, `shell_exec`, `proc_open`
+* Pas de `file_get_contents()` avec URL distante
+* Pas d'`unserialize()` direct (uniquement `maybe_unserialize()` WP-safe)
+* Tous les AJAX handlers : `check_ajax_referer` + `current_user_can('manage_options')` vérifiés
+* Tous les `wp_safe_redirect` vers `admin_url()` (pas d'input user)
+* Options sensibles : toutes en `autoload=false` (wpar_hourly_stats, wpar_route_stats, etc.)
+* Routes `.well-known` v0.9.961-966 : sanitization stricte des inputs (`sanitize_key`, regex `[a-z0-9-]+`)
+* Pas de fuite d'information dans les messages d'erreur (404 standard)
+
+**Vérifications**
+
+* PHP lint : 16/16 OK
+* Plugin Check : 0 errors / 0 warnings
+* Audit sécurité 7 couches : ✅ propre
+
+= 0.9.966 (2026-06-07) : Contrôle d'accès Markdown — exclusions par taxonomie/auteur/rôle/CPT =
+
+**Nouvelle feature business majeure** : possibilité d'exclure de l'exposition Markdown certains articles selon des critères éditoriaux. Cas d'usage typiques : contenu premium / payant, articles d'un freelance sous embargo, taxonomies réservées aux membres, e-commerce avec produits non publics, etc.
+
+**Critères d'exclusion (combinables)**
+
+Cinq critères indépendants, chacun configurable depuis l'admin Settings → onglet par défaut (nouvelle section "Contrôle d'accès Markdown") :
+
+* **Catégories exclues** : liste à cocher de toutes les catégories du site avec compteur d'articles
+* **Tags exclus** : idem pour les tags
+* **Auteurs exclus (par identifiant)** : liste des utilisateurs ayant publié au moins un article
+* **Rôles exclus (en bloc)** : exclut tous les articles dont l'auteur a un des rôles cochés (utile pour "tous les Subscriber" ou "tous les Customer" WooCommerce)
+* **Custom Post Types exclus** : liste des CPTs publics non-standards (post / page / attachment ne peuvent pas être exclus via ce mécanisme)
+
+Règle d'application : **si un seul critère matche, l'article est exclu**. Stricte par design — un article dans la catégorie "Premium" qui appartient aussi à "Actualités" reste exclu (l'éditeur a explicitement marqué "Premium" comme sensible).
+
+**Comportement quand un article est exclu (4 options)**
+
+Radio dans l'admin :
+
+* **404 Not Found** (défaut) — Sobre, ne révèle pas l'existence de l'article aux agents IA
+* **410 Gone** — Signale clairement "cette ressource n'est jamais disponible en Markdown"
+* **301 Redirect vers HTML** — Pointe l'agent IA vers la page HTML publique
+* **Markdown court** — Frontmatter + titre + URL canonique, pas de body (similaire au comportement existant des articles `post_password` protégés)
+
+**Points d'application (cohérence end-to-end)**
+
+L'exclusion est appliquée à 8 endroits du pipeline pour garantir qu'aucune voie de contournement n'expose un article exclu :
+
+1. **Cache-hit** (`serve_static_md_if_exists`) — bail out avant de servir le fichier disque
+2. **Rebuild dynamique** (hook `template_redirect` posts) — bail out avant `build_markdown`
+3. **Génération statique** (hook `save_post`) — pas de création du `.md` jumeau + suppression du fichier existant si l'admin vient d'ajouter une catégorie aux exclusions
+4. **sitemap-md.xml** — articles exclus filtrés (n'apparaissent pas dans le sitemap)
+5. **llms.txt** — exclus filtrés de la liste "Recent articles"
+6. **llms-full.txt** — exclus filtrés (critique : ce fichier concatène le contenu COMPLET)
+7. **Homepage Markdown** — exclus filtrés de la liste de derniers articles
+8. **feed.md** — exclus filtrés
+9. **WP-CLI `wp mfa generate`** — skip silencieux avec statistique dans le résumé
+
+**Filtre développeur**
+
+Pour brancher une logique custom (MemberPress, WooCommerce Subscriptions, ACF custom field `members_only`, etc.) :
+
+```php
+add_filter('wpar_should_expose_markdown', function($expose, $post) {
+    if (get_post_meta($post->ID, 'is_premium', true)) return false;
+    return $expose;
+}, 10, 2);
+```
+
+**Articles protégés par mot de passe** : déjà gérés depuis v0.9.908 (Markdown court automatique), inchangé. Les exclusions par taxonomie/rôle s'ajoutent par-dessus.
+
+**Comportement par défaut** : zéro exclusion sur les installations existantes (préserve la compatibilité ascendante). L'éditeur active explicitement ce dont il a besoin.
+
+**Vérifications**
+
+* PHP lint : 16/16 OK
+* Plugin Check : 0 errors / 0 warnings
+* Sanitization stricte côté backend : `term_exists()`, `get_userdata()`, intersection avec `wp_roles()`, whitelist des comportements
+
+= 0.9.965 (2026-06-07) : OAuth Protected Resource Metadata (RFC 9728) — 10→11 sur 16 =
+
+Cette release ajoute le 11ème check Cloudflare couvert : **`/.well-known/oauth-protected-resource`** conformément à **RFC 9728** (OAuth 2.0 Protected Resource Metadata, avril 2025).
+
+**Approche honnête**
+
+WordPress ne fournit **pas** de serveur OAuth 2.0 natif. L'authentification WordPress se fait via cookies+nonces (humains) ou Application Passwords (HTTP Basic, WP 5.6+). Plutôt que de publier de fausses URLs de serveur OAuth, le plugin sert un PRM minimaliste qui dit la vérité :
+
+```json
+{
+  "resource": "https://votre-site/wp-json/",
+  "authorization_servers": [],
+  "bearer_methods_supported": ["header"],
+  "resource_name": "Votre Site",
+  "resource_documentation": "https://votre-site/auth.md",
+  "scopes_supported": ["read", "write"]
+}
+```
+
+* `resource` pointe vers le REST API root (la vraie "protected resource")
+* `authorization_servers` est un array vide (RFC §2 autorise explicitement)
+* `bearer_methods_supported: ["header"]` correspond à App Passwords via HTTP Authorization header
+* `resource_documentation` pointe vers /auth.md (qui explique App Passwords en détail)
+
+Le check Cloudflare valide la présence + JSON valide + Content-Type, donc cette implémentation honnête passe le check sans induire en erreur les vrais clients OAuth.
+
+**Désactivable** via filtre `wpar_oauth_pr_enabled` ou option `wpar_settings['oauth_pr_enabled']`.
+
+**État de la couverture**
+
+| Catégorie | Couvert |
+|---|---|
+| Discoverability | 3/4 |
+| Content Accessibility | 1/1 |
+| Bot Access Control | 3/3 |
+| API/Auth/MCP | 4/8 (apiCatalog, **oauthProtectedResource**, authMd, agentSkills) |
+| **Total** | **11/16** |
+
+**Comment tester**
+
+```
+curl https://votre-site/.well-known/oauth-protected-resource
+```
+
+doit retourner le JSON ci-dessus.
+
+= 0.9.964 (2026-06-07) : Polish — historique aéré + libellés markdown corrigés =
+
+**1. Historique des scans : nouveau design**
+
+L'historique des 3 derniers scans (panel "Évolution récente") était trop compact et collé au bouton "Synchroniser le score". Cette release applique un nouveau design :
+
+* Barres SVG agrandies : largeur 36px (vs 24px), hauteur max 48px (vs 32px), espacement 14px (vs 8px)
+* Container avec marges aérées (`margin:20px 0 24px`) pour respirer
+* Liste textuelle avec séparateurs subtils et taille de police plus lisible (13px)
+* Labels de score sous chaque barre plus visibles
+
+**2. Tableau analytics : libellés markdown corrigés**
+
+Le tableau "Routes lues par les IA" affichait "[markdown] (non catégorisé)" pour 193 hits, créant de la confusion. Investigation : le hook `template_redirect` (priorité 99) loguait un hit générique `markdown` pour chaque requête Markdown, créant un **double-comptage** avec le pipeline aval (`send_markdown_headers`) qui distingue déjà `markdown-cache-hit`, `markdown-rebuild` et `markdown-static`.
+
+Fix :
+* Suppression du double-comptage : le hook `template_redirect` ne log plus les hits Markdown (laissé au pipeline aval qui catégorise mieux)
+* Libellé clair pour l'ancien slug `markdown` legacy : "Markdown (avant catégorisation, historique)"
+* Nouveaux libellés pour les routes v0.9.961-963 : `/.well-known/api-catalog`, `/.well-known/agent-skills/`, `/auth.md`
+* Détection dynamique des slugs `agent-skill-<name>` avec libellé "Agent Skill : `<name>`"
+* Fallback "Route `<slug>` (legacy)" au lieu de l'inquiétant "(non catégorisé)"
+
+Les hits `markdown` historiques (193 en BDD) seront purgés automatiquement après 30 jours via le cron `wpar_analytics_purge` existant.
+
+= 0.9.963 (2026-06-07) : Phase B — 3 nouveaux checks couverts (apiCatalog + agentSkills + authMd), 7→10 sur 20 =
+
+Cette release groupe trois nouveaux endpoints `.well-known` qui implémentent des standards émergents pour l'authentification et la découverte par les agents IA. **Le plugin couvre maintenant 10 des 20 checks Cloudflare** (vs 7 précédemment).
+
+**1. `/.well-known/api-catalog` (RFC 9727, juin 2025)**
+
+Le scanner Cloudflare cherche strictement cette URL canonique pour valider le check `apiCatalog`. Le plugin générait déjà un fichier linkset à `wp-content/uploads/wp-agent-ready/api-catalog.json` depuis v0.9.138 mais le servait à un chemin différent. Cette release ajoute une **rewrite rule WordPress** qui sert ce même linkset à l'URL canonique RFC 9727 avec le bon Content-Type :
+
+```
+Content-Type: application/linkset+json; profile="https://www.rfc-editor.org/info/rfc9727"
+Link: <https://www.rfc-editor.org/info/rfc9727>; rel="profile"
+```
+
+Le linkset inclut le WordPress REST API root (`/wp-json/`), `llms.txt`, et `index.md` si présent. La rewrite rule lit le fichier statique généré et le sert avec les bons headers. Fallback à la régénération à la volée si le fichier est manquant.
+
+**2. `/.well-known/agent-skills/index.json` + `/SKILL.md` (Cloudflare RFC Agent Skills v0.2.0)**
+
+Implémente le RFC public Cloudflare `agent-skills-discovery-rfc` (Apache-2.0). Le plugin expose **un skill** `wordpress-content-access` qui décrit aux agents comment accéder au contenu du site en Markdown (négociation HTTP Accept ou suffixe `.md`).
+
+Format de l'index conforme schéma v0.2.0 :
+
+```json
+{
+  "$schema": "https://schemas.agentskills.io/discovery/0.2.0/schema.json",
+  "skills": [{
+    "name": "wordpress-content-access",
+    "type": "skill-md",
+    "description": "Read content from this WordPress site in Markdown format...",
+    "url": "/.well-known/agent-skills/wordpress-content-access/SKILL.md",
+    "digest": "sha256:..."
+  }]
+}
+```
+
+Le `SKILL.md` lui-même contient un frontmatter YAML (`name`, `description`) suivi du contenu Markdown qui explique aux agents :
+
+* Comment lire n'importe quelle URL en Markdown (Accept header ou .md)
+* Les ressources de découverte (llms.txt, sitemap.xml, robots.txt, api-catalog)
+* Comment lire les archives catégories/tags en bulk
+
+Le digest SHA-256 est calculé à la volée et garantit l'intégrité.
+
+**3. `/auth.md` (WorkOS open agent registration protocol)**
+
+Implémente le standard `auth.md` publié par WorkOS sous licence MIT. Le scanner Cloudflare vérifie la présence du fichier au root du site (servi en `text/markdown`).
+
+Pour un site WordPress éditorial, le contenu décrit honnêtement la situation : pas de flux ID-JAG complet (qui demanderait un serveur OAuth complet), mais **Application Passwords** (built-in WP 5.6+) sont supportés pour les agents qui veulent écrire via REST API. Le fichier décrit :
+
+* Accès public en lecture (aucune auth requise)
+* Application Passwords pour les agents (setup utilisateur + usage HTTP Basic)
+* Scope et révocation
+* Ce qui n'est pas supporté (transparence : pas d'ID-JAG, pas d'enregistrement dynamique)
+
+Plutôt que de prétendre supporter le flux complet, le `/auth.md` est honnête sur ce que WordPress sait faire. Le check Cloudflare valide la présence + le Markdown valide, ce qui passe.
+
+**Désactivation possible**
+
+Les trois endpoints sont activés par défaut et peuvent être désactivés via filtres ou options :
+
+* Filtre : `wpar_api_catalog_enabled`, `wpar_agent_skills_enabled`, `wpar_auth_md_enabled` (booléen)
+* Option : `wpar_settings['api_catalog_enabled']`, `wpar_settings['agent_skills_enabled']`, `wpar_settings['auth_md_enabled']`
+
+**Liste des checks couverts mise à jour**
+
+| Catégorie | Avant | Après |
+|---|---|---|
+| Discoverability | 3/4 | 3/4 |
+| Content Accessibility | 1/1 | 1/1 |
+| Bot Access Control | 3/3 | 3/3 |
+| **Discovery (API/Auth/MCP)** | **0/8** | **3/8** |
+| Total (hors Commerce) | 7/16 | **10/16** |

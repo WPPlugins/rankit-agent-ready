@@ -1,0 +1,30 @@
+/* Rankit Agent Ready — critical admin styles (all admin screens): caps unsized plugin SVG icons and prevents layout jumps. */
+.rankagre-admin svg:not([width]):not([height]),
+#rankagre_post_settings svg:not([width]):not([height]),
+.rankagre-update-notice svg:not([width]):not([height]) {
+    width: 16px;
+    height: 16px;
+    max-width: 100%;
+    flex-shrink: 0;
+}
+.rankagre-bot-row { display: flex; align-items: center; gap: 12px; padding: 10px 14px; min-height: 52px; border-radius: 6px; margin-bottom: 6px; }
+.rankagre-bot-row .rankagre-bot-checkbox { position: absolute; opacity: 0; pointer-events: none; }
+.rankagre-bot-lock-icon { width: 32px; height: 32px; flex-shrink: 0; border-radius: 8px; display: flex; align-items: center; justify-content: center; }
+.rankagre-bot-lock-icon svg { width: 16px !important; height: 16px !important; flex-shrink: 0; }
+.rankagre-bot-status { min-width: 64px; flex-shrink: 0; }
+.rankagre-bot-name { min-width: 165px; flex-shrink: 0; }
+.rankagre-bot-vendor { min-width: 90px; flex-shrink: 0; }
+.rankagre-cs-preview-label { display: flex; align-items: center; gap: 10px; line-height: 1; margin: 0 0 10px; }
+.rankagre-cs-preview-label svg { width: 20px; height: 20px; flex-shrink: 0; }
+.rankagre-cs-preview-content { margin: 0; padding: 0; white-space: pre-wrap; }
+.rankagre-cs-section, .rankagre-policy-section { max-width: 980px; }
+.rankagre-cs-toggle { background: #f6f7f7; border: 1px solid #c3c4c7; border-radius: 6px; padding: 14px 16px; margin: 16px 0; }
+.rankagre-cs-toggle-label { display: flex; align-items: flex-start; gap: 12px; cursor: pointer; margin: 0; }
+.rankagre-cs-toggle-label input[type=checkbox] { flex-shrink: 0; margin-top: 2px; }
+.rankagre-cs-toggle-text { display: flex; flex-direction: column; gap: 4px; }
+.rankagre-cs-toggle-text strong { font-size: 14px; color: #1d2327; }
+.rankagre-cs-toggle-text em { font-style: normal; font-size: 13px; color: #50575e; line-height: 1.5; }
+.rankagre-cs-modes.is-disabled { opacity: 0.45; pointer-events: none; }
+.rankagre-cs-modes.is-disabled .rankagre-cs-mode { cursor: not-allowed; }
+.rankagre-cs-modes.is-disabled .rankagre-cs-mode input[type=radio] { cursor: not-allowed; }
+.rankagre-is-hidden { display: none !important; }

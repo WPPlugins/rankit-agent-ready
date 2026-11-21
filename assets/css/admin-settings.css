@@ -1,0 +1,3861 @@
+/* Rankit Agent Ready — admin-settings styles. Enqueued with wp_enqueue_style(). */
+/* from class-settings.php */
+/* ===== WP Agent Ready : UI éditoriale v2.9.4 ===== */
+/* Scopé sur .rankagre-admin pour éviter conflits autres plugins */
+
+.rankagre-admin { font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif; }
+.rankagre-admin * { box-sizing: border-box; }
+
+/* ----- Banner Rankit ----- */
+.rankagre-rankit-banner {
+    background: #fff; border: 1px solid #dcdcde; border-radius: 10px;
+    padding: 20px 24px; display: flex; align-items: center; gap: 18px;
+    margin: 16px 0 0; max-width: 100%;
+}
+.rankagre-rankit-banner-logo {
+    width: 52px; height: 52px; background: #ffffff; border-radius: 12px;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    border: 1px solid #e5e7eb;
+    box-shadow: 0 2px 8px rgba(80, 70, 200, 0.08);
+}
+.rankagre-rankit-banner-logo img { display: block; width: 44px; height: 44px; }
+.rankagre-rankit-banner-logo svg { width: 30px; height: 30px; color: #fff; }
+.rankagre-rankit-banner-text { flex: 1; min-width: 0; }
+.rankagre-rankit-banner-title {
+    font-size: 21px; font-weight: 600; margin: 0 !important; padding: 0 !important;
+    color: #1d2327; letter-spacing: -0.3px; line-height: 1.2;
+}
+.rankagre-rankit-banner-version {
+    display: inline-block; padding: 2px 10px; background: #e6f1fb; color: #135e96;
+    border-radius: 999px; font-size: 11px; font-weight: 600;
+    margin-left: 8px; vertical-align: 3px; letter-spacing: 0.2px;
+}
+.rankagre-rankit-banner-subtitle { font-size: 13px; color: #50575e; margin: 4px 0 0; }
+/* v0.9.98 : sous-tagline marketing (LLM Friendly + liste LLMs) */
+.rankagre-rankit-banner-tagline { font-size: 12px; color: #646970; margin: 2px 0 0; line-height: 1.4; }
+
+/* Lien « Soutenir le projet » sous le sous-titre (refonte v0.7.16, ex-pill).
+   Style éditorial : pas d'encadré, juste un lien stylé propre.
+   Sur sa propre ligne pour respiration et meilleure visibilité. */
+.rankagre-rankit-banner-donate { margin: 8px 0 0; padding: 0; line-height: 1.4; }
+.rankagre-donate-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: #1d4ed8;
+    font-size: 14px;
+    font-weight: 500;
+    text-decoration: none;
+    transition: color 0.15s ease;
+}
+.rankagre-donate-link:hover, .rankagre-donate-link:focus {
+    color: #1e3a8a;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    outline: none;
+}
+.rankagre-donate-link svg { flex-shrink: 0; }
+.rankagre-rankit-banner-meta { font-size: 12px; color: #787c82; margin: 6px 0 0; }
+.rankagre-rankit-banner-meta a { color: #2271b1; text-decoration: none; font-weight: 500; }
+.rankagre-rankit-banner-meta a:hover { text-decoration: underline; }
+.rankagre-rankit-banner-actions { display: flex; gap: 8px; flex-shrink: 0; flex-wrap: wrap; }
+
+/* ===== v0.9.2 : Encart de divergence robots.txt ===== */
+/* Pattern callout warning ambre, visible en permanence en haut de
+   la page de réglages tant que l'état de bot_block_list ne reflète
+   pas les Disallow:/ trouvés dans le robots.txt physique.
+   v0.9.5 : ajout du bouton de fermeture (sessionStorage). */
+.rankagre-divergence-notice {
+    position: relative;
+    display: flex;
+    gap: 16px;
+    background: #fef3c7;
+    border: 1px solid #fde68a;
+    border-left: 4px solid #ca8a04;
+    border-radius: 8px;
+    padding: 18px 22px;
+    margin: 16px 0 0;
+    max-width: 100%;
+}
+.rankagre-divergence-icon {
+    color: #ca8a04;
+    flex-shrink: 0;
+    margin-top: 2px;
+}
+.rankagre-divergence-icon svg {
+    width: 22px;
+    height: 22px;
+    flex-shrink: 0;
+}
+.rankagre-divergence-body {
+    flex: 1;
+    min-width: 0;
+}
+.rankagre-divergence-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: #92400e;
+    margin: 0 0 8px;
+    padding: 0;
+    line-height: 1.3;
+}
+.rankagre-divergence-desc {
+    font-size: 13px;
+    color: #78350f;
+    margin: 0 0 10px;
+    line-height: 1.55;
+}
+.rankagre-divergence-list {
+    margin: 0 0 14px;
+    padding: 0 0 0 20px;
+    font-size: 13px;
+    color: #78350f;
+    list-style: disc;
+}
+.rankagre-divergence-list li {
+    margin-bottom: 3px;
+    line-height: 1.5;
+}
+.rankagre-divergence-list code {
+    background: #fde68a;
+    color: #78350f;
+    padding: 1px 7px;
+    border-radius: 3px;
+    font-size: 12px;
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+.rankagre-divergence-list-note {
+    font-size: 11px;
+    color: #92400e;
+    font-style: italic;
+    margin-left: 4px;
+}
+.rankagre-divergence-actions {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    flex-wrap: wrap;
+    margin: 0;
+}
+.rankagre-admin .rankagre-divergence-btn-sync {
+    background: #ca8a04 !important;
+    border-color: #a16207 !important;
+    color: #fff !important;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 14px !important;
+    height: auto !important;
+    font-weight: 600;
+    line-height: 1;
+    box-shadow: 0 1px 2px rgba(202, 138, 4, 0.2);
+}
+.rankagre-admin .rankagre-divergence-btn-sync:hover,
+.rankagre-admin .rankagre-divergence-btn-sync:focus {
+    background: #a16207 !important;
+    border-color: #854d0e !important;
+    color: #fff !important;
+    box-shadow: 0 0 0 2px #fde68a;
+    outline: none;
+}
+.rankagre-divergence-btn-sync svg {
+    flex-shrink: 0;
+}
+.rankagre-divergence-help {
+    font-size: 11px;
+    color: #92400e;
+    font-style: italic;
+    line-height: 1.4;
+}
+@media (max-width: 600px) {
+    .rankagre-divergence-notice {
+        flex-direction: column;
+        gap: 8px;
+    }
+    .rankagre-divergence-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    .rankagre-admin .rankagre-divergence-btn-sync {
+        justify-content: center;
+    }
+    .rankagre-divergence-help {
+        text-align: center;
+    }
+}
+
+/* v0.9.5 : Bouton de fermeture de l'encart de divergence */
+.rankagre-divergence-dismiss {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: transparent;
+    border: 0;
+    padding: 6px;
+    margin: 0;
+    cursor: pointer;
+    color: #92400e;
+    line-height: 0;
+    border-radius: 4px;
+    opacity: 0.65;
+    transition: opacity 0.15s, background-color 0.15s;
+}
+.rankagre-divergence-dismiss:hover,
+.rankagre-divergence-dismiss:focus {
+    opacity: 1;
+    background-color: rgba(146, 64, 14, 0.08);
+    outline: none;
+}
+.rankagre-divergence-dismiss svg {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    pointer-events: none;
+}
+/* État caché par sessionStorage */
+.rankagre-divergence-notice.is-dismissed { display: none; }
+
+/* ===== Quick actions (One-click setup + Reset) ===== */
+.rankagre-quick-actions {
+    background: linear-gradient(135deg, #f0fdf4 0%, #f0fdfa 100%);
+    border: 1px solid #bbf7d0; border-radius: 10px;
+    padding: 18px 24px; display: flex; align-items: center; gap: 18px;
+    margin: 0 0 20px; flex-wrap: wrap;
+}
+.rankagre-quick-actions-text { flex: 1; min-width: 280px; }
+.rankagre-quick-actions-title { font-size: 15px; font-weight: 600; color: #14532d; display: block; margin-bottom: 4px; }
+.rankagre-quick-actions-desc { font-size: 13px; color: #166534; margin: 0; padding: 0; line-height: 1.5; }
+.rankagre-quick-actions-buttons { display: flex; gap: 8px; flex-shrink: 0; flex-wrap: wrap; }
+
+.rankagre-btn-apply-recos {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 10px 18px; background: #16a34a; color: #fff;
+    border: 1px solid #15803d; border-radius: 6px;
+    font-size: 13px; font-weight: 600; line-height: 1; height: auto;
+    cursor: pointer; text-decoration: none;
+    transition: background 150ms ease;
+}
+.rankagre-btn-apply-recos:hover, .rankagre-btn-apply-recos:focus { background: #15803d; color: #fff; border-color: #14532d; box-shadow: 0 0 0 2px #bbf7d0; outline: none; }
+
+/* ===== Lien destructive (Stripe / Linear pattern) ===== */
+/* Pattern : gris discret par défaut, devient rouge au hover.
+   Utilisé pour les actions destructives (Réinitialiser, Supprimer .md, Retirer .htaccess).
+   Toujours suivi d'une modale de confirmation, jamais d'action immédiate. */
+.rankagre-destructive-link-wrap {
+    margin: 8px 0 0;
+    text-align: right;
+}
+.rankagre-link-destructive {
+    background: transparent; border: 0; padding: 0;
+    color: #50575e; font-size: 12px; font-weight: 400;
+    text-decoration: underline; text-underline-offset: 2px;
+    cursor: pointer; line-height: 1.4;
+    font-family: inherit;
+    transition: color 120ms ease;
+}
+.rankagre-link-destructive:hover, .rankagre-link-destructive:focus {
+    color: #dc2626; outline: none;
+}
+.rankagre-link-destructive:focus-visible {
+    outline: 2px solid #dc2626; outline-offset: 2px; border-radius: 2px;
+}
+
+/* Mobile : stack vertical */
+@media (max-width: 720px) {
+    .rankagre-quick-actions { flex-direction: column; align-items: flex-start; }
+    .rankagre-quick-actions-buttons { width: 100%; }
+    .rankagre-btn-apply-recos { width: 100%; justify-content: center; }
+    .rankagre-destructive-link-wrap { text-align: center; }
+}
+
+/* ===== Bloc Analytics IA (dashboard) ===== */
+/* Bloc principal d'affichage des stats IA avec Chart.js. Pattern carte
+   sobre, fond blanc, headings clairs. Conforme à la charte interne du plugin. */
+.rankagre-analytics-block {
+    background: #fff;
+    border: 1px solid #dcdcde;
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin: 20px 0 14px;
+}
+.rankagre-analytics-disabled, .rankagre-analytics-empty {
+    background: #f5f9ff;
+    border: 1px solid #cdddf3;
+    border-radius: 10px;
+    padding: 18px 22px;
+    margin: 20px 0 14px;
+}
+.rankagre-analytics-header {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 14px; flex-wrap: wrap;
+    margin-bottom: 14px; padding-bottom: 12px;
+    border-bottom: 1px solid #f0f0f1;
+}
+.rankagre-analytics-title {
+    font-size: 15px; font-weight: 600;
+    color: #0c2c5e;
+    margin: 0; padding: 0;
+}
+.rankagre-analytics-actions {
+    display: flex; align-items: center; gap: 12px;
+}
+.rankagre-analytics-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 14px;
+    margin-bottom: 18px;
+}
+.rankagre-analytics-stat {
+    background: #f5f9ff;
+    border: 1px solid #cdddf3;
+    border-radius: 8px;
+    padding: 14px 16px;
+    text-align: center;
+}
+/* Variante "warning" pour la card de rejets quand le seuil est dépassé.
+   Couleur ambre pour signaler une activité suspecte sans être alarmiste. */
+.rankagre-analytics-stat-warning {
+    background: #fef3c7;
+    border-color: #fcd34d;
+}
+.rankagre-analytics-stat-warning .rankagre-analytics-stat-value {
+    color: #92400e !important;
+}
+.rankagre-analytics-stat-warning .rankagre-analytics-stat-label {
+    color: #78350f !important;
+}
+/* Bandeau d'alerte affiché si rejets > 100 dans les 24h.
+   Pattern "callout warning" classique : icône + titre + détails. */
+.rankagre-analytics-alert {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    background: #fef3c7;
+    border: 1px solid #fcd34d;
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin: 0 0 18px;
+    color: #78350f;
+}
+.rankagre-analytics-alert > svg {
+    color: #d97706;
+    margin-top: 2px;
+}
+.rankagre-analytics-alert strong {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 4px;
+    color: #78350f;
+}
+.rankagre-analytics-alert p {
+    font-size: 12px;
+    margin: 0 0 4px;
+    line-height: 1.5;
+    color: #78350f;
+}
+.rankagre-analytics-alert .rankagre-rejected-detail {
+    font-weight: 600;
+    color: #92400e;
+}
+.rankagre-analytics-alert .rankagre-rejected-help {
+    font-style: italic;
+    opacity: 0.85;
+    margin-top: 4px;
+}
+.rankagre-analytics-stat-value {
+    display: block;
+    font-size: 22px; font-weight: 700;
+    color: #1d4ed8;
+    line-height: 1.1;
+    margin-bottom: 4px;
+}
+.rankagre-analytics-stat-label {
+    display: block;
+    font-size: 11px; color: #4b6285;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+.rankagre-analytics-charts {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 18px;
+    margin-bottom: 18px;
+}
+.rankagre-analytics-chart-wrap {
+    background: #fff;
+    border: 1px solid #f0f0f1;
+    border-radius: 8px;
+    padding: 14px 16px;
+}
+/* Conteneur de hauteur fixe pour le canvas Chart.js.
+   Sans cette hauteur explicite, Chart.js avec maintainAspectRatio:false
+   peut étirer le canvas à la hauteur de la page entière (bug connu).
+   Le canvas remplit alors ce conteneur en width:100%/height:100%. */
+.rankagre-analytics-chart-canvas-wrap {
+    position: relative;
+    height: 220px;
+    width: 100%;
+}
+.rankagre-analytics-chart-canvas-wrap canvas {
+    max-height: 220px !important;
+}
+.rankagre-analytics-chart-wrap h4 {
+    font-size: 12px; font-weight: 600;
+    color: #50575e;
+    text-transform: uppercase; letter-spacing: 0.5px;
+    margin: 0 0 10px; padding: 0;
+}
+.rankagre-analytics-subtitle {
+    font-size: 13px; font-weight: 600;
+    color: #0c2c5e;
+    margin: 18px 0 8px;
+}
+.rankagre-analytics-top {
+    list-style: none;
+    margin: 0; padding: 0;
+    counter-reset: top-counter;
+}
+.rankagre-analytics-top li {
+    display: flex; align-items: center; gap: 12px;
+    padding: 8px 12px;
+    background: #f6f7f7;
+    border-radius: 5px;
+    margin-bottom: 5px;
+    font-size: 13px;
+    counter-increment: top-counter;
+}
+.rankagre-analytics-top li::before {
+    content: counter(top-counter);
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    background: #1d4ed8; color: #fff;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700;
+    flex-shrink: 0;
+}
+.rankagre-analytics-top-hits {
+    font-weight: 700;
+    color: #1d4ed8;
+    min-width: 50px;
+    font-size: 14px;
+}
+.rankagre-analytics-top-title {
+    color: #1d2327;
+    text-decoration: none;
+    flex: 1;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.rankagre-analytics-top-title:hover {
+    color: #1d4ed8;
+    text-decoration: underline;
+}
+
+/* === Card Routes lues par les IA (matrice bot x content_type) ===
+   Tableau matrice avec scrolling horizontal mobile, ligne /llms.txt
+   mise en valeur, cellules zéro atténuées pour faire ressortir les
+   vraies activités. */
+.rankagre-analytics-route-help {
+    font-size: 12px;
+    color: #50575e;
+    margin: 4px 0 12px;
+    font-style: italic;
+}
+.rankagre-analytics-route-table-wrap {
+    overflow-x: auto;
+    background: #fff;
+    border: 1px solid #f0f0f1;
+    border-radius: 8px;
+    margin-bottom: 12px;
+}
+.rankagre-analytics-route-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+    min-width: 480px;
+}
+.rankagre-analytics-route-table thead th {
+    background: #f5f9ff;
+    color: #0c2c5e;
+    font-weight: 600;
+    text-align: center;
+    padding: 10px 12px;
+    border-bottom: 1px solid #cdddf3;
+    white-space: nowrap;
+}
+.rankagre-analytics-route-table .rankagre-route-th-route {
+    text-align: left;
+    min-width: 180px;
+}
+.rankagre-analytics-route-table .rankagre-route-th-total {
+    background: #e0ebff;
+}
+.rankagre-analytics-route-table tbody tr {
+    border-bottom: 1px solid #f0f0f1;
+}
+.rankagre-analytics-route-table tbody tr:last-child {
+    border-bottom: none;
+}
+.rankagre-analytics-route-table tbody td {
+    padding: 9px 12px;
+    color: #1d2327;
+    text-align: center;
+}
+.rankagre-analytics-route-table .rankagre-route-td-route {
+    text-align: left;
+    font-weight: 500;
+}
+.rankagre-analytics-route-table .rankagre-route-td-total {
+    background: #f5f9ff;
+    color: #1d4ed8;
+}
+/* Cellule à zéro : visuellement atténuée pour que les vraies valeurs ressortent */
+.rankagre-analytics-route-table .rankagre-route-zero {
+    color: #b4b2a9;
+}
+/* Ligne /llms.txt mise en valeur (la question principale du user) */
+.rankagre-analytics-route-table tr.rankagre-route-highlight {
+    background: #f5f9ff;
+}
+.rankagre-analytics-route-table tr.rankagre-route-highlight .rankagre-route-td-route {
+    color: #1d4ed8;
+    font-weight: 600;
+}
+/* Insights conditionnels sous le tableau */
+.rankagre-analytics-route-insight {
+    font-size: 12px;
+    padding: 10px 14px;
+    border-radius: 6px;
+    margin: 0 0 8px;
+    line-height: 1.5;
+}
+.rankagre-analytics-route-insight strong {
+    font-weight: 600;
+}
+.rankagre-route-insight-empty {
+    background: #fef3c7;
+    border: 1px solid #fcd34d;
+    color: #78350f;
+}
+.rankagre-route-insight-empty strong {
+    color: #92400e;
+}
+.rankagre-route-insight-positive {
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    color: #14532d;
+}
+.rankagre-route-insight-positive strong {
+    color: #166534;
+}
+
+/* ===== États llms.txt : détection automatique fichier physique vs dynamique ===== */
+/* Pattern callout horizontal avec icône SVG + corps texte. Couleur sémantique :
+   vert pour fichier physique présent (état "tout va bien"), bleu pour génération
+   dynamique (état "info neutre"), gris pour désactivé. */
+.rankagre-llms-state {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin: 14px 0 0;
+    padding: 12px 14px;
+    border-radius: 6px;
+    font-size: 13px;
+    line-height: 1.5;
+}
+.rankagre-llms-state-physical {
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    color: #14532d;
+}
+.rankagre-llms-state-physical > svg {
+    color: #16a34a;
+    margin-top: 2px;
+}
+.rankagre-llms-state-physical strong {
+    color: #14532d;
+    font-size: 13px;
+    font-weight: 600;
+}
+.rankagre-llms-state-dynamic {
+    background: #f5f9ff;
+    border: 1px solid #cdddf3;
+    color: #0c2c5e;
+}
+.rankagre-llms-state-dynamic > svg {
+    color: #1d4ed8;
+    margin-top: 2px;
+}
+.rankagre-llms-state-dynamic strong {
+    color: #0c2c5e;
+    font-size: 13px;
+    font-weight: 600;
+}
+.rankagre-llms-state-disabled {
+    background: #f6f7f7;
+    border: 1px solid #dcdcde;
+    color: #50575e;
+}
+.rankagre-llms-state-disabled > svg {
+    color: #8c8f94;
+    margin-top: 2px;
+}
+.rankagre-llms-state-disabled strong {
+    color: #1d2327;
+    font-size: 13px;
+    font-weight: 600;
+}
+.rankagre-llms-state-body {
+    flex: 1;
+}
+.rankagre-llms-state-detail {
+    margin: 4px 0 6px;
+    font-size: 12px;
+}
+.rankagre-llms-state-detail code {
+    background: rgba(0, 0, 0, 0.06);
+    padding: 1px 5px;
+    border-radius: 3px;
+    font-size: 11px;
+}
+.rankagre-llms-state-tracking {
+    margin: 6px 0 0;
+    font-size: 12px;
+}
+.rankagre-llms-tracking-on {
+    color: #16a34a;
+    font-weight: 500;
+}
+.rankagre-llms-tracking-off {
+    color: #92400e;
+    font-style: italic;
+}
+.rankagre-llms-state-note {
+    margin: 8px 0 0;
+    font-size: 11px;
+    opacity: 0.8;
+}
+
+/* ===== Panneau "Que tracke ce dashboard ?" =====
+   Affiché en permanence en bas du dashboard analytics pour transparence
+   totale RGPD. Layout 2 colonnes en grid : "Routes surveillées" à gauche,
+   "Données collectées / Données NON collectées" à droite. */
+.rankagre-tracking-explanation {
+    margin: 24px 0 0;
+    padding: 18px 20px;
+    background: #f5f9ff;
+    border: 1px solid #cdddf3;
+    border-radius: 8px;
+}
+.rankagre-tracking-explanation-title {
+    margin: 0 0 14px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #0c2c5e;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    display: flex;
+    align-items: center;
+}
+.rankagre-tracking-explanation-title > svg {
+    color: #1d4ed8;
+}
+.rankagre-tracking-explanation-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+}
+.rankagre-tracking-explanation-col h5 {
+    margin: 0 0 8px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #0c2c5e;
+    display: flex;
+    align-items: center;
+}
+.rankagre-tracking-explanation-col h5.rankagre-tracking-h5-on {
+    color: #14532d;
+}
+.rankagre-tracking-explanation-col h5.rankagre-tracking-h5-on > svg {
+    color: #16a34a;
+}
+.rankagre-tracking-explanation-col h5.rankagre-tracking-h5-off {
+    color: #78350f;
+    margin-top: 14px;
+}
+.rankagre-tracking-explanation-col h5.rankagre-tracking-h5-off > svg {
+    color: #92400e;
+}
+.rankagre-tracking-list {
+    list-style: none;
+    margin: 0 0 4px;
+    padding: 0;
+    font-size: 12px;
+    line-height: 1.5;
+}
+.rankagre-tracking-list li {
+    padding: 4px 0 4px 14px;
+    position: relative;
+    color: #1d2327;
+}
+.rankagre-tracking-list li::before {
+    content: "•";
+    position: absolute;
+    left: 0;
+    color: #1d4ed8;
+    font-weight: 700;
+}
+.rankagre-tracking-list li strong {
+    color: #0c2c5e;
+    display: block;
+    font-weight: 600;
+}
+.rankagre-tracking-list li span {
+    color: #50575e;
+    font-style: italic;
+}
+.rankagre-tracking-list-on li::before {
+    content: "✓";
+    color: #16a34a;
+    font-size: 13px;
+}
+.rankagre-tracking-list-off li::before {
+    content: "✗";
+    color: #92400e;
+    font-size: 13px;
+}
+
+@media (max-width: 720px) {
+    .rankagre-analytics-charts { grid-template-columns: 1fr; }
+    .rankagre-analytics-stats { grid-template-columns: repeat(2, 1fr); }
+    .rankagre-analytics-header { flex-direction: column; align-items: stretch; }
+    .rankagre-tracking-explanation-grid { grid-template-columns: 1fr; }
+}
+
+/* ===== Bloc "Soutenir le plugin" du dashboard (refonte v0.7.9) ===== */
+/* Pattern call-out éditorial bleu Rankit, cohérent avec le reste de l'admin v0.7.x.
+   Conforme WordPress.org : pas de nag, juste une suggestion en bas du dashboard. */
+.rankagre-support-block {
+    background: #f0f7ff;
+    border: 1px solid #dbe5f0;
+    border-left: 4px solid #1d4ed8;
+    border-radius: 6px;
+    padding: 18px 22px;
+    margin: 20px 0 14px;
+}
+.rankagre-support-head {
+    display: flex; align-items: center; gap: 12px;
+    margin-bottom: 8px;
+}
+.rankagre-support-icon {
+    width: 22px; height: 22px;
+    color: #1d4ed8;
+    flex-shrink: 0;
+}
+.rankagre-support-icon svg {
+    width: 22px; height: 22px;
+    stroke-width: 1.75;
+}
+.rankagre-support-title {
+    font-size: 11px; font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #1d4ed8;
+    margin: 0; padding: 0;
+    line-height: 1.3;
+}
+.rankagre-support-subtitle {
+    font-size: 13px; color: #1d2327;
+    margin: 2px 0 0; padding: 0;
+    line-height: 1.5;
+}
+.rankagre-support-body {
+    font-size: 13px; color: #1d2327;
+    margin: 0 0 14px; padding: 0;
+    line-height: 1.55;
+}
+.rankagre-support-actions {
+    display: flex; gap: 10px; flex-wrap: wrap;
+    margin-bottom: 12px;
+    align-items: center;
+}
+.rankagre-support-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 8px 14px;
+    border-radius: 4px;
+    font-size: 12px; font-weight: 500;
+    text-decoration: none;
+    transition: all 150ms ease;
+}
+.rankagre-support-btn-primary {
+    background: #1d4ed8;
+    color: #fff;
+    border: 1px solid #1d4ed8;
+}
+.rankagre-support-btn-primary:hover, .rankagre-support-btn-primary:focus {
+    background: #1e3a8a; border-color: #1e3a8a;
+    color: #fff;
+    outline: none;
+}
+.rankagre-support-btn-secondary {
+    background: #fff;
+    color: #1d4ed8;
+    border: 1px solid #dbe5f0;
+}
+.rankagre-support-btn-secondary:hover, .rankagre-support-btn-secondary:focus {
+    background: #f0f7ff; color: #1e3a8a; border-color: #1d4ed8;
+    outline: none;
+}
+.rankagre-support-btn-tertiary {
+    background: transparent;
+    color: #1d4ed8;
+    border: 1px solid transparent;
+    font-weight: 500;
+    padding: 8px 4px;
+}
+.rankagre-support-btn-tertiary:hover, .rankagre-support-btn-tertiary:focus {
+    color: #1e3a8a; outline: none; text-decoration: underline;
+}
+.rankagre-support-footnote {
+    font-size: 11px; color: #6b7280;
+    margin: 0; padding: 0; font-style: italic;
+    line-height: 1.5;
+}
+
+@media (max-width: 600px) {
+    .rankagre-support-actions { flex-direction: column; align-items: stretch; }
+    .rankagre-support-btn { justify-content: center; }
+}
+
+/* ===== Notice éditoriale de mise à jour (Pattern Yoast / RankMath) ===== */
+/* Affichée uniquement sur la page de réglages du plugin, dismissable par version.
+   Le gradient vert et l'icône check évoquent positivement le succès de la mise à jour. */
+.rankagre-update-notice {
+    position: relative;
+    background: linear-gradient(135deg, #f0fdf4 0%, #f0fdfa 100%);
+    border: 1px solid #bbf7d0;
+    border-radius: 10px;
+    padding: 20px 24px 22px;
+    margin: 16px 0 4px;
+    max-width: 100%;
+}
+.rankagre-update-notice-close {
+    position: absolute; top: 10px; right: 10px;
+    background: transparent; border: none;
+    color: #166534; cursor: pointer;
+    padding: 6px; border-radius: 4px;
+    display: inline-flex; align-items: center; justify-content: center;
+    transition: background 120ms ease, color 120ms ease;
+}
+.rankagre-update-notice-close:hover, .rankagre-update-notice-close:focus {
+    background: rgba(22, 101, 52, 0.1); color: #14532d;
+    outline: none;
+}
+.rankagre-update-notice-head {
+    display: flex; align-items: center; gap: 14px;
+    margin-bottom: 14px;
+    padding-right: 32px;
+}
+.rankagre-update-notice-icon {
+    width: 40px; height: 40px;
+    border-radius: 8px; background: #16a34a;
+    color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 0 1px 3px rgba(22, 163, 74, 0.3);
+}
+.rankagre-update-notice-titles { flex: 1; min-width: 0; }
+.rankagre-update-notice-title {
+    font-size: 16px; font-weight: 600;
+    color: #14532d;
+    margin: 0; padding: 0;
+    line-height: 1.3;
+}
+.rankagre-update-notice-subtitle {
+    font-size: 12px; color: #16a34a;
+    margin: 2px 0 0; padding: 0;
+    font-weight: 500;
+}
+.rankagre-update-notice-changelog-title {
+    font-size: 13px; color: #14532d;
+    margin: 0 0 6px; padding: 0;
+    line-height: 1.5;
+}
+.rankagre-update-notice-changelog-title strong {
+    font-weight: 600;
+}
+.rankagre-update-notice-body {
+    font-size: 13px; color: #166534;
+    margin: 0 0 16px; padding: 0;
+    line-height: 1.6;
+}
+.rankagre-update-notice-actions {
+    display: flex; gap: 10px;
+    align-items: center; flex-wrap: wrap;
+}
+.rankagre-update-notice-btn-primary {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 7px 14px;
+    background: #16a34a !important;
+    color: #fff !important;
+    border: 1px solid #15803d !important;
+    border-radius: 5px;
+    font-size: 13px; font-weight: 600;
+    text-decoration: none;
+    transition: background 150ms ease;
+    box-shadow: 0 1px 2px rgba(22, 163, 74, 0.2);
+}
+.rankagre-update-notice-btn-primary:hover, .rankagre-update-notice-btn-primary:focus {
+    background: #15803d !important;
+    border-color: #14532d !important;
+    color: #fff !important;
+    box-shadow: 0 0 0 2px #bbf7d0;
+    outline: none;
+}
+.rankagre-update-notice-btn-secondary {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 7px 14px;
+    background: transparent !important;
+    color: #15803d !important;
+    border: 1px solid #bbf7d0 !important;
+    border-radius: 5px;
+    font-size: 13px; font-weight: 500;
+    text-decoration: none;
+    transition: all 150ms ease;
+}
+.rankagre-update-notice-btn-secondary:hover, .rankagre-update-notice-btn-secondary:focus {
+    background: rgba(22, 101, 52, 0.08) !important;
+    border-color: #86efac !important;
+    color: #14532d !important;
+    outline: none;
+}
+.rankagre-update-notice-btn-link {
+    color: #166534;
+    font-size: 12px;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    transition: color 120ms ease;
+    margin-left: 4px;
+}
+.rankagre-update-notice-btn-link:hover, .rankagre-update-notice-btn-link:focus {
+    color: #14532d; outline: none;
+}
+
+@media (max-width: 600px) {
+    .rankagre-update-notice { padding: 16px 18px 18px; }
+    .rankagre-update-notice-head { padding-right: 28px; }
+    .rankagre-update-notice-actions { flex-direction: column; align-items: stretch; }
+    .rankagre-update-notice-btn-primary,
+    .rankagre-update-notice-btn-secondary { justify-content: center; width: 100%; }
+    .rankagre-update-notice-btn-link { text-align: center; margin: 4px 0 0; }
+}
+
+/* ===== Cards de tests externes (style boîte d'info bleutée) ===== */
+/* Inspiration : pattern "astuce / call-out" UI éditoriale.
+   Pas de fond noir terminal, pas de scroll horizontal : lecture sereine. */
+.rankagre-tests-grid-wrap { margin-top: 18px; max-width: 960px; }
+
+.rankagre-tests-url-row {
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 8px;
+    padding: 12px 14px; margin-bottom: 16px;
+}
+.rankagre-tests-url-label {
+    font-size: 13px; font-weight: 600; color: #075985; flex-shrink: 0;
+}
+.rankagre-tests-url-input {
+    flex: 1; min-width: 220px;
+    padding: 6px 10px; font-size: 13px;
+    font-family: Consolas, "Courier New", monospace;
+    border: 1px solid #c3c4c7; border-radius: 4px;
+    background: #fff; color: #1d2327;
+}
+.rankagre-tests-url-input:focus {
+    outline: none; border-color: #2271b1;
+    box-shadow: 0 0 0 2px rgba(34, 113, 177, 0.2);
+}
+.rankagre-tests-url-help {
+    width: 100%; font-size: 11px; color: #0369a1; margin-top: 2px;
+}
+
+.rankagre-tests-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 12px;
+}
+
+/* Card style "info" : fond bleuté très pâle, bordure douce, texte foncé bleu marine */
+.rankagre-test-card {
+    background: #f5f9ff;
+    border: 1px solid #cdddf3;
+    border-radius: 10px;
+    padding: 14px 16px;
+    transition: border-color 120ms ease, background 120ms ease;
+}
+.rankagre-test-card:hover {
+    background: #eef4ff;
+    border-color: #b3caec;
+}
+
+.rankagre-test-card-head {
+    display: flex; align-items: flex-start; gap: 10px;
+    margin-bottom: 10px;
+}
+/* Pastille numéro : bleu pâle avec chiffre bleu foncé (cohérent avec le call-out) */
+.rankagre-test-num {
+    width: 28px; height: 28px;
+    border-radius: 6px;
+    background: #e0ebff;
+    color: #1d4ed8;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 700;
+    flex-shrink: 0;
+}
+.rankagre-test-title-block { flex: 1; min-width: 0; }
+.rankagre-test-title {
+    font-size: 13px; font-weight: 600; color: #0c2c5e;
+    line-height: 1.3; margin: 0;
+}
+.rankagre-test-purpose {
+    font-size: 11px; color: #4b6285;
+    margin: 2px 0 0; padding: 0; line-height: 1.4;
+}
+
+/* Bloc commande : fond blanc, bordure subtile, bouton Copier en superposition top-right.
+   Pas de overflow-x: la commande wrappe sur 2 lignes si trop longue. */
+.rankagre-test-cmd-wrap { position: relative; }
+.rankagre-test-cmd {
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 11px; line-height: 1.5;
+    color: #334155;
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    padding: 8px 72px 8px 10px;
+    margin: 0;
+    white-space: pre-wrap; word-break: break-all;
+}
+.rankagre-test-copy {
+    position: absolute; top: 6px; right: 6px;
+    background: #fff;
+    border: 1px solid #cdddf3;
+    color: #1d4ed8;
+    font-size: 10px; font-weight: 600;
+    padding: 4px 8px; border-radius: 4px;
+    cursor: pointer;
+    display: inline-flex; align-items: center; gap: 4px;
+    transition: all 120ms ease;
+    font-family: inherit; line-height: 1;
+}
+.rankagre-test-copy:hover, .rankagre-test-copy:focus {
+    background: #1d4ed8; color: #fff; border-color: #1d4ed8;
+    outline: none;
+}
+.rankagre-test-copy.is-copied {
+    background: #16a34a; color: #fff; border-color: #15803d;
+}
+
+.rankagre-tests-tip {
+    font-size: 12px; color: #50575e;
+    margin: 14px 0 0; line-height: 1.5;
+}
+.rankagre-tests-tip code {
+    font-size: 11px; padding: 1px 5px;
+    background: #f6f7f7; border-radius: 3px;
+}
+
+/* Mobile : tout en une colonne, label URL au-dessus de l'input */
+@media (max-width: 600px) {
+    .rankagre-tests-url-row { flex-direction: column; align-items: stretch; }
+    .rankagre-tests-url-label { width: 100%; }
+    .rankagre-tests-url-input { width: 100%; min-width: 0; }
+}
+
+/* ===== Bouton "Lancer l'audit" du banner ===== */
+/* Plus visible que les boutons standards car c'est une action héro
+   externe (ouvre isitagentready.com dans un nouvel onglet). */
+.rankagre-btn-audit {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 11px 18px; background: #2271b1; color: #fff;
+    border: 1px solid #135e96; border-radius: 6px;
+    font-size: 14px; font-weight: 600; line-height: 1; height: auto;
+    cursor: pointer; text-decoration: none; white-space: nowrap;
+    transition: all 150ms ease;
+    box-shadow: 0 1px 2px rgba(34, 113, 177, 0.15);
+}
+.rankagre-btn-audit:hover, .rankagre-btn-audit:focus {
+    background: #135e96; color: #fff; border-color: #0a4b78;
+    box-shadow: 0 2px 6px rgba(34, 113, 177, 0.3);
+    outline: none; transform: translateY(-1px);
+}
+.rankagre-btn-audit:active {
+    transform: translateY(0); box-shadow: 0 1px 2px rgba(34, 113, 177, 0.15);
+}
+
+/* ===== Modales ===== */
+.rankagre-modal {
+    position: fixed; inset: 0; z-index: 99999;
+    display: flex; align-items: center; justify-content: center;
+    padding: 20px;
+}
+.rankagre-modal-backdrop {
+    position: absolute; inset: 0;
+    background: rgba(15, 23, 42, 0.6);
+    backdrop-filter: blur(2px);
+}
+.rankagre-modal-content {
+    position: relative; background: #fff; border-radius: 12px;
+    padding: 28px 32px; max-width: 560px; width: 100%;
+    max-height: 90vh; overflow-y: auto;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+}
+.rankagre-modal-title {
+    display: flex; align-items: center; gap: 10px;
+    font-size: 18px; font-weight: 600; color: #1d2327;
+    margin: 0 0 14px; padding: 0;
+}
+.rankagre-modal-intro { font-size: 14px; color: #1d2327; margin: 0 0 12px; }
+.rankagre-modal-warning {
+    background: #fef2f2; border-left: 3px solid #dc2626;
+    padding: 10px 14px; margin: 0 0 14px;
+    font-size: 13px; color: #7f1d1d; border-radius: 0 6px 6px 0;
+}
+.rankagre-modal-list { margin: 0 0 14px; padding: 0 0 0 18px; }
+.rankagre-modal-list li { font-size: 13px; color: #1d2327; margin-bottom: 10px; line-height: 1.5; }
+.rankagre-modal-list-detail { font-size: 12px; color: #50575e; font-weight: 400; }
+.rankagre-modal-footnote {
+    font-size: 12px; color: #50575e;
+    background: #f6f7f7; padding: 10px 14px; border-radius: 6px;
+    margin: 0 0 18px;
+}
+.rankagre-modal-actions {
+    display: flex; gap: 10px; justify-content: flex-end;
+    border-top: 1px solid #f0f0f1; padding-top: 16px;
+}
+.rankagre-btn-reset-confirm {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 8px 14px; background: #dc2626; color: #fff;
+    border: 1px solid #b91c1c; border-radius: 6px;
+    font-size: 13px; font-weight: 600; line-height: 1; height: auto;
+    cursor: pointer; text-decoration: none;
+    transition: background 150ms ease;
+}
+.rankagre-btn-reset-confirm:hover, .rankagre-btn-reset-confirm:focus { background: #b91c1c; color: #fff; border-color: #991b1b; box-shadow: 0 0 0 2px #fecaca; outline: none; }
+
+/* ----- Boutons ----- */
+.rankagre-admin .rankagre-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 8px 14px; border-radius: 6px; font-size: 13px; font-weight: 500;
+    text-decoration: none; cursor: pointer; line-height: 1; height: 36px;
+    white-space: nowrap; transition: all 120ms;
+}
+.rankagre-admin .rankagre-btn svg { width: 14px; height: 14px; flex-shrink: 0; }
+.rankagre-admin .rankagre-btn-primary { background: #2271b1; color: #fff; border: 1px solid #2271b1; }
+.rankagre-admin .rankagre-btn-primary:hover { background: #135e96; border-color: #135e96; color: #fff; }
+.rankagre-admin .rankagre-btn-secondary { background: #fff; color: #2271b1; border: 1px solid #c3c4c7; }
+.rankagre-admin .rankagre-btn-secondary:hover { background: #f6f7f7; border-color: #2271b1; color: #135e96; }
+
+/* ----- Onglets style WP Rocket exact ----- */
+.rankagre-tabs {
+    display: flex; gap: 0; align-items: stretch; height: 42px;
+    border-bottom: 1px solid #c3c4c7; margin: 24px 0 0; padding: 0;
+    list-style: none;
+}
+.rankagre-admin .rankagre-tab {
+    display: inline-flex; align-items: center; gap: 7px;
+    height: 42px; padding: 0 16px; margin: 0 4px 0 0;
+    background: #f0f0f1; color: #1d2327;
+    border: 1px solid #c3c4c7; border-bottom: none;
+    border-radius: 7px 7px 0 0;
+    font-size: 13px; font-weight: 500; font-family: inherit;
+    text-decoration: none; white-space: nowrap; line-height: 1;
+    cursor: pointer; position: relative; top: 1px;
+    transition: background 120ms, color 120ms;
+}
+.rankagre-admin .rankagre-tab svg { width: 15px; height: 15px; color: #50575e; flex-shrink: 0; }
+.rankagre-admin .rankagre-tab.is-active svg { color: #2271b1; }
+.rankagre-admin .rankagre-tab:hover { background: #fafafa; color: #135e96; text-decoration: none; }
+.rankagre-admin .rankagre-tab:focus { box-shadow: 0 0 0 2px #2271b1; outline: none; }
+.rankagre-admin .rankagre-tab.is-active {
+    background: #fff; color: #2271b1; font-weight: 600;
+    border-bottom: 1px solid #fff; box-shadow: none;
+}
+
+/* ----- Panels (animation) ----- */
+.rankagre-tab-panel { animation: rankagreFadeIn 180ms ease-out; }
+@keyframes rankagreFadeIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ----- Content-Signal mode chooser (v0.6.0) ----- */
+.rankagre-cs-mode-fieldset { display: flex; flex-direction: column; gap: 8px; max-width: 760px; }
+.rankagre-cs-mode-label {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: 10px;
+    row-gap: 4px;
+    align-items: start;
+    padding: 12px 14px;
+    border: 1px solid #dcdcde;
+    border-radius: 6px;
+    background: #fff;
+    cursor: pointer;
+    transition: border-color 120ms, background 120ms;
+}
+.rankagre-cs-mode-label:hover { border-color: #2271b1; background: #f6fbff; }
+.rankagre-cs-mode-label input[type="radio"]:checked ~ .rankagre-cs-mode-title { color: #135e96; }
+.rankagre-cs-mode-label:has(input[type="radio"]:checked) { border-color: #2271b1; background: #f6fbff; box-shadow: inset 3px 0 0 #2271b1; }
+.rankagre-cs-mode-label input[type="radio"] { margin-top: 3px; }
+.rankagre-cs-mode-title { grid-column: 2; font-size: 14px; }
+.rankagre-cs-mode-desc { grid-column: 2; font-size: 13px; color: #50575e; line-height: 1.55; }
+
+.rankagre-cs-custom-panel {
+    margin-top: 14px;
+    padding: 14px 16px;
+    background: #f6f7f7;
+    border: 1px solid #dcdcde;
+    border-radius: 6px;
+    max-width: 760px;
+}
+.rankagre-cs-bot-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+    background: #fff;
+    border: 1px solid #dcdcde;
+    font-size: 13px;
+}
+.rankagre-cs-bot-table thead th {
+    text-align: left;
+    padding: 8px 12px;
+    background: #f0f0f1;
+    border-bottom: 1px solid #dcdcde;
+    font-weight: 600;
+    color: #1d2327;
+}
+.rankagre-cs-bot-table tbody td { padding: 6px 12px; border-bottom: 1px solid #f0f0f1; }
+.rankagre-cs-bot-table tbody tr:last-child td { border-bottom: none; }
+.rankagre-cs-bot-table tbody tr:hover { background: #f6fbff; }
+.rankagre-cs-bot-table .rankagre-cs-col-search,
+.rankagre-cs-bot-table .rankagre-cs-col-train { width: 80px; text-align: center; }
+.rankagre-cs-bot-table .rankagre-cs-bot-group-row td {
+    background: #f6f7f7;
+    padding: 8px 12px;
+    font-size: 12px;
+    color: #50575e;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    border-bottom: 1px solid #dcdcde;
+    border-top: 1px solid #dcdcde;
+}
+.rankagre-cs-bot-table tbody td code { font-size: 12px; background: transparent; padding: 0; }
+
+/* ----- Section labels ----- */
+.rankagre-admin .rankagre-section-title {
+    font-size: 11px; font-weight: 600; color: #50575e;
+    text-transform: uppercase; letter-spacing: 0.6px;
+    margin: 24px 0 10px; padding: 0;
+}
+.rankagre-admin .rankagre-section-title:first-child { margin-top: 0; }
+
+/* ----- Stat cards ----- */
+/* v1.0.0-rc12 : cartes opt-in branding (3 états) */
+.rankagre-branding-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 18px 22px;
+    margin: 16px 0 20px;
+    border-radius: 10px;
+    border: 0.5px solid;
+}
+.rankagre-branding-card-state1 {
+    background: #FBEAF0;
+    border-color: #ED93B1;
+}
+.rankagre-branding-card-state2 {
+    background: #EAF3DE;
+    border-color: #97C459;
+}
+.rankagre-branding-card-state3 {
+    background: #FDF4F7;
+    border-color: #F4C0D1;
+    align-items: center;
+    padding: 10px 16px;
+    margin: 12px 0 16px;
+}
+.rankagre-branding-card-icon {
+    flex-shrink: 0;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.rankagre-branding-card-state1 .rankagre-branding-card-icon {
+    background: #ED93B1;
+    color: #4B1528;
+}
+.rankagre-branding-card-state2 .rankagre-branding-card-icon {
+    background: #97C459;
+    color: #173404;
+}
+.rankagre-branding-card-icon-small {
+    color: #993556;
+    display: inline-flex;
+    align-items: center;
+}
+.rankagre-branding-card-body {
+    flex: 1;
+    min-width: 0;
+}
+.rankagre-branding-card-title {
+    margin: 0 0 6px;
+    font-size: 16px;
+    font-weight: 600;
+}
+.rankagre-branding-card-state1 .rankagre-branding-card-title { color: #4B1528; }
+.rankagre-branding-card-state2 .rankagre-branding-card-title { color: #173404; }
+.rankagre-branding-card-desc {
+    margin: 0 0 14px;
+    font-size: 14px;
+    line-height: 1.55;
+}
+.rankagre-branding-card-state1 .rankagre-branding-card-desc { color: #72243E; }
+.rankagre-branding-card-state2 .rankagre-branding-card-desc { color: #27500A; }
+.rankagre-branding-card-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+}
+.rankagre-branding-card-spacer { flex: 1; }
+.rankagre-branding-btn-primary {
+    background: #993556;
+    color: #fff;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: background 0.15s ease;
+}
+.rankagre-branding-btn-primary:hover {
+    background: #72243E;
+}
+.rankagre-branding-btn-secondary {
+    background: transparent;
+    color: #72243E;
+    border: 0.5px solid #ED93B1;
+    padding: 8px 14px;
+    border-radius: 6px;
+    font-size: 13px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: background 0.15s ease;
+}
+.rankagre-branding-btn-secondary:hover {
+    background: rgba(255,255,255,0.5);
+}
+.rankagre-branding-btn-link {
+    background: transparent;
+    color: #72243E;
+    border: none;
+    padding: 8px 4px;
+    font-size: 12px;
+    cursor: pointer;
+    text-decoration: underline;
+}
+.rankagre-branding-btn-link:hover { color: #4B1528; }
+.rankagre-branding-btn-small {
+    padding: 5px 10px;
+    font-size: 12px;
+}
+.rankagre-branding-card-compact-text {
+    flex: 1;
+    font-size: 13px;
+    color: #4B1528;
+    margin: 0 8px;
+}
+.rankagre-branding-preview-modal-content {
+    max-width: 480px;
+    width: 90%;
+    padding: 24px;
+    position: relative;
+}
+@media (max-width: 600px) {
+    .rankagre-branding-card-state1 { padding: 14px 16px; }
+    .rankagre-branding-card-spacer { display: none; }
+    .rankagre-branding-card-actions { gap: 8px; }
+}
+
+            .rankagre-dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px; margin: 0 0 20px;
+}
+.rankagre-stat-card {
+    background: #f6f7f7; border: 1px solid #dcdcde; border-radius: 8px;
+    padding: 16px;
+}
+.rankagre-stat-head {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 12px;
+}
+.rankagre-stat-label {
+    font-size: 11px; color: #50575e; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.5px;
+}
+.rankagre-stat-icon {
+    width: 30px; height: 30px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.rankagre-stat-icon svg { width: 16px; height: 16px; }
+.rankagre-stat-icon { background: #f0f0f1; color: #50575e; }
+.rankagre-stat-value {
+    font-size: 26px; font-weight: 600; color: #1d2327;
+    letter-spacing: -0.4px; line-height: 1; margin: 0; padding: 0;
+}
+.rankagre-stat-sub { font-size: 12px; color: #50575e; margin: 6px 0 0; }
+.rankagre-stat-sub.warn { color: #50575e; }
+.rankagre-stat-sub.ok   { color: #50575e; }
+
+/* ----- Cards génériques ----- */
+.rankagre-admin .rankagre-card {
+    background: #fff; border: 1px solid #dcdcde; border-radius: 8px;
+    padding: 18px 20px; margin: 0 0 14px;
+}
+.rankagre-card-head {
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 14px; padding-bottom: 12px;
+    border-bottom: 1px solid #f0f0f1;
+}
+.rankagre-card-head-icon {
+    width: 30px; height: 30px; border-radius: 8px;
+    background: #e6f1fb; color: #2271b1;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.rankagre-card-head-icon svg { width: 16px; height: 16px; }
+.rankagre-card-title { font-size: 14px; font-weight: 600; color: #1d2327; margin: 0; padding: 0; }
+
+/* ----- Checklist progress ----- */
+.rankagre-checklist-card {
+    background: #fff; border: 1px solid #dcdcde; border-radius: 8px;
+    padding: 18px 20px; margin: 0 0 14px;
+}
+.rankagre-checklist-header {
+    display: flex; align-items: center; gap: 18px;
+    margin-bottom: 14px; padding-bottom: 14px;
+    border-bottom: 1px solid #f0f0f1; flex-wrap: wrap;
+}
+.rankagre-checklist-progress-num {
+    font-size: 36px; font-weight: 600;
+    line-height: 1; letter-spacing: -1px;
+    color: #1d2327;
+}
+.rankagre-checklist-progress-total { font-size: 16px; color: #787c82; font-weight: 400; }
+.rankagre-checklist-info { flex: 1; min-width: 240px; }
+.rankagre-checklist-title { font-size: 13px; font-weight: 600; color: #1d2327; margin: 0; padding: 0; }
+.rankagre-checklist-meta { font-size: 12px; color: #50575e; margin: 2px 0 0; padding: 0; }
+.rankagre-checklist-progress-bar {
+    height: 6px; background: #f0f0f1; border-radius: 999px;
+    overflow: hidden; margin-top: 8px;
+}
+.rankagre-checklist-progress-fill {
+    height: 100%; border-radius: 999px;
+    transition: width 300ms ease;
+}
+
+/* ----- Gauge en arc semi-circulaire (style isitagentready.com) ----- */
+.rankagre-gauge {
+    display: flex; align-items: center; gap: 24px;
+    padding: 8px 0 4px;
+}
+.rankagre-gauge-svg {
+    width: 180px; height: 110px; flex-shrink: 0;
+}
+.rankagre-gauge-track { fill: none; stroke: #f0f0f1; stroke-width: 14; stroke-linecap: round; }
+.rankagre-gauge-fill {
+    fill: none; stroke-width: 14; stroke-linecap: round;
+    transition: stroke-dashoffset 600ms ease, stroke 300ms ease;
+}
+.rankagre-gauge-num {
+    font-size: 38px; font-weight: 600; fill: #1d2327;
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif;
+    letter-spacing: -1px;
+}
+.rankagre-gauge-num-total {
+    font-size: 14px; fill: #787c82; font-weight: 400;
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif;
+}
+.rankagre-gauge-info { flex: 1; min-width: 0; }
+/* v0.9.3 : .rankagre-gauge-level-pill supprimé (pill "Niveau N" retiré).
+   Le label "Agent Ready" devient le titre principal sans surtitrage. */
+.rankagre-gauge-level-name { font-size: 16px; font-weight: 600; color: #1d2327; line-height: 1.3; margin: 0 0 4px; padding: 0; }
+.rankagre-gauge-level-meta { font-size: 12px; color: #50575e; margin: 0; padding: 0; line-height: 1.5; }
+
+/* Mobile : gauge passe au-dessus du texte */
+@media (max-width: 600px) {
+    .rankagre-gauge { flex-direction: column; align-items: flex-start; }
+}
+
+/* ----- Lignes de checklist (grille 2 colonnes desktop v0.9.985) ----- */
+.rankagre-checklist-list {
+    margin: 0; padding: 0; list-style: none;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 24px;
+    row-gap: 0;
+}
+@media (max-width: 782px) {
+    /* Breakpoint admin WP standard : passe à 1 colonne sur mobile */
+    .rankagre-checklist-list { grid-template-columns: 1fr; }
+}
+.rankagre-checklist-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 0; margin: 0; min-height: 36px;
+    border-top: 1px solid #f0f0f1;
+    min-width: 0; /* permet à l'ellipsis CSS de fonctionner dans la grille */
+}
+/* En mode 2 colonnes desktop, les 2 premiers items (un par colonne) n'ont pas de border-top */
+.rankagre-checklist-item:nth-child(1),
+.rankagre-checklist-item:nth-child(2) { border-top: none; }
+@media (max-width: 782px) {
+    /* En mode 1 colonne (mobile), seul le 1er item n'a pas de border-top */
+    .rankagre-checklist-item:nth-child(2) { border-top: 1px solid #f0f0f1; }
+}
+/* Label tronqué + tooltip natif au survol (v0.9.985, MOD 5) */
+.rankagre-checklist-label {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.rankagre-checklist-item.done .rankagre-checklist-label { color: #50575e; }
+.rankagre-check-icon {
+    width: 24px; height: 24px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.rankagre-check-icon svg { width: 12px; height: 12px; }
+.rankagre-check-icon.ok   { background: #e7f5ec; color: #00824a; }
+.rankagre-check-icon.warn { background: #fcf3e3; color: #996800; }
+.rankagre-check-icon.err  { background: #fbeaea; color: #b32d2e; }
+.rankagre-check-icon.skip { background: #f0f0f1; color: #787c82; }
+.rankagre-checklist-label { font-size: 13px; font-weight: 500; color: #1d2327; flex: 1; min-width: 0; }
+.rankagre-checklist-sub { font-size: 12px; color: #50575e; margin: 1px 0 0; padding: 0; }
+.rankagre-checklist-action { flex-shrink: 0; }
+.rankagre-admin .rankagre-checklist-action a {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 5px 11px; background: #fff; color: #2271b1;
+    border: 1px solid #c3c4c7; border-radius: 5px;
+    font-size: 12px; font-weight: 500; text-decoration: none;
+    transition: all 120ms;
+}
+.rankagre-admin .rankagre-checklist-action a svg { width: 11px; height: 11px; }
+.rankagre-admin .rankagre-checklist-action a:hover { background: #f6f7f7; border-color: #2271b1; }
+
+.rankagre-checklist-note {
+    font-size: 11px; color: #787c82; font-style: italic;
+    margin: 14px 0 0; padding-top: 12px;
+    border-top: 1px solid #f0f0f1;
+}
+
+/* === v0.9.985 : sections repliables (Contrôle d'accès Markdown, etc.) === */
+.rankagre-collapsible-section {
+    margin: 20px 0;
+    border: 1px solid #dcdcde;
+    border-radius: 6px;
+    background: #fff;
+    overflow: hidden;
+}
+.rankagre-collapsible-section[open] {
+    border-color: #2271b1;
+}
+.rankagre-collapsible-summary {
+    cursor: pointer;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    list-style: none;
+    user-select: none;
+    background: #f6f7f7;
+}
+.rankagre-collapsible-summary::-webkit-details-marker { display: none; }
+.rankagre-collapsible-summary::before {
+    content: '▸';
+    color: #50575e;
+    font-size: 12px;
+    width: 14px;
+    flex-shrink: 0;
+    transition: transform 150ms ease;
+}
+.rankagre-collapsible-section[open] > .rankagre-collapsible-summary::before {
+    transform: rotate(90deg);
+}
+.rankagre-collapsible-title {
+    flex: 1;
+    font-size: 14px;
+    font-weight: 600;
+    color: #1d2327;
+}
+.rankagre-collapsible-meta {
+    font-size: 12px;
+    color: #646970;
+    font-weight: 400;
+}
+.rankagre-collapsible-body {
+    padding: 16px;
+}
+
+/* ----- Tableau récapitulatif ----- */
+.rankagre-recap-table { width: 100%; border-collapse: collapse; }
+.rankagre-recap-table tr { border-top: 1px solid #f0f0f1; }
+.rankagre-recap-table tr:first-child { border-top: none; }
+.rankagre-recap-table td { padding: 11px 0; font-size: 13px; vertical-align: middle; border: none; }
+.rankagre-recap-key { color: #50575e; width: 38%; }
+.rankagre-recap-key-inner { display: flex; align-items: center; gap: 8px; }
+.rankagre-recap-key-inner svg { width: 14px; height: 14px; color: #787c82; flex-shrink: 0; }
+.rankagre-recap-val { font-weight: 500; color: #1d2327; }
+.rankagre-recap-val .ok { color: #00824a; }
+.rankagre-recap-val .warn { color: #996800; }
+.rankagre-recap-val .err { color: #b32d2e; }
+.rankagre-recap-val code {
+    font-size: 12px; background: #f0f0f1;
+    padding: 2px 6px; border-radius: 4px;
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+
+/* ----- Actions rapides ----- */
+.rankagre-recap-action {
+    display: flex; align-items: center; gap: 14px;
+    padding: 14px 16px; background: #fff;
+    border: 1px solid #dcdcde; border-radius: 8px;
+    margin-bottom: 8px; flex-wrap: wrap;
+}
+.rankagre-recap-action-info { flex: 1; min-width: 240px; }
+.rankagre-recap-action-label { font-size: 13px; font-weight: 600; color: #1d2327; margin: 0; padding: 0; }
+.rankagre-recap-action-sub { font-size: 12px; color: #50575e; margin: 2px 0 0; padding: 0; }
+
+/* ----- Resource cards (Rankit) ----- */
+.rankagre-resources-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 10px; margin-top: 8px;
+}
+.rankagre-admin .rankagre-resource-card {
+    display: flex; align-items: center; gap: 12px;
+    padding: 14px 16px; background: #fff;
+    border: 1px solid #dcdcde; border-radius: 8px;
+    text-decoration: none; color: inherit;
+    transition: all 150ms ease;
+}
+.rankagre-admin .rankagre-resource-card:hover {
+    border-color: #2271b1;
+    box-shadow: 0 1px 3px rgba(34,113,177,0.08);
+    transform: translateY(-1px);
+    color: inherit; text-decoration: none;
+}
+.rankagre-resource-icon {
+    width: 36px; height: 36px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    background: #f0f0f1; color: #50575e;
+}
+.rankagre-resource-icon svg { width: 18px; height: 18px; }
+.rankagre-resource-info { flex: 1; min-width: 0; }
+.rankagre-resource-title { font-size: 13px; font-weight: 600; color: #1d2327; margin: 0 0 3px; padding: 0; line-height: 1.3; }
+.rankagre-resource-sub { font-size: 12px; color: #50575e; margin: 0; padding: 0; line-height: 1.4; }
+.rankagre-resource-arrow { color: #8c8f94; flex-shrink: 0; transition: color 150ms; }
+.rankagre-resource-arrow svg { width: 14px; height: 14px; }
+.rankagre-admin .rankagre-resource-card:hover .rankagre-resource-arrow { color: #2271b1; }
+
+/* ----- Override de la mise en page WordPress dans nos panels ----- */
+/* ----- Section titles style WP Rocket : MAJUSCULE GRAS + sous-titre ----- */
+.rankagre-tab-panel h2.title {
+    font-size: 13px;
+    font-weight: 700;
+    color: #1d2327;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    margin: 24px 0 4px;
+    padding: 0;
+    border: none;
+    line-height: 1.3;
+}
+.rankagre-tab-panel h2.title:first-of-type { margin-top: 0; }
+.rankagre-tab-panel h2.title + .description,
+.rankagre-tab-panel h2.title + p.description {
+    font-size: 13px;
+    color: #50575e;
+    font-weight: 400;
+    margin: 0 0 16px;
+    padding: 0;
+    line-height: 1.5;
+    font-style: normal;
+    max-width: 760px;
+}
+.rankagre-tab-panel .form-table { border-top: 1px solid #f0f0f1; margin-top: 12px; }
+.rankagre-tab-panel .form-table th { padding-left: 0; }
+
+/* ============================================================
+   Composant collapsible (v0.9.98)
+   Sections dépliables avec chevron lucide animé.
+   Utilisé pour les sous-blocs longs (Filtrage des robots, etc.)
+   ============================================================ */
+.rankagre-collapsible {
+    margin: 16px 0;
+    border: 1px solid #dcdcde;
+    border-radius: 4px;
+    background: #fff;
+    overflow: hidden;
+}
+/* === v0.9.98 — refonte palette douce ===========================
+   La couleur n'est portée QUE par l'icône à gauche du summary.
+   Fond blanc unifié sur toutes les variantes (sauf neutral légèrement
+   grisée pour distinction technique vs zone éditoriale). Le titre
+   reste neutre, le badge compteur reste neutre. Les badges internes
+   (BLOQUÉ rouge, AUTORISÉ vert, PROTÉGÉ vert) gardent leurs couleurs
+   car ils communiquent un état actionnable, pas une catégorie. */
+.rankagre-collapsible[data-rankagre-collapsible-variant="warning"],
+.rankagre-collapsible[data-rankagre-collapsible-variant="info"],
+.rankagre-collapsible[data-rankagre-collapsible-variant="success"] {
+    border: 1px solid #e5e7eb;
+    background: #fff;
+}
+.rankagre-collapsible[data-rankagre-collapsible-variant="neutral"] {
+    border: 1px solid #dcdcde;
+    background: #fafbfc;
+}
+.rankagre-collapsible > summary {
+    list-style: none;
+    cursor: pointer;
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 15px;
+    font-weight: 600;
+    color: #1d2327;
+    user-select: none;
+    outline: none;
+}
+.rankagre-collapsible > summary::-webkit-details-marker { display: none; }
+.rankagre-collapsible > summary::marker { content: ""; }
+.rankagre-collapsible > summary:focus-visible {
+    box-shadow: inset 0 0 0 2px #2271b1;
+}
+.rankagre-collapsible > summary:hover {
+    background: rgba(0,0,0,0.02);
+}
+/* Le titre reste neutre quel que soit le variant (lisibilité maximale) */
+.rankagre-collapsible > summary {
+    color: #1d2327;
+}
+/* Couleur portée UNIQUEMENT par l'icône à gauche (signalétique catégorie) */
+.rankagre-collapsible-summary-icon {
+    flex-shrink: 0;
+    font-size: 16px;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+.rankagre-collapsible[data-rankagre-collapsible-variant="warning"] .rankagre-collapsible-summary-icon {
+    color: #d97706;
+}
+.rankagre-collapsible[data-rankagre-collapsible-variant="info"] .rankagre-collapsible-summary-icon {
+    color: #2271b1;
+}
+.rankagre-collapsible[data-rankagre-collapsible-variant="success"] .rankagre-collapsible-summary-icon {
+    color: #16a34a;
+}
+.rankagre-collapsible[data-rankagre-collapsible-variant="neutral"] .rankagre-collapsible-summary-icon {
+    color: #646970;
+}
+.rankagre-collapsible-summary-svg {
+    display: block;
+}
+.rankagre-collapsible-summary-title {
+    flex: 1 1 auto;
+}
+/* Badge compteur neutre quel que soit le variant
+   (n'a pas besoin de signalétique : c'est juste de l'info quantitative) */
+.rankagre-collapsible-summary-meta {
+    flex-shrink: 0;
+    font-size: 12px;
+    font-weight: 400;
+    color: #50575e;
+    background: rgba(0,0,0,0.05);
+    padding: 2px 8px;
+    border-radius: 12px;
+}
+.rankagre-collapsible-chevron {
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    transition: transform 200ms ease;
+    color: currentColor;
+    opacity: 0.7;
+}
+.rankagre-collapsible[open] > summary > .rankagre-collapsible-chevron {
+    transform: rotate(180deg);
+}
+.rankagre-collapsible-body {
+    padding: 0 18px 18px;
+    font-size: 13px;
+    line-height: 1.55;
+}
+.rankagre-collapsible-body > *:first-child {
+    margin-top: 0;
+}
+/* Bouton "Tout déplier / Tout replier" en haut d'une zone */
+.rankagre-collapsible-toolbar {
+    margin: 8px 0 4px;
+    font-size: 12px;
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+.rankagre-collapsible-toolbar button {
+    background: transparent;
+    border: 1px solid #dcdcde;
+    border-radius: 3px;
+    padding: 4px 10px;
+    font-size: 12px;
+    cursor: pointer;
+    color: #2271b1;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    line-height: 1.4;
+}
+.rankagre-collapsible-toolbar button:hover {
+    background: #f0f6fc;
+    border-color: #2271b1;
+}
+.rankagre-toolbar-icon {
+    flex-shrink: 0;
+}
+
+.rankagre-bot-filter-banner-icon {
+    display: inline-block;
+    vertical-align: text-bottom;
+    margin-right: 4px;
+}
+.rankagre-bot-filter-master-disabled-banner a {
+    color: #92400e;
+    text-decoration: underline;
+}
+/* v0.9.98 : Aperçu inline du bloc .htaccess */
+.rankagre-htaccess-preview-toggle .rankagre-htaccess-preview-chevron {
+    transition: transform 200ms ease;
+}
+.rankagre-htaccess-preview-pre {
+    background: #0c1422;
+    color: #e2e8f0;
+    padding: 12px 14px;
+    border-radius: 0 0 4px 4px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 12px;
+    line-height: 1.5;
+    white-space: pre;
+    overflow: auto;
+}
+.rankagre-htaccess-preview-body button.button-link {
+    background: transparent;
+    border: 1px solid transparent;
+    padding: 2px 6px;
+    font-size: 11px;
+    color: #fff;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    border-radius: 3px;
+    opacity: 0.85;
+}
+.rankagre-htaccess-preview-body button.button-link:hover {
+    opacity: 1;
+    background: rgba(255,255,255,0.1);
+    border-color: rgba(255,255,255,0.2);
+}
+.rankagre-htaccess-preview-body .rankagre-preview-card-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #1d2327;
+    color: #fff;
+    padding: 8px 14px;
+    border-radius: 4px 4px 0 0;
+    font-size: 12px;
+}
+.rankagre-htaccess-preview-body .rankagre-preview-card-title {
+    flex: 1 1 auto;
+    font-weight: 600;
+}
+
+/* ----- Bloc code avec bouton Copier ----- */
+.rankagre-codeblock {
+    position: relative;
+    background: #0c1422;
+    color: #e2e8f0;
+    border-radius: 8px;
+    margin: 8px 0 14px;
+    overflow: hidden;
+}
+.rankagre-codeblock-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 14px;
+    background: #1a2332;
+    border-bottom: 1px solid #2d3a4f;
+    font-size: 11px;
+    color: #94a3b8;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+}
+.rankagre-codeblock-bar-label { display: flex; align-items: center; gap: 8px; }
+.rankagre-codeblock-bar-label svg { width: 13px; height: 13px; }
+.rankagre-admin .rankagre-copy-btn {
+    background: transparent;
+    color: #cbd5e1;
+    border: 1px solid #334155;
+    border-radius: 5px;
+    padding: 4px 10px;
+    font-size: 11px;
+    font-weight: 500;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-family: inherit;
+    transition: all 120ms;
+    text-transform: none;
+    letter-spacing: 0;
+}
+.rankagre-admin .rankagre-copy-btn:hover { background: #1e293b; border-color: #475569; color: #fff; }
+.rankagre-admin .rankagre-copy-btn:focus { outline: 2px solid #2271b1; outline-offset: 1px; }
+.rankagre-admin .rankagre-copy-btn.is-copied { background: #166534; border-color: #166534; color: #dcfce7; }
+.rankagre-admin .rankagre-copy-btn svg { width: 12px; height: 12px; }
+.rankagre-codeblock pre {
+    margin: 0;
+    padding: 14px;
+    background: transparent;
+    color: inherit;
+    font-size: 12px;
+    line-height: 1.6;
+    overflow-x: auto;
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+    white-space: pre;
+    border: none;
+    border-radius: 0;
+}
+
+/* ===== Bouton info contextuel (icône cliquable + popover explicatif) =====
+   Utilisé pour expliquer les options complexes (ex: Détection par User-Agent).
+   Comportement : hover ouvre, clic verrouille (utile pour pouvoir lire/copier
+   le contenu sans que le popover se ferme quand la souris quitte l'icône). */
+.rankagre-help { position: relative; display: inline-block; }
+.rankagre-help-trigger {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 18px; height: 18px; padding: 0; margin-left: 4px;
+    background: transparent; border: none; border-radius: 50%;
+    color: #2271b1; cursor: help; vertical-align: middle;
+    transition: background 120ms ease, color 120ms ease;
+}
+.rankagre-help-trigger:hover,
+.rankagre-help-trigger:focus,
+.rankagre-help.is-locked .rankagre-help-trigger {
+    background: #2271b1; color: #fff; outline: none;
+}
+.rankagre-help-trigger svg { width: 16px; height: 16px; flex-shrink: 0; }
+.rankagre-help-popover {
+    display: none; position: absolute; top: 100%; left: 0; margin-top: 6px;
+    width: 320px; max-width: calc(100vw - 40px);
+    background: #fff; border: 1px solid #dcdcde; border-radius: 8px;
+    padding: 14px 16px; z-index: 1000;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    font-size: 13px; line-height: 1.55; color: #1d2327;
+    font-weight: 400;
+    transition: width 180ms ease;
+}
+.rankagre-help.is-open .rankagre-help-popover,
+.rankagre-help.is-locked .rankagre-help-popover { display: block; }
+/* Mode verrouillé : popover plus large pour le contenu détaillé */
+.rankagre-help.is-locked .rankagre-help-popover { width: 460px; }
+/* Mode hover non verrouillé : on masque tout le détail (perf cards, voies, footer)
+   et on garde uniquement titre + intro + hint "Cliquer pour plus de détails". */
+.rankagre-help-popover .rankagre-help-perf-grid,
+.rankagre-help-popover .rankagre-help-paths-title,
+.rankagre-help-popover .rankagre-help-path,
+.rankagre-help-popover .rankagre-help-footer,
+.rankagre-help-popover .rankagre-help-close { display: none; }
+.rankagre-help.is-locked .rankagre-help-popover .rankagre-help-perf-grid { display: grid; }
+.rankagre-help.is-locked .rankagre-help-popover .rankagre-help-paths-title,
+.rankagre-help.is-locked .rankagre-help-popover .rankagre-help-footer { display: block; }
+.rankagre-help.is-locked .rankagre-help-popover .rankagre-help-path { display: flex; }
+.rankagre-help.is-locked .rankagre-help-popover .rankagre-help-close { display: inline-flex; }
+/* Hint "Cliquer pour plus de détails" visible uniquement en mode hover */
+.rankagre-help-popover .rankagre-help-more-hint {
+    margin: 6px 0 0; font-size: 11px; color: #646970;
+    display: flex; align-items: center; gap: 4px;
+}
+.rankagre-help-popover .rankagre-help-more-hint svg { width: 11px; height: 11px; flex-shrink: 0; }
+.rankagre-help.is-locked .rankagre-help-popover .rankagre-help-more-hint { display: none; }
+/* Bouton croix de fermeture, visible uniquement en mode verrouillé */
+.rankagre-help-popover-header {
+    display: flex; align-items: flex-start; justify-content: space-between;
+    gap: 8px; margin: 0 0 4px;
+}
+.rankagre-help-close {
+    align-items: center; justify-content: center;
+    width: 22px; height: 22px; padding: 0; margin: -3px -4px 0 0;
+    background: transparent; border: none; border-radius: 50%;
+    color: #646970; cursor: pointer; flex-shrink: 0;
+    transition: background 120ms ease, color 120ms ease;
+}
+.rankagre-help-close:hover, .rankagre-help-close:focus {
+    background: #f0f0f1; color: #1d2327; outline: none;
+}
+.rankagre-help-close svg { width: 14px; height: 14px; }
+.rankagre-help-popover-title {
+    font-size: 13px; font-weight: 600; margin: 0;
+    color: #1d2327; display: flex; align-items: center; gap: 8px;
+    flex: 1; min-width: 0;
+}
+.rankagre-help-popover-title svg { width: 16px; height: 16px; color: #2271b1; flex-shrink: 0; }
+.rankagre-help-popover-intro {
+    font-size: 13px; color: #50575e; margin: 0 0 12px; line-height: 1.55;
+}
+/* En mode hover seul, on tronque l'intro à 2 lignes pour rester compact
+   et lisible en moins de 2 secondes. La version complète s'affiche au clic. */
+.rankagre-help:not(.is-locked) .rankagre-help-popover-intro {
+    margin-bottom: 0;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+.rankagre-help-popover code {
+    background: #f0f0f1; padding: 1px 5px; border-radius: 3px;
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 12px; color: #1d2327;
+}
+.rankagre-help-perf-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 0 12px;
+}
+.rankagre-help-perf-card {
+    background: #f6f7f7; border-radius: 6px; padding: 10px 12px;
+}
+.rankagre-help-perf-card.is-good { background: #edfaef; }
+.rankagre-help-perf-card.is-warn { background: #fef8ee; }
+.rankagre-help-perf-label {
+    font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.4px;
+    margin: 0 0 4px; display: flex; align-items: center; gap: 5px;
+}
+.rankagre-help-perf-card.is-good .rankagre-help-perf-label { color: #15803d; }
+.rankagre-help-perf-card.is-warn .rankagre-help-perf-label { color: #92400e; }
+.rankagre-help-perf-label svg { width: 12px; height: 12px; }
+.rankagre-help-perf-value-row {
+    display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-bottom: 4px;
+}
+.rankagre-help-perf-value { font-size: 14px; font-weight: 600; margin: 0; }
+.rankagre-help-perf-time { font-size: 11px; opacity: 0.85; }
+.rankagre-help-perf-card.is-good .rankagre-help-perf-value,
+.rankagre-help-perf-card.is-good .rankagre-help-perf-time { color: #15803d; }
+.rankagre-help-perf-card.is-warn .rankagre-help-perf-value,
+.rankagre-help-perf-card.is-warn .rankagre-help-perf-time { color: #92400e; }
+.rankagre-help-perf-desc { font-size: 11px; margin: 0 !important; line-height: 1.4; }
+.rankagre-help-perf-card.is-good .rankagre-help-perf-desc { color: #15803d; }
+.rankagre-help-perf-card.is-warn .rankagre-help-perf-desc { color: #92400e; }
+.rankagre-help-paths-title {
+    font-size: 12px; font-weight: 600; margin: 0 0 8px; color: #1d2327;
+}
+.rankagre-help-path {
+    display: flex; align-items: flex-start; gap: 8px;
+    padding: 7px 9px; background: #fff; border: 1px solid #f0f0f1;
+    border-radius: 6px; margin-bottom: 6px;
+}
+.rankagre-help-path.is-current {
+    background: #f0f6fc; border-color: #c5d9ed;
+}
+.rankagre-help-path-icon { color: #646970; flex-shrink: 0; margin-top: 2px; }
+.rankagre-help-path-icon svg { width: 14px; height: 14px; }
+.rankagre-help-path.is-current .rankagre-help-path-icon { color: #2271b1; }
+.rankagre-help-path-text { flex: 1; min-width: 0; }
+.rankagre-help-path-text p { margin: 0; }
+.rankagre-help-path-title { font-size: 12px; color: #1d2327; }
+.rankagre-help-path.is-current .rankagre-help-path-title { color: #135e96; font-weight: 500; }
+.rankagre-help-path-desc { font-size: 11px; color: #646970; margin-top: 2px !important; line-height: 1.4; }
+.rankagre-help-path.is-current .rankagre-help-path-desc { color: #2271b1; }
+.rankagre-help-footer {
+    margin-top: 10px; padding-top: 10px; border-top: 1px solid #f0f0f1;
+    display: flex; align-items: flex-start; gap: 6px;
+    font-size: 11px; color: #646970; line-height: 1.4;
+}
+.rankagre-help-footer svg { width: 12px; height: 12px; color: #8c8f94; flex-shrink: 0; margin-top: 2px; }
+
+/* ===== UI Politique d'accès v0.9.0 (charte éditoriale pastel) ===== */
+
+/* Section wrapper */
+.rankagre-cs-section, .rankagre-policy-section {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 24px 0;
+    max-width: 980px;
+}
+
+/* Titre section avec icône Lucide */
+.rankagre-cs-title {
+    font-size: 16px;
+    font-weight: 600;
+    margin: 0 0 6px;
+    color: #1d2327;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.rankagre-cs-title svg { color: #1d4ed8; flex-shrink: 0; }
+
+/* Badges */
+.rankagre-cs-badge {
+    font-size: 10px;
+    font-weight: 500;
+    padding: 3px 10px;
+    border-radius: 999px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+.rankagre-cs-badge svg { flex-shrink: 0; }
+.rankagre-cs-badge-experimental { background: #fef3c7; color: #713f12; border: 1px solid #fde68a; }
+.rankagre-cs-badge-experimental svg { color: #ca8a04; }
+.rankagre-cs-badge-standard { background: #ecfdf5; color: #14532d; border: 1px solid #bbf7d0; }
+.rankagre-cs-badge-standard svg { color: #16a34a; }
+
+/* Lead paragraph */
+.rankagre-cs-lead {
+    font-size: 13px;
+    color: #50575e;
+    margin: 0 0 16px;
+    line-height: 1.6;
+}
+
+/* Note pédagogique */
+.rankagre-cs-note {
+    background: #f0f7ff;
+    border: 1px solid #c7dcf5;
+    border-left: 3px solid #1d4ed8;
+    padding: 12px 16px;
+    margin: 14px 0 18px;
+    font-size: 12px;
+    color: #1e3a8a;
+    line-height: 1.6;
+    border-radius: 0 6px 6px 0;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+}
+.rankagre-cs-note svg { color: #1d4ed8; flex-shrink: 0; margin-top: 2px; }
+.rankagre-cs-note strong { color: #1d4ed8; }
+
+/* Modes radio */
+.rankagre-cs-modes { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
+.rankagre-cs-mode {
+    border: 1px solid #e5e7eb;
+    background: #fff;
+    border-radius: 8px;
+    padding: 14px 16px;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+.rankagre-cs-mode:hover { border-color: #c7dcf5; background: #fafbfd; }
+.rankagre-cs-mode.is-selected {
+    border-color: #1d4ed8;
+    background: #f0f7ff;
+    box-shadow: 0 0 0 1px #1d4ed8;
+}
+.rankagre-cs-mode input[type="radio"] { margin-top: 2px; accent-color: #1d4ed8; }
+.rankagre-cs-mode-title { font-weight: 500; font-size: 13px; display: flex; align-items: center; gap: 8px; }
+.rankagre-cs-recommended {
+    font-size: 10px;
+    font-weight: 500;
+    background: #ecfdf5;
+    color: #14532d;
+    border: 1px solid #bbf7d0;
+    padding: 1px 7px;
+    border-radius: 999px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+.rankagre-cs-mode-desc { font-size: 12px; color: #50575e; margin-top: 5px; line-height: 1.5; }
+.rankagre-cs-mode-desc code {
+    background: #f0f7ff;
+    color: #1d4ed8;
+    padding: 1px 6px;
+    border-radius: 3px;
+    font-size: 11px;
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+
+/* Aperçu pastel (au lieu de noir terminal) */
+.rankagre-cs-preview {
+    padding: 14px 18px;
+    border-radius: 8px;
+    margin-top: 14px;
+}
+.rankagre-cs-preview-blue {
+    background: #f0f7ff;
+    border: 1px solid #c7dcf5;
+    color: #1e3a8a;
+}
+.rankagre-cs-preview-amber {
+    background: #fef9e7;
+    border: 1px solid #fde68a;
+    color: #713f12;
+}
+.rankagre-cs-preview-label {
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin: 0 0 10px;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    line-height: 1;
+}
+.rankagre-cs-preview-label svg {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+}
+.rankagre-cs-preview-content {
+    margin: 0;
+    padding: 0;
+    font-size: 12px;
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    line-height: 1.7;
+    white-space: pre-wrap;
+    word-break: break-word;
+    background: transparent;
+    color: inherit;
+}
+.rankagre-cs-preview-blue .rankagre-cs-preview-label { color: #1d4ed8; }
+.rankagre-cs-preview-blue .rankagre-cs-preview-label svg { color: #1d4ed8; }
+.rankagre-cs-preview-amber .rankagre-cs-preview-label { color: #ca8a04; }
+.rankagre-cs-preview-amber .rankagre-cs-preview-label svg { color: #ca8a04; }
+
+/* Boutons quick action */
+.rankagre-policy-quick-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+    padding: 14px;
+    background: #fafbfd;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+}
+.rankagre-policy-quick {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #fff;
+    border: 1px solid #c7dcf5;
+    border-radius: 6px;
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 500;
+    color: #1d4ed8;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+.rankagre-policy-quick:hover {
+    background: #f0f7ff;
+    border-color: #1d4ed8;
+    transform: translateY(-1px);
+}
+.rankagre-policy-quick svg { color: currentColor; flex-shrink: 0; }
+.rankagre-policy-quick.is-danger {
+    border-color: #fde68a;
+    color: #ca8a04;
+}
+.rankagre-policy-quick.is-danger:hover {
+    background: #fef9e7;
+    border-color: #ca8a04;
+}
+
+/* Compteur */
+.rankagre-policy-counter {
+    background: #f0f7ff;
+    border: 1px solid #c7dcf5;
+    color: #1d4ed8;
+    padding: 8px 14px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+.rankagre-policy-counter svg { color: #1d4ed8; flex-shrink: 0; }
+.rankagre-policy-counter strong { color: #1d2327; font-size: 14px; }
+
+/* Catégorie de bots */
+/* === v0.9.98 Phase 2 : la classe .rankagre-policy-category n'est plus
+     utilisée pour le wrapper de catégorie (remplacé par <details class="rankagre-collapsible">).
+     Les anciens styles .rankagre-policy-category, .rankagre-policy-category-title et
+     .rankagre-policy-category-count ont été retirés. Le composant .rankagre-collapsible
+     fournit déjà tout le styling nécessaire (border, padding, summary, count badge).
+     Seul .rankagre-policy-category-hint reste utilisé pour la note pédagogique
+     sous le summary de la catégorie 'user-request'. */
+
+/* Note pédagogique sous le titre de catégorie (user-request notamment) */
+.rankagre-policy-category-hint {
+    background: #f0f7ff;
+    border: 1px solid #c7dcf5;
+    border-left: 3px solid #1d4ed8;
+    padding: 8px 12px;
+    margin: 0 0 12px;
+    font-size: 11px;
+    color: #1e3a8a;
+    line-height: 1.55;
+    border-radius: 0 4px 4px 0;
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+}
+.rankagre-policy-category-hint svg { color: #1d4ed8; flex-shrink: 0; margin-top: 2px; }
+
+/* Bot row (variante B click-to-toggle) */
+.rankagre-bot-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    font-size: 12px;
+    border-radius: 6px;
+    background: #ecfdf5;
+    border: 1px solid #bbf7d0;
+    margin-bottom: 6px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+.rankagre-bot-row:hover { box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+.rankagre-bot-row.is-blocked {
+    background: #fef2f2;
+    border-color: #fecaca;
+}
+.rankagre-bot-row.is-locked {
+    background: #f3f4f6;
+    border-color: #d1d5db;
+    cursor: not-allowed;
+    opacity: 0.7;
+}
+.rankagre-bot-row .rankagre-bot-checkbox {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+.rankagre-bot-lock-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    background: #fff;
+    border: 1px solid currentColor;
+    color: #16a34a;
+}
+.rankagre-bot-row.is-blocked .rankagre-bot-lock-icon { color: #dc2626; }
+.rankagre-bot-row.is-locked .rankagre-bot-lock-icon { color: #6b7280; }
+.rankagre-bot-lock-icon svg { width: 16px; height: 16px; }
+.rankagre-bot-lock-icon .lock-open { display: block; }
+.rankagre-bot-lock-icon .lock-closed { display: none; }
+.rankagre-bot-row.is-blocked .rankagre-bot-lock-icon .lock-open,
+.rankagre-bot-row.is-locked .rankagre-bot-lock-icon .lock-open { display: none; }
+.rankagre-bot-row.is-blocked .rankagre-bot-lock-icon .lock-closed,
+.rankagre-bot-row.is-locked .rankagre-bot-lock-icon .lock-closed { display: block; }
+
+.rankagre-bot-status {
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: #fff;
+    border: 1px solid currentColor;
+    color: #16a34a;
+    min-width: 64px;
+    text-align: center;
+}
+.rankagre-bot-row.is-blocked .rankagre-bot-status { color: #dc2626; }
+.rankagre-bot-row.is-locked .rankagre-bot-status { color: #6b7280; }
+.rankagre-bot-status .status-blocked,
+.rankagre-bot-status .status-locked { display: none; }
+.rankagre-bot-row.is-blocked .rankagre-bot-status .status-allowed { display: none; }
+.rankagre-bot-row.is-blocked .rankagre-bot-status .status-blocked { display: inline; }
+.rankagre-bot-row.is-locked .rankagre-bot-status .status-allowed { display: none; }
+.rankagre-bot-row.is-locked .rankagre-bot-status .status-locked { display: inline; }
+
+.rankagre-bot-name {
+    font-weight: 500;
+    min-width: 165px;
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 11px;
+    color: #1d2327;
+}
+.rankagre-bot-vendor { color: #6b7280; min-width: 90px; font-size: 11px; }
+.rankagre-bot-aggregator-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 10px;
+    font-weight: 500;
+    background: #fef9e7;
+    color: #713f12;
+    border: 1px solid #fde68a;
+    padding: 1px 7px;
+    border-radius: 999px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    flex-shrink: 0;
+    cursor: help;
+}
+.rankagre-bot-aggregator-badge svg { color: #ca8a04; flex-shrink: 0; }
+.rankagre-bot-desc { color: #50575e; font-size: 11px; flex: 1; }
+
+/* ===== v1.0.0-rc3 : Pattern rankagre-bot-row-dual (2 cadenas indépendants) ===== */
+/* Liste verticale des bots avec 2 cadenas cliquables (robots.txt + .htaccess) */
+.rankagre-bot-rows-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+.rankagre-bot-row-dual {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px;
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    border-radius: 4px;
+    font-size: 13px;
+    cursor: default; /* la ligne n'est pas cliquable, seuls les cadenas le sont */
+    transition: background 0.15s ease;
+}
+.rankagre-bot-row-dual.is-any-blocked {
+    background: #fef2f2;
+    border-color: #fecaca;
+}
+.rankagre-bot-row-dual .rankagre-bot-name {
+    font-weight: 500;
+    color: #1d2327;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 12px;
+    white-space: nowrap;
+}
+.rankagre-bot-row-dual .rankagre-bot-vendor {
+    color: #6b7280;
+    font-size: 11px;
+    white-space: nowrap;
+}
+.rankagre-bot-row-dual .rankagre-bot-desc {
+    color: #6b7280;
+    font-size: 12px;
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Bouton cadenas (deux états : ouvert vert = autorisé / fermé rouge = bloqué) */
+.rankagre-lock-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 8px;
+    background: #fff;
+    border: 1px solid #d1d5db;
+    border-radius: 999px;
+    cursor: pointer;
+    font-size: 10px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    color: #374151;
+    line-height: 1;
+    transition: all 0.15s ease;
+    flex-shrink: 0;
+}
+.rankagre-lock-toggle:hover:not(:disabled) {
+    background: #f9fafb;
+    border-color: #9ca3af;
+}
+.rankagre-lock-toggle:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+.rankagre-lock-toggle.is-allowed {
+    background: #ecfdf5;
+    border-color: #86efac;
+    color: #14532d;
+}
+.rankagre-lock-toggle.is-allowed:hover:not(:disabled) {
+    background: #d1fae5;
+    border-color: #4ade80;
+}
+.rankagre-lock-toggle.is-blocked {
+    background: #fef2f2;
+    border-color: #fca5a5;
+    color: #7f1d1d;
+}
+.rankagre-lock-toggle.is-blocked:hover:not(:disabled) {
+    background: #fee2e2;
+    border-color: #ef4444;
+}
+/* Bascule des icônes selon l'état */
+.rankagre-lock-toggle .lock-icon-open,
+.rankagre-lock-toggle .lock-icon-closed {
+    display: none;
+    line-height: 1;
+}
+.rankagre-lock-toggle.is-allowed .lock-icon-open { display: inline-flex; }
+.rankagre-lock-toggle.is-blocked .lock-icon-closed { display: inline-flex; }
+.rankagre-lock-toggle .lock-target-label {
+    font-size: 10px;
+    letter-spacing: 0.02em;
+}
+/* État loading (pendant l'AJAX) */
+.rankagre-lock-toggle.is-loading {
+    opacity: 0.6;
+    pointer-events: none;
+}
+
+/* Responsive : sur mobile, les meta du bot passent en dessous */
+@media (max-width: 640px) {
+    .rankagre-bot-row-dual {
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+    .rankagre-bot-row-dual .rankagre-bot-desc {
+        flex-basis: 100%;
+        margin-top: 4px;
+    }
+}
+
+/* ===== Panel MCP & Agents (v0.8.2) ===== */
+
+.rankagre-mcp-panel { max-width: 980px; }
+.rankagre-mcp-intro h2 { margin: 0 0 8px; font-size: 22px; font-weight: 600; color: #1d2327; }
+.rankagre-mcp-lead { font-size: 14px; color: #50575e; line-height: 1.6; margin: 0 0 24px; }
+
+/* Encart Statut MCP */
+.rankagre-mcp-status {
+    background: #f0f7ff;
+    border: 1px solid #c7dcf5;
+    border-radius: 8px;
+    padding: 18px 22px;
+    margin-bottom: 32px;
+}
+.rankagre-mcp-status-title {
+    margin: 0 0 14px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #1d4ed8;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+.rankagre-mcp-checks { list-style: none; margin: 0; padding: 0; }
+.rankagre-mcp-check {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 6px 0;
+    font-size: 13px;
+    line-height: 1.5;
+}
+.rankagre-mcp-check-icon { flex-shrink: 0; margin-top: 1px; }
+.rankagre-mcp-check.is-ok .rankagre-mcp-check-icon { color: #16a34a; }
+.rankagre-mcp-check.is-warn .rankagre-mcp-check-icon { color: #ca8a04; }
+.rankagre-mcp-check.is-ko .rankagre-mcp-check-icon { color: #dc2626; }
+.rankagre-mcp-check-label { color: #1d2327; }
+.rankagre-mcp-check.is-ok .rankagre-mcp-check-label { color: #14532d; }
+.rankagre-mcp-check.is-warn .rankagre-mcp-check-label { color: #713f12; }
+.rankagre-mcp-check.is-ko .rankagre-mcp-check-label { color: #7f1d1d; }
+.rankagre-mcp-check-label a { color: #1d4ed8; text-decoration: underline; text-underline-offset: 2px; }
+
+/* Section titles */
+.rankagre-mcp-section-title {
+    margin: 32px 0 8px;
+    font-size: 16px;
+    font-weight: 600;
+    color: #1d2327;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.rankagre-mcp-section-title svg { color: #1d4ed8; flex-shrink: 0; }
+.rankagre-mcp-section-lead { font-size: 13px; color: #50575e; line-height: 1.6; margin: 0 0 20px; }
+
+/* Cards des abilities */
+.rankagre-mcp-ability {
+    background: #fff;
+    border: 1px solid #dcdcde;
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 14px;
+    transition: border-color 0.15s ease;
+}
+.rankagre-mcp-ability:hover { border-color: #c3c4c7; }
+.rankagre-mcp-ability-head { margin: 0 0 8px; }
+.rankagre-mcp-ability-head h4 {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+.rankagre-mcp-ability-head code {
+    background: #f6f7f7;
+    color: #1d2327;
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+.rankagre-mcp-badge {
+    font-size: 10px;
+    font-weight: 500;
+    padding: 2px 8px;
+    border-radius: 999px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+.rankagre-mcp-badge-readonly { background: #ecfdf5; color: #14532d; border: 1px solid #bbf7d0; }
+.rankagre-mcp-badge-write { background: #fef3c7; color: #713f12; border: 1px solid #fde68a; }
+.rankagre-mcp-ability-desc { font-size: 13px; color: #50575e; line-height: 1.5; margin: 8px 0; }
+.rankagre-mcp-ability-prompt {
+    font-size: 13px;
+    color: #1d2327;
+    margin: 8px 0 12px;
+    background: #f6f7f7;
+    border-left: 3px solid #1d4ed8;
+    padding: 8px 12px;
+    border-radius: 0 4px 4px 0;
+}
+.rankagre-mcp-prompt-quote { font-style: italic; color: #1d2327; }
+.rankagre-mcp-ability-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    font-size: 12px;
+    color: #6b7280;
+    margin: 8px 0 0;
+    line-height: 1.5;
+}
+.rankagre-mcp-ability-note svg { color: #9ca3af; flex-shrink: 0; margin-top: 2px; }
+
+/* Bouton Tester */
+.rankagre-mcp-test-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px !important;
+    padding: 4px 12px !important;
+    height: auto !important;
+}
+.rankagre-mcp-test-btn svg { color: currentColor; flex-shrink: 0; }
+.rankagre-mcp-test-btn.is-loading { opacity: 0.6; cursor: wait; }
+.rankagre-mcp-test-result {
+    background: #1d2327;
+    color: #f0f7ff;
+    padding: 14px 16px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    line-height: 1.5;
+    margin-top: 12px;
+    max-height: 320px;
+    overflow: auto;
+    white-space: pre;
+}
+.rankagre-mcp-test-result.is-error { background: #7f1d1d; color: #fee2e2; }
+.rankagre-mcp-test-result.is-success { background: #1d2327; }
+
+/* Steps de connexion */
+.rankagre-mcp-steps { list-style: none; counter-reset: rankagre-mcp-step; margin: 0; padding: 0; }
+.rankagre-mcp-step {
+    background: #fff;
+    border: 1px solid #dcdcde;
+    border-radius: 8px;
+    padding: 18px 22px;
+    margin-bottom: 12px;
+}
+.rankagre-mcp-step h4 {
+    margin: 0 0 8px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #1d2327;
+}
+.rankagre-mcp-step p { font-size: 13px; color: #50575e; line-height: 1.6; margin: 8px 0; }
+.rankagre-mcp-step-tip { font-size: 12px; color: #6b7280; font-style: italic; }
+.rankagre-mcp-step .button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+.rankagre-mcp-config-snippet {
+    background: #1d2327;
+    color: #f0f7ff;
+    padding: 14px 18px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    line-height: 1.5;
+    overflow: auto;
+    margin: 8px 0;
+}
+
+/* Liens "Pour aller plus loin" */
+.rankagre-mcp-links { list-style: none; margin: 0; padding: 0; }
+.rankagre-mcp-links li { padding: 6px 0; }
+.rankagre-mcp-links a {
+    color: #1d4ed8;
+    text-decoration: none;
+    font-size: 13px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+.rankagre-mcp-links a:hover { text-decoration: underline; text-underline-offset: 2px; }
+.rankagre-mcp-links a svg { opacity: 0.7; flex-shrink: 0; }
+
+/* ----- Progress bar batch régénération (v0.9.923 : lisibilité) -----
+   Technique du double texte clipped : on superpose deux copies du %
+   (une noire visible sur fond blanc, une blanche visible sur fond
+   bleu rempli). Le clip-path sur la copie blanche suit la largeur
+   de la barre via une CSS custom property --rankagre-progress-fill.
+   Résultat : toujours lisible, jamais d'effet à cheval.
+   Plus fiable que mix-blend-mode:difference qui produisait des
+   teintes orangées illisibles à la jonction. */
+.rankagre-progress-track {
+    background: #fff;
+    height: 28px;
+    border: 1px solid #c3c4c7;
+    border-radius: 6px;
+    overflow: hidden;
+    position: relative;
+}
+.rankagre-progress-fill {
+    background: #2271b1;
+    height: 100%;
+    width: 0%;
+    transition: width .3s ease;
+}
+.rankagre-progress-label {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    pointer-events: none;
+}
+.rankagre-progress-label--dark {
+    color: #1d2327;
+}
+.rankagre-progress-label--light {
+    color: #fff;
+    clip-path: inset(0 calc(100% - var(--rankagre-progress-fill, 0%)) 0 0);
+}
+.rankagre-progress-log {
+    margin: 10px 0 0;
+    font-size: 13px;
+    color: #1d2327;
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+    line-height: 1.5;
+}
+.rankagre-progress-log strong {
+    font-variant-numeric: tabular-nums;
+}
+
+/* from class-settings.php */
+/* Styles inline scopés à #observatory pour éviter conflit ; volontairement
+   non-déportés en .css externe pour rester compact dans v0.9.986. */
+[data-rankagre-panel="observatory"] .obs-hero-public {
+    background: linear-gradient(135deg, #f0f6fc 0%, #f7fafd 60%, #ffffff 100%);
+    border: 1px solid #c5d9eb;
+    border-radius: 8px;
+    padding: 24px 28px;
+    margin-bottom: 22px;
+    display: grid;
+    grid-template-columns: 52px 1fr auto;
+    gap: 20px;
+    align-items: center;
+    box-shadow: 0 2px 4px rgba(0,0,0,.06), 0 1px 2px rgba(0,0,0,.04);
+    position: relative;
+    overflow: hidden;
+}
+[data-rankagre-panel="observatory"] .obs-hero-icon {
+    width: 52px; height: 52px;
+    background: #2271b1;
+    color: #fff;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 4px 10px rgba(34,113,177,0.25);
+}
+[data-rankagre-panel="observatory"] .obs-hero-body h2 {
+    margin: 0 0 6px;
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.4;
+}
+[data-rankagre-panel="observatory"] .obs-hero-body h2 strong { color: #2271b1; }
+[data-rankagre-panel="observatory"] .obs-hero-body p {
+    margin: 0;
+    color: #50575e;
+    font-size: 13px;
+}
+[data-rankagre-panel="observatory"] .obs-hero-meta {
+    margin-top: 8px;
+    display: flex; flex-wrap: wrap; gap: 6px 18px;
+    font-size: 12px; color: #646970;
+}
+[data-rankagre-panel="observatory"] .obs-hero-meta a {
+    color: #2271b1; text-decoration: none; font-weight: 500;
+}
+[data-rankagre-panel="observatory"] .obs-hero-meta a:hover { text-decoration: underline; }
+[data-rankagre-panel="observatory"] .obs-cta-primary {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: #2271b1; color: #fff;
+    padding: 10px 18px; border-radius: 4px;
+    font-size: 13.5px; font-weight: 500;
+    text-decoration: none;
+    border: 1px solid #2271b1;
+    white-space: nowrap;
+}
+[data-rankagre-panel="observatory"] .obs-cta-primary:hover {
+    background: #135e96; color: #fff;
+}
+[data-rankagre-panel="observatory"] .obs-cta-primary.disabled {
+    background: #c3c4c7; border-color: #c3c4c7;
+    cursor: not-allowed; pointer-events: none;
+}
+[data-rankagre-panel="observatory"] .obs-section-title {
+    font-size: 11.5px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.7px;
+    color: #50575e; margin: 24px 0 12px;
+    display: flex; align-items: center; gap: 8px;
+}
+[data-rankagre-panel="observatory"] .obs-preview-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px;
+    margin-bottom: 22px;
+}
+[data-rankagre-panel="observatory"] .obs-preview-card {
+    background: #fff;
+    border: 1px solid #dcdcde;
+    border-radius: 6px;
+    padding: 18px;
+    box-shadow: 0 1px 1px rgba(0,0,0,.04);
+    display: flex; flex-direction: column; gap: 10px;
+}
+[data-rankagre-panel="observatory"] .obs-preview-icon {
+    width: 36px; height: 36px;
+    background: #f0f6fc; color: #2271b1;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+}
+[data-rankagre-panel="observatory"] .obs-preview-card h3 {
+    margin: 0; font-size: 14px; font-weight: 600;
+    color: #1d2327; line-height: 1.35;
+}
+[data-rankagre-panel="observatory"] .obs-preview-card p {
+    margin: 0; font-size: 12.5px; color: #50575e;
+    line-height: 1.5; flex-grow: 1;
+}
+[data-rankagre-panel="observatory"] .obs-preview-example {
+    margin-top: 4px; padding: 8px 10px;
+    background: #fafafa; border-left: 2px solid #2271b1;
+    border-radius: 0 3px 3px 0;
+    font-size: 11.5px; color: #50575e; font-style: italic;
+}
+[data-rankagre-panel="observatory"] .obs-preview-example strong {
+    color: #1d2327; font-style: normal; font-weight: 600;
+}
+[data-rankagre-panel="observatory"] .obs-trust {
+    background: #fafafa;
+    border: 1px solid #dcdcde;
+    border-radius: 4px;
+    padding: 16px 20px;
+    margin-top: 22px;
+}
+[data-rankagre-panel="observatory"] .obs-trust h3 {
+    font-size: 11.5px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.7px;
+    color: #50575e; margin: 0 0 12px;
+    display: flex; align-items: center; gap: 8px;
+}
+[data-rankagre-panel="observatory"] .obs-trust ul {
+    list-style: none; padding: 0; margin: 0;
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px 18px;
+}
+[data-rankagre-panel="observatory"] .obs-trust li {
+    font-size: 12.5px; color: #50575e;
+    display: flex; align-items: flex-start; gap: 8px; line-height: 1.5;
+}
+[data-rankagre-panel="observatory"] .obs-trust li svg {
+    color: #007a39; flex-shrink: 0; margin-top: 1px;
+}
+@media (max-width: 900px) {
+    [data-rankagre-panel="observatory"] .obs-preview-grid,
+    [data-rankagre-panel="observatory"] .obs-trust ul { grid-template-columns: 1fr; }
+}
+/* v0.9.997 : refonte du toggle observatoire vers le pattern row cliquable
+   inspiré du tableau des bots (.rankagre-bot-row).
+   
+   Choix : rangée pleine largeur cliquable, badge état (INACTIF/ACTIF),
+   icône cadenas/check, label clair. Changement d'état au clic uniquement
+   (action serveur), aucune animation hover trompeuse.
+   
+   Couleurs sémantiques distinctes des robots : ici vert = contribution
+   active (positif communautaire), gris pâle = inactif (neutre, pas négatif).
+   On évite le rouge qui suggérerait que ne pas contribuer est un défaut. */
+[data-rankagre-panel="observatory"] .obs-share-row-wrapper {
+    display: flex;
+    align-items: stretch;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+[data-rankagre-panel="observatory"] .obs-share-row {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 16px;
+    min-height: 52px;
+    border-radius: 6px;
+    cursor: pointer;
+    text-decoration: none;
+    transition: box-shadow 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+    font-size: 13px;
+    line-height: 1.4;
+}
+[data-rankagre-panel="observatory"] .obs-share-row:hover {
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+}
+[data-rankagre-panel="observatory"] .obs-share-row:focus-visible {
+    outline: 2px solid #2271b1;
+    outline-offset: 2px;
+}
+/* État INACTIF : neutre, gris pâle. Suggère "vous pouvez activer", pas "interdit". */
+[data-rankagre-panel="observatory"] .obs-share-row--inactive {
+    background: #f9fafb;
+    border: 1px solid #e5e7eb;
+    color: #4b5563;
+}
+[data-rankagre-panel="observatory"] .obs-share-row--inactive:hover {
+    background: #f3f4f6;
+    border-color: #d1d5db;
+}
+/* État ACTIF : vert pâle, positif communautaire */
+[data-rankagre-panel="observatory"] .obs-share-row--active {
+    background: #ecfdf5;
+    border: 1px solid #bbf7d0;
+    color: #166534;
+}
+[data-rankagre-panel="observatory"] .obs-share-row--active:hover {
+    background: #d1fae5;
+    border-color: #86efac;
+}
+/* Icône à gauche : cadenas ouvert (inactif) ou check (actif), dans une pastille */
+[data-rankagre-panel="observatory"] .obs-share-row-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    background: #fff;
+    border: 1px solid currentColor;
+}
+[data-rankagre-panel="observatory"] .obs-share-row-icon svg {
+    width: 16px;
+    height: 16px;
+}
+/* Badge état (BLOQUÉ-like) — minuscule, en majuscules, encadré */
+[data-rankagre-panel="observatory"] .obs-share-row-badge {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    border: 1px solid currentColor;
+    background: #fff;
+    flex-shrink: 0;
+}
+/* Label principal */
+[data-rankagre-panel="observatory"] .obs-share-row-label {
+    font-size: 13px;
+    font-weight: 500;
+}
+/* Hint "+ suivi local" si tracking inactif (sur la row INACTIVE seulement) */
+[data-rankagre-panel="observatory"] .obs-share-row-hint {
+    font-size: 11.5px;
+    color: #6b7280;
+    font-style: italic;
+    cursor: help;
+    border-bottom: 1px dotted #9ca3af;
+    margin-left: auto;
+}
+/* Lien "Détails" en complément de la row ACTIVE — séparé pour respecter HTML
+   (pas de <a> imbriqué dans un autre <a>). */
+[data-rankagre-panel="observatory"] .obs-share-row-details {
+    display: inline-flex;
+    align-items: center;
+    padding: 0 10px;
+    font-size: 12px;
+    color: #4b5563;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+[data-rankagre-panel="observatory"] .obs-share-row-details:hover {
+    color: #1f2937;
+}
+
+/* from class-settings.php */
+[data-rankagre-panel="observatory"] .obs-hero-member {
+    background: linear-gradient(135deg, #ffffff 0%, #f5fbf7 100%);
+    border: 1px solid #c6e7d0;
+    border-radius: 6px;
+    padding: 18px 22px;
+    margin-bottom: 20px;
+    display: grid;
+    grid-template-columns: 44px 1fr auto;
+    gap: 18px;
+    align-items: center;
+    box-shadow: 0 2px 4px rgba(0,0,0,.06), 0 1px 2px rgba(0,0,0,.04);
+}
+[data-rankagre-panel="observatory"] .obs-hero-member-icon {
+    width: 44px; height: 44px;
+    background: #007a39; color: #fff;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+}
+[data-rankagre-panel="observatory"] .obs-hero-member h2 {
+    margin: 0 0 4px; font-size: 15px; font-weight: 600;
+}
+[data-rankagre-panel="observatory"] .obs-hero-member p {
+    margin: 0; font-size: 13px; color: #50575e; line-height: 1.5;
+}
+/* v0.9.997 : CSS row cliquable (style robot) pour le hero membre aussi.
+   Mêmes classes que le scope non-membre, pour cohérence et simplicité.
+   Le hero membre n'affiche QUE la variante --active. */
+[data-rankagre-panel="observatory"] .obs-share-row-wrapper {
+    display: flex;
+    align-items: stretch;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+[data-rankagre-panel="observatory"] .obs-share-row {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 16px;
+    min-height: 52px;
+    border-radius: 6px;
+    cursor: pointer;
+    text-decoration: none;
+    transition: box-shadow 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+    font-size: 13px;
+    line-height: 1.4;
+}
+[data-rankagre-panel="observatory"] .obs-share-row:hover {
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+}
+[data-rankagre-panel="observatory"] .obs-share-row:focus-visible {
+    outline: 2px solid #2271b1;
+    outline-offset: 2px;
+}
+[data-rankagre-panel="observatory"] .obs-share-row--active {
+    background: #ecfdf5;
+    border: 1px solid #bbf7d0;
+    color: #166534;
+}
+[data-rankagre-panel="observatory"] .obs-share-row--active:hover {
+    background: #d1fae5;
+    border-color: #86efac;
+}
+[data-rankagre-panel="observatory"] .obs-share-row-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    background: #fff;
+    border: 1px solid currentColor;
+}
+[data-rankagre-panel="observatory"] .obs-share-row-icon svg {
+    width: 16px;
+    height: 16px;
+}
+[data-rankagre-panel="observatory"] .obs-share-row-badge {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    border: 1px solid currentColor;
+    background: #fff;
+    flex-shrink: 0;
+}
+[data-rankagre-panel="observatory"] .obs-share-row-label {
+    font-size: 13px;
+    font-weight: 500;
+}
+[data-rankagre-panel="observatory"] .obs-share-row-details {
+    display: inline-flex;
+    align-items: center;
+    padding: 0 10px;
+    font-size: 12px;
+    color: #4b5563;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+[data-rankagre-panel="observatory"] .obs-share-row-details:hover {
+    color: #1f2937;
+}
+@media (max-width: 700px) {
+    [data-rankagre-panel="observatory"] .obs-hero-member {
+        grid-template-columns: 44px 1fr;
+    }
+    [data-rankagre-panel="observatory"] .obs-share-row-wrapper {
+        grid-column: 1 / -1;
+        margin-top: 8px;
+    }
+}
+[data-rankagre-panel="observatory"] .obs-news-card {
+    background: linear-gradient(135deg, #fef7e0 0%, #fffbef 100%);
+    border-left: 4px solid #b26200;
+    padding: 16px 20px;
+    border-radius: 4px;
+    margin-bottom: 16px;
+}
+[data-rankagre-panel="observatory"] .obs-news-label {
+    font-size: 11px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.8px;
+    color: #b26200; margin-bottom: 6px;
+    display: flex; align-items: center; gap: 8px;
+}
+[data-rankagre-panel="observatory"] .obs-news-title {
+    font-size: 16px; font-weight: 600;
+    color: #1d2327; margin: 0 0 6px; line-height: 1.4;
+}
+[data-rankagre-panel="observatory"] .obs-news-detail {
+    color: #50575e; margin: 0; font-size: 13.5px;
+}
+[data-rankagre-panel="observatory"] .obs-card {
+    background: #fff;
+    border: 1px solid #dcdcde;
+    border-radius: 4px;
+    margin-bottom: 16px;
+}
+[data-rankagre-panel="observatory"] .obs-card-header {
+    padding: 12px 16px;
+    border-bottom: 1px solid #dcdcde;
+}
+[data-rankagre-panel="observatory"] .obs-card-title {
+    margin: 0;
+    font-size: 12px; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.6px;
+    color: #50575e;
+    display: flex; align-items: center; gap: 8px;
+}
+[data-rankagre-panel="observatory"] .obs-card-body { padding: 16px; }
+[data-rankagre-panel="observatory"] .obs-signature {
+    font-size: 15px; line-height: 1.55;
+    margin: 0 0 16px;
+    padding: 12px 16px;
+    background: #f0f6fc;
+    border-radius: 4px;
+    border-left: 3px solid #2271b1;
+}
+[data-rankagre-panel="observatory"] .obs-signature em { font-style: italic; }
+[data-rankagre-panel="observatory"] .obs-kpi-row {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px;
+}
+[data-rankagre-panel="observatory"] .obs-kpi {
+    padding: 12px 14px;
+    border-radius: 4px;
+    background: #fafafa;
+    border: 1px solid #dcdcde;
+}
+[data-rankagre-panel="observatory"] .obs-kpi-icon {
+    width: 26px; height: 26px;
+    border-radius: 5px;
+    background: #fff;
+    border: 1px solid #dcdcde;
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 8px;
+    color: #50575e;
+}
+[data-rankagre-panel="observatory"] .obs-kpi.positive { background: #edfaef; border-color: #b8e0c4; }
+[data-rankagre-panel="observatory"] .obs-kpi.positive .obs-kpi-icon { background: #007a39; border-color: #007a39; color: #fff; }
+[data-rankagre-panel="observatory"] .obs-kpi.positive .obs-kpi-value { color: #007a39; }
+[data-rankagre-panel="observatory"] .obs-kpi.warning { background: #fcf3e6; border-color: #f5dca6; }
+[data-rankagre-panel="observatory"] .obs-kpi.warning .obs-kpi-icon { background: #b26200; border-color: #b26200; color: #fff; }
+[data-rankagre-panel="observatory"] .obs-kpi.warning .obs-kpi-value { color: #b26200; }
+[data-rankagre-panel="observatory"] .obs-kpi-value {
+    font-size: 17px; font-weight: 700; line-height: 1.2;
+}
+[data-rankagre-panel="observatory"] .obs-kpi-label {
+    font-size: 11px; color: #646970; margin-top: 2px;
+}
+[data-rankagre-panel="observatory"] table.obs-bots {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+[data-rankagre-panel="observatory"] table.obs-bots th {
+    text-align: left;
+    padding: 10px 16px;
+    background: #f6f7f7;
+    border-bottom: 1px solid #dcdcde;
+    font-weight: 600;
+    color: #50575e;
+    font-size: 11.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+}
+[data-rankagre-panel="observatory"] table.obs-bots th.num,
+[data-rankagre-panel="observatory"] table.obs-bots td.num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+[data-rankagre-panel="observatory"] table.obs-bots td {
+    padding: 10px 16px;
+    border-bottom: 1px solid #f0f0f1;
+}
+[data-rankagre-panel="observatory"] .obs-status {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 3px 8px;
+    border-radius: 10px;
+    font-size: 11.5px;
+    font-weight: 500;
+}
+[data-rankagre-panel="observatory"] .obs-status.active { background: #edfaef; color: #007a39; }
+[data-rankagre-panel="observatory"] .obs-status.blocked-user { background: #f6f7f7; color: #50575e; }
+[data-rankagre-panel="observatory"] .obs-mock-notice {
+    font-size: 11.5px;
+    color: #b26200;
+    font-style: italic;
+    margin: 6px 0 0 16px;
+}
+@media (max-width: 900px) {
+    [data-rankagre-panel="observatory"] .obs-kpi-row { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* from class-settings.php */
+body { font-family: -apple-system, BlinkMacSystemFont, sans-serif; max-width: 1000px; margin: 40px auto; padding: 0 20px; color: #1d2327; }
+h1 { font-size: 24px; margin-bottom: 8px; }
+.summary { background: #fff; border: 1px solid #c3c4c7; border-radius: 8px; padding: 14px 18px; margin: 16px 0; font-size: 16px; }
+.summary.pass { border-left: 4px solid #16a34a; }
+.summary.partial { border-left: 4px solid #ca8a04; }
+.summary.fail { border-left: 4px solid #dc2626; }
+.test { background: #fff; border: 1px solid #c3c4c7; border-radius: 6px; padding: 16px 20px; margin: 16px 0; }
+.test.pass { border-left: 4px solid #16a34a; }
+.test.fail { border-left: 4px solid #dc2626; }
+.test h3 { margin: 0 0 10px; font-size: 16px; }
+.test code { background: #f0f0f1; padding: 2px 6px; border-radius: 3px; font-size: 12px; }
+.badge { display: inline-block; padding: 3px 10px; border-radius: 100px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+.badge.pass { background: #dcfce7; color: #166534; }
+.badge.fail { background: #fee2e2; color: #991b1b; }
+.meta { font-size: 12px; color: #646970; margin-top: 6px; }
+.meta strong { color: #1d2327; }
+details { margin-top: 10px; }
+details summary { cursor: pointer; font-size: 12px; color: #2271b1; }
+pre { background: #0c1422; color: #e2e8f0; padding: 12px; border-radius: 4px; overflow-x: auto; font-size: 11px; line-height: 1.6; }
+.tip { background: #fef3c7; border-left: 3px solid #ca8a04; padding: 10px 14px; margin-top: 10px; font-size: 13px; border-radius: 0 4px 4px 0; }
+a.back { display: inline-block; margin-top: 24px; color: #2271b1; text-decoration: none; }
+a.back:hover { text-decoration: underline; }
+.env-info { background: #f0f0f1; border-radius: 6px; padding: 14px 18px; margin: 16px 0; font-size: 13px; }
+.env-info h3 { margin: 0 0 8px; font-size: 14px; }
+.env-info dl { display: grid; grid-template-columns: 200px 1fr; gap: 4px 12px; margin: 0; }
+.env-info dt { font-weight: 600; color: #646970; }
+.env-info dd { margin: 0; word-break: break-all; }
+
+/* from class-agent-readiness-audit.php */
+/* === v0.9.985 : blocs Couverts / Émergents === */
+.rankagre-audit-covered-block {
+    margin: 16px 0;
+}
+.rankagre-audit-block-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: #1d2327;
+    margin: 0 0 10px;
+    padding: 8px 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: default;
+}
+.rankagre-audit-emerging-block > summary.rankagre-audit-block-title {
+    cursor: pointer;
+    list-style: none;
+    user-select: none;
+}
+.rankagre-audit-emerging-block > summary.rankagre-audit-block-title::-webkit-details-marker {
+    display: none;
+}
+.rankagre-audit-emerging-block[open] > summary .rankagre-audit-block-icon-neutral {
+    transform: rotate(90deg);
+}
+.rankagre-audit-block-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    font-size: 12px;
+    font-weight: 700;
+    flex-shrink: 0;
+    transition: transform 150ms ease;
+}
+.rankagre-audit-block-icon-ok {
+    background: #e7f5ec;
+    color: #00824a;
+}
+.rankagre-audit-block-icon-neutral {
+    background: #f0f0f1;
+    color: #50575e;
+}
+.rankagre-audit-block-sub {
+    font-weight: 400;
+    color: #646970;
+    font-size: 12px;
+}
+.rankagre-audit-emerging-block {
+    margin: 24px 0 16px;
+    border-top: 1px solid #f0f0f1;
+    padding-top: 8px;
+}
+.rankagre-audit-category-covered .rankagre-audit-check.is-covered {
+    background: transparent;
+}
+/* Masquer le badge "Couvert plugin" maintenant que le contexte de section l'indique */
+.rankagre-audit-category-covered .rankagre-audit-badge-covered {
+    display: none;
+}
+
+/* v0.9.950 : Audit Agent Readiness — section collapsible via details/summary */
+.rankagre-audit-section {
+    margin: 24px 0;
+    background: #fff;
+    border: 1px solid #c3c4c7;
+    border-radius: 6px;
+    overflow: hidden;
+}
+.rankagre-audit-section[open] {
+    border-color: #2271b1;
+}
+
+/* === Header replié (toujours visible) === */
+.rankagre-audit-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 16px 20px;
+    cursor: pointer;
+    list-style: none;
+    user-select: none;
+    transition: background 0.15s ease;
+}
+.rankagre-audit-summary:hover {
+    background: #f6f7f7;
+}
+.rankagre-audit-summary::-webkit-details-marker { display: none; }
+.rankagre-audit-summary::marker { content: ''; }
+
+.rankagre-audit-summary-main {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    flex: 1;
+}
+.rankagre-audit-summary-icon {
+    color: #2271b1;
+    flex-shrink: 0;
+}
+.rankagre-audit-summary-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+.rankagre-audit-summary-text strong {
+    font-size: 15px;
+    color: #1d2327;
+    line-height: 1.3;
+}
+.rankagre-audit-summary-meta {
+    font-size: 12px;
+    color: #50575e;
+    margin-top: 2px;
+}
+
+.rankagre-audit-summary-actions {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-shrink: 0;
+}
+.rankagre-audit-quick-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: #eff6ff;
+    color: #2271b1;
+    border: 1px solid #bfdbfe;
+    transition: all 0.15s ease;
+    text-decoration: none;
+    cursor: pointer;
+    padding: 0;
+}
+.rankagre-audit-quick-icon:hover,
+.rankagre-audit-quick-icon:focus {
+    background: #2271b1;
+    color: #fff;
+    border-color: #135e96;
+    transform: scale(1.05);
+    box-shadow: 0 2px 6px rgba(34, 113, 177, 0.3);
+    outline: none;
+    text-decoration: none;
+}
+.rankagre-audit-quick-icon:active {
+    transform: scale(1);
+}
+.rankagre-audit-quick-icon:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+}
+.rankagre-audit-quick-icon.is-loading .rankagre-audit-quick-icon-svg {
+    animation: rankagre-audit-spin 1.2s linear infinite;
+}
+.rankagre-audit-quick-btn {
+    display: inline-flex !important;
+    align-items: center;
+    gap: 4px;
+}
+.rankagre-audit-summary-expand-hint {
+    font-size: 12px;
+    color: #50575e;
+    font-style: italic;
+}
+.rankagre-audit-section[open] .rankagre-audit-summary-expand-hint {
+    color: #2271b1;
+}
+/* Toggle des deux hints selon l'état du <details> */
+.rankagre-audit-section .rankagre-audit-hint-open { display: none; }
+.rankagre-audit-section[open] .rankagre-audit-hint-closed { display: none; }
+.rankagre-audit-section[open] .rankagre-audit-hint-open { display: inline; }
+
+/* === Body déplié === */
+.rankagre-audit-body {
+    padding: 0 20px 20px;
+    border-top: 1px solid #f0f0f1;
+}
+.rankagre-audit-intro {
+    margin: 14px 0 16px;
+    color: #50575e;
+    line-height: 1.5;
+    font-size: 13px;
+}
+.rankagre-audit-intro code {
+    background: #f0f0f1;
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-size: 13px;
+}
+.rankagre-audit-section .rankagre-callout {
+    background: #eff6ff;
+    border-left: 4px solid #2563eb;
+    padding: 10px 14px;
+    margin: 0 0 20px;
+    border-radius: 0 4px 4px 0;
+}
+.rankagre-audit-section .rankagre-callout p {
+    margin: 0;
+    font-size: 13px;
+    color: #1e3a8a;
+}
+.rankagre-audit-category {
+    margin: 0 0 14px;
+    padding: 10px 14px;
+    border: 1px solid #dcdcde;
+    border-radius: 4px;
+    background: #f9f9f9;
+}
+.rankagre-audit-category legend {
+    padding: 0 8px;
+    font-weight: 600;
+    color: #2c3338;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+.rankagre-audit-check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 0;
+    cursor: pointer;
+    font-size: 13px;
+    line-height: 1.4;
+}
+.rankagre-audit-check input[type="checkbox"] {
+    margin: 0;
+    flex-shrink: 0;
+}
+.rankagre-audit-check-label {
+    flex: 1;
+}
+.rankagre-audit-check.is-covered .rankagre-audit-check-label {
+    color: #1e3a8a;
+    font-weight: 500;
+}
+.rankagre-audit-badge-covered {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    background: #dcfce7;
+    color: #166534;
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    flex-shrink: 0;
+}
+.rankagre-audit-actions {
+    margin: 18px 0 8px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+.rankagre-audit-launch-btn {
+    display: inline-flex !important;
+    align-items: center;
+    gap: 6px;
+}
+.rankagre-audit-note {
+    color: #50575e;
+    font-size: 12px;
+    font-style: italic;
+}
+.rankagre-audit-soon {
+    margin: 14px 0 0;
+    padding: 10px 14px;
+    background: #fef3c7;
+    border-radius: 4px;
+    color: #78350f;
+    font-size: 12px;
+}
+.rankagre-audit-soon em {
+    font-style: normal;
+}
+
+/* === v0.9.955 : Mini-gauge dans le summary === */
+.rankagre-audit-mini-gauge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 12px 4px 4px;
+    background: #fff;
+    border: 1px solid #dcdcde;
+    border-radius: 999px;
+    font-size: 12px;
+    line-height: 1;
+    font-weight: 600;
+    color: #1d2327;
+    transition: all 0.15s ease;
+}
+.rankagre-audit-mini-gauge:hover {
+    border-color: #c3c4c7;
+    background: #f9f9f9;
+}
+.rankagre-audit-mini-gauge svg {
+    flex-shrink: 0;
+}
+.rankagre-audit-mini-gauge-score {
+    font-weight: 700;
+}
+.rankagre-audit-mini-gauge-level {
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 2px 6px;
+    border-radius: 999px;
+    background: #f0f0f1;
+    color: #50575e;
+}
+
+/* === v0.9.955 : Panneau de résultat dans le body === */
+.rankagre-audit-result-panel {
+    margin: 0 0 16px;
+}
+.rankagre-audit-result-empty {
+    padding: 14px 16px;
+    background: #f6f7f7;
+    border: 1px dashed #c3c4c7;
+    border-radius: 6px;
+    color: #50575e;
+    font-size: 13px;
+}
+.rankagre-audit-result-empty p {
+    margin: 0;
+}
+.rankagre-audit-result-loaded {
+    padding: 18px;
+    background: #fff;
+    border: 1px solid #dcdcde;
+    border-radius: 8px;
+}
+
+/* Bandeau header avec score principal */
+.rankagre-audit-score-header {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    padding-bottom: 14px;
+    margin-bottom: 14px;
+    border-bottom: 1px solid #f0f0f1;
+    flex-wrap: wrap;
+}
+/* v0.9.956 : gauge ronde complète (au lieu du demi-cercle qui était trop petit) */
+.rankagre-audit-score-gauge {
+    position: relative;
+    width: 140px;
+    height: 140px;
+    flex-shrink: 0;
+}
+.rankagre-audit-score-gauge-svg {
+    display: block;
+    width: 140px !important;
+    height: 140px !important;
+    overflow: visible;
+    transform: rotate(-90deg); /* commencer à midi */
+}
+.rankagre-audit-score-gauge-track {
+    stroke: #f0f0f1;
+}
+.rankagre-audit-score-gauge-fill {
+    /* v0.9.958 : pas de transition — on injecte directement la valeur finale,
+       ce qui évite le bug innerHTML+SVG où la transition ne se déclenche pas. */
+}
+.rankagre-audit-score-text {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    line-height: 1;
+    font-size: 38px;
+    font-weight: 700;
+    color: #1d2327;
+}
+.rankagre-audit-score-suffix {
+    font-size: 14px;
+    font-weight: 500;
+    color: #50575e;
+    margin-top: 4px;
+}
+.rankagre-audit-score-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+.rankagre-audit-score-level-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #fff;
+    width: fit-content;
+}
+.rankagre-audit-score-level-name {
+    font-size: 16px;
+    font-weight: 600;
+    color: #1d2327;
+}
+.rankagre-audit-score-url {
+    font-size: 11px;
+    color: #50575e;
+    font-family: ui-monospace, SFMono-Regular, monospace;
+}
+
+/* Liste des checks par catégorie */
+.rankagre-audit-checks-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 12px;
+}
+.rankagre-audit-cat-card {
+    padding: 10px 12px;
+    background: #f9f9f9;
+    border: 1px solid #dcdcde;
+    border-radius: 6px;
+}
+.rankagre-audit-cat-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+}
+.rankagre-audit-cat-name {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #2c3338;
+}
+.rankagre-audit-cat-score {
+    font-size: 12px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: #fff;
+    border: 1px solid #dcdcde;
+}
+.rankagre-audit-cat-checks {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+.rankagre-audit-cat-check {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    line-height: 1.4;
+}
+.rankagre-audit-cat-check-icon {
+    flex-shrink: 0;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 9px;
+    font-weight: 700;
+}
+.rankagre-audit-cat-check-icon--pass    { background: #16a34a; }
+.rankagre-audit-cat-check-icon--fail    { background: #dc2626; }
+.rankagre-audit-cat-check-icon--neutral { background: #9ca3af; }
+.rankagre-audit-cat-check-icon--unable  { background: #d97706; }
+.rankagre-audit-cat-check-label {
+    flex: 1;
+    color: #1d2327;
+}
+.rankagre-audit-cat-check--neutral .rankagre-audit-cat-check-label,
+.rankagre-audit-cat-check--unable .rankagre-audit-cat-check-label {
+    color: #50575e;
+}
+
+/* Barre de synchronisation */
+.rankagre-audit-sync-bar {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin: 0 0 18px;
+    flex-wrap: wrap;
+}
+.rankagre-audit-sync-btn {
+    display: inline-flex !important;
+    align-items: center;
+    gap: 6px;
+}
+.rankagre-audit-sync-btn.is-loading .rankagre-audit-sync-icon {
+    animation: rankagre-audit-spin 1.2s linear infinite;
+}
+@keyframes rankagre-audit-spin {
+    from { transform: rotate(0); }
+    to   { transform: rotate(360deg); }
+}
+.rankagre-audit-sync-timestamp {
+    font-size: 12px;
+    color: #50575e;
+}
+
+/* État erreur (siteError ou transport) */
+.rankagre-audit-result-error {
+    padding: 14px 16px;
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    border-radius: 6px;
+    color: #991b1b;
+    font-size: 13px;
+}
+.rankagre-audit-result-error strong {
+    display: block;
+    margin-bottom: 6px;
+    color: #7f1d1d;
+}
+
+/* from class-analytics.php */
+.rankagre-callout-collapsible summary::-webkit-details-marker { display: none; }
+.rankagre-callout-collapsible summary { user-select: none; }
+.rankagre-callout-collapsible[open] .rankagre-collapsible-chevron-fallback { transform: rotate(90deg); display: inline-block; transition: transform 0.15s ease; }
+.rankagre-callout-collapsible .rankagre-collapsible-chevron-fallback { transition: transform 0.15s ease; }

@@ -8,7 +8,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('RANKAGRE_VERSION', '1.0.0');
+define('RANKAGRE_VERSION', '1.0.1');
 
 /**
  * URL de don / sponsoring pour soutenir le développement du plugin (v0.7.9).

@@ -3,7 +3,7 @@
  * Plugin Name: Rankit Agent Ready
  * Plugin URI: https://wp-agent-ready.com/
  * Description: Tell AI companies how they may use your content, serve them clean Markdown, and see which AI crawlers actually read your site.
- * Version: 1.0.0
+ * Version: 1.0.1
  * Author: Frédéric Jézégou - Rankit.fr
  * Author URI: https://www.rankit.fr
  * License: GPL v2 or later

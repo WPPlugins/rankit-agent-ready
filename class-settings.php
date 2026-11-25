@@ -13666,6 +13666,10 @@ function run_self_tests(): void
     <head>
         <meta charset="UTF-8">
         <title><?php esc_html_e('Tests Rankit Agent Ready', 'rankit-agent-ready'); ?></title>
+        <?php
+        wp_register_style('rankagre-admin-tests', plugins_url('assets/css/admin-tests.css', RANKAGRE_PLUGIN_FILE), [], RANKAGRE_VERSION);
+        wp_print_styles(['rankagre-admin-tests']);
+        ?>
     </head>
     <body>
         <h1><?php esc_html_e('Diagnostic Rankit Agent Ready', 'rankit-agent-ready'); ?></h1>

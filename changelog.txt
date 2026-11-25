@@ -1,6 +1,11 @@
 Rankit Agent Ready (anciennement WP Agent Ready) — historique complet des versions (en français)
 ================================================================
 
+= 1.0.1 (2026-11-25) : Correctif d'affichage des écrans du plugin =
+
+* Corrigé : sur grand écran, toute l'administration WordPress (menu latéral compris) était centrée et décalée vers le bas sur les écrans du plugin. Un style prévu pour la page de tests autonome était chargé sur les écrans de réglages.
+* Corrigé : la page de tests autonome (Tests & Outils) retrouve sa mise en forme.
+
 = 1.0.0 (2026-11-13) : Première version publique sur WordPress.org =
 
 Les mises à jour arrivent désormais par WordPress, comme pour toute extension de l'annuaire. Vos réglages et statistiques sont repris automatiquement ; par prudence, le partage avec l'observatoire et la mention « Propulsé par » repartent désactivés : réactivez-les si vous le souhaitez.

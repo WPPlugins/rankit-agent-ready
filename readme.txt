@@ -5,7 +5,7 @@ Tags: ai, markdown, robots.txt, ai crawlers, content signals
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 8.0
-Stable tag: 1.0.0
+Stable tag: 1.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -163,6 +163,10 @@ The plugin bundles these open-source libraries, unmodified except for a namespac
 
 == Changelog ==
 
+= 1.0.1 =
+* Fixed: on wide screens, the whole WordPress admin (side menu included) was centered and pushed down on the plugin screens. A style meant for the standalone diagnostics page was loaded on the settings screens.
+* Fixed: the standalone diagnostics page (Tests & Tools) is styled again.
+
 = 1.0.0 =
 * First public release on WordPress.org, under the name Rankit Agent Ready (formerly WP Agent Ready, distributed from wp-agent-ready.com).
 * Fully translatable interface (English and French included).
@@ -174,6 +178,9 @@ The plugin bundles these open-source libraries, unmodified except for a namespac
 The full version history is in `changelog.txt`.
 
 == Upgrade Notice ==
+
+= 1.0.1 =
+Fixes the layout of the plugin screens on wide displays.
 
 = 1.0.0 =
 First public release.

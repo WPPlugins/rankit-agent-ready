@@ -1,6 +1,20 @@
 Rankit Agent Ready (anciennement WP Agent Ready) — historique complet des versions (en français)
 ================================================================
 
+= 1.1.0 (2026-11-26) : Recherche pour les agents IA, réglages du widget, meilleur service derrière un cache =
+
+Cette version ajoute une fonction : les agents IA peuvent désormais chercher dans votre site au lieu de le parcourir page par page.
+
+* Nouveau : recherche pour les agents IA. Un point de recherche facultatif, /.well-known/search, renvoie en Markdown les passages les plus pertinents de votre site. Il est annoncé par des balises « agent: » dans vos pages, dans les réponses Markdown et dans llms.txt, selon la convention « Search for Agents » lancée par Cloudflare en novembre 2026. Tout se passe sur votre site, sans service externe. Désactivé par défaut : onglet Découverte IA, ou assistant de configuration.
+* La recherche ne renvoie jamais de brouillon, de contenu privé, protégé par mot de passe ou exclu, et respecte votre politique d'accès aux robots. L'onglet Découverte IA affiche le nombre de recherches, les questions les plus fréquentes et celles restées sans résultat. Aucune adresse IP n'est conservée.
+* Nouveau : le widget « Résumer avec l'IA » peut se placer au début des articles, à la fin, ou aux deux endroits. Ses couleurs, l'arrondi de ses angles et son alignement se règlent dans les réglages, sans CSS.
+* Amélioré : la régénération des fichiers .md liste désormais les contenus qu'elle n'a pas pu traiter, avec la raison (adresse partagée avec un autre contenu, fichier impossible à écrire, erreur de conversion, limite du serveur). Quand un lot fait échouer le serveur, elle le rejoue contenu par contenu, saute le fautif et continue, au lieu de s'arrêter.
+* Corrigé : une erreur levée par un shortcode ou un constructeur de pages pendant la conversion en Markdown pouvait interrompre l'enregistrement d'un article.
+* Amélioré : une requête envoyée avec « Accept: text/markdown » reçoit maintenant du Markdown même quand un plugin de cache sert ses pages HTML depuis le .htaccess (test 3 de la page de tests).
+* Corrigé : sur ces mêmes sites, les robots IA recevaient la page d'accueil HTML mise en cache au lieu du Markdown.
+* Les textes source du plugin sont désormais en anglais, avec la traduction française fournie. Rien ne change sur un site en français ; les autres langues peuvent maintenant être traduites sur translate.wordpress.org.
+* Corrigé : quelques textes restaient en français sur un site en anglais (lignes de llms.txt, notice de mise à jour, messages WP-CLI).
+
 = 1.0.1 (2026-11-25) : Correctif d'affichage des écrans du plugin =
 
 * Corrigé : sur grand écran, toute l'administration WordPress (menu latéral compris) était centrée et décalée vers le bas sur les écrans du plugin. Un style prévu pour la page de tests autonome était chargé sur les écrans de réglages.

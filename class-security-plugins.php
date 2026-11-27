@@ -62,16 +62,16 @@ function rankagre_security_plugins_catalog(): array
             'name' => 'SecuPress',
             'modules' => [
                 [
-                    'label'    => __('Bloquer les faux bots SEO', 'rankit-agent-ready'),
+                    'label'    => __('Block fake SEO bots', 'rankit-agent-ready'),
                     'risk'     => 'ip-verified',
-                    'setting'  => __('SecuPress → Pare-feu & GeoIP → « Bloquer les faux bots SEO »', 'rankit-agent-ready'),
-                    'note'     => __('Ce module vérifie l\'adresse IP : les vrais bots IA (GPTBot, ClaudeBot…) passent, seuls les imposteurs sont bloqués. Peut rester activé sans risque pour l\'accès agent.', 'rankit-agent-ready'),
+                    'setting'  => __('SecuPress → Firewall & GeoIP → “Block fake SEO bots”', 'rankit-agent-ready'),
+                    'note'     => __('This module checks the IP address: real AI bots (GPTBot, ClaudeBot…) get through, only impostors are blocked. It can safely stay enabled without affecting agent access.', 'rankit-agent-ready'),
                 ],
                 [
-                    'label'    => __('Bloquer les mauvais User-Agents', 'rankit-agent-ready'),
+                    'label'    => __('Block bad User-Agents', 'rankit-agent-ready'),
                     'risk'     => 'ua-only',
-                    'setting'  => __('SecuPress → Pare-feu & GeoIP → « Bloquer les mauvais User-Agents »', 'rankit-agent-ready'),
-                    'note'     => __('Ce module bloque par User-Agent seul. Si sa liste interne contient des bots IA, ils sont bloqués même légitimes. Vérifiez avec le test ci-dessous ; si les bots IA sont bloqués, désactivez ce module OU retirez-en les User-Agents IA.', 'rankit-agent-ready'),
+                    'setting'  => __('SecuPress → Firewall & GeoIP → “Block bad User-Agents”', 'rankit-agent-ready'),
+                    'note'     => __('This module blocks based on User-Agent alone. If its internal list contains AI bots, they are blocked even when legitimate. Check with the test below; if AI bots are blocked, disable this module OR remove the AI User-Agents from it.', 'rankit-agent-ready'),
                 ],
             ],
         ],
@@ -81,8 +81,8 @@ function rankagre_security_plugins_catalog(): array
                 [
                     'label'    => __('Blocking → Custom Pattern / Bad Bots', 'rankit-agent-ready'),
                     'risk'     => 'ua-only',
-                    'setting'  => __('Wordfence → Firewall → Blocking (règles par User-Agent)', 'rankit-agent-ready'),
-                    'note'     => __('Wordfence peut bloquer par motif d\'User-Agent. Vérifiez qu\'aucune règle ne cible les bots IA. Le « Rate Limiting » peut aussi throttler un bot actif : relevez les limites pour les crawlers connus si besoin.', 'rankit-agent-ready'),
+                    'setting'  => __('Wordfence → Firewall → Blocking (User-Agent rules)', 'rankit-agent-ready'),
+                    'note'     => __('Wordfence can block by User-Agent pattern. Make sure no rule targets AI bots. “Rate Limiting” can also throttle an active bot: raise the limits for known crawlers if needed.', 'rankit-agent-ready'),
                 ],
             ],
         ],
@@ -90,10 +90,10 @@ function rankagre_security_plugins_catalog(): array
             'name' => 'Solid Security (iThemes)',
             'modules' => [
                 [
-                    'label'    => __('Bannissement / filtres de bots', 'rankit-agent-ready'),
+                    'label'    => __('Bans / bot filters', 'rankit-agent-ready'),
                     'risk'     => 'ua-only',
-                    'setting'  => __('Solid Security → réglages de bannissement', 'rankit-agent-ready'),
-                    'note'     => __('Vérifiez que les listes de bannissement ne ciblent pas les User-Agents de bots IA.', 'rankit-agent-ready'),
+                    'setting'  => __('Solid Security → ban settings', 'rankit-agent-ready'),
+                    'note'     => __('Make sure the ban lists do not target AI bot User-Agents.', 'rankit-agent-ready'),
                 ],
             ],
         ],
@@ -136,9 +136,9 @@ function rankagre_render_security_plugins_section(): void
     }
     ?>
     <div class="rankagre-security-plugins" style="margin-top:16px;">
-        <h3><?php echo esc_html__('Plugins de sécurité détectés', 'rankit-agent-ready'); ?></h3>
+        <h3><?php echo esc_html__('Security plugins detected', 'rankit-agent-ready'); ?></h3>
         <p class="description">
-            <?php echo esc_html__('Ces plugins peuvent bloquer les bots IA selon leur configuration. Point clé : un module qui vérifie l\'adresse IP ne gêne pas les vrais bots (seuls les imposteurs sont bloqués) ; un module qui filtre par User-Agent seul peut, lui, bloquer de vrais bots IA. Le seul juge de paix fiable reste de demander à un assistant (ChatGPT, Perplexity…) de lire un article de votre site par son URL.', 'rankit-agent-ready'); ?>
+            <?php echo esc_html__('Depending on their configuration, these plugins can block AI bots. Key point: a module that checks the IP address does not affect real bots (only impostors are blocked); a module that filters by User-Agent alone, however, can block real AI bots. The only reliable test is to ask an assistant (ChatGPT, Perplexity…) to read a post on your site from its URL.', 'rankit-agent-ready'); ?>
         </p>
         <?php foreach ($active as $info) : ?>
             <div style="border:1px solid #dcdcde;border-radius:6px;padding:12px 14px;margin:10px 0;">
@@ -149,7 +149,7 @@ function rankagre_render_security_plugins_section(): void
                         ?>
                         <li style="margin-bottom:8px;">
                             <span style="display:inline-block;font-size:11px;font-weight:600;padding:1px 7px;border-radius:3px;<?php echo $is_high ? 'background:#fcf0f1;color:#8a1f11;' : 'background:#edfaef;color:#00632b;'; ?>">
-                                <?php echo $is_high ? esc_html__('À vérifier', 'rankit-agent-ready') : esc_html__('Compatible', 'rankit-agent-ready'); ?>
+                                <?php echo $is_high ? esc_html__('To check', 'rankit-agent-ready') : esc_html__('Compatible', 'rankit-agent-ready'); ?>
                             </span>
                             <strong><?php echo esc_html($module['label']); ?></strong><br>
                             <code style="font-size:11px;"><?php echo esc_html($module['setting']); ?></code><br>
@@ -160,7 +160,7 @@ function rankagre_render_security_plugins_section(): void
             </div>
         <?php endforeach; ?>
         <p class="description">
-            <?php echo esc_html__('Rappel : le test loopback intégré (« ClaudeBot reçoit du Markdown ») part de votre propre serveur ; un module anti-faux-bots peut le bloquer légitimement sans que les vrais bots IA soient affectés. Ne vous fiez pas qu\'à lui.', 'rankit-agent-ready'); ?>
+            <?php echo esc_html__('Reminder: the built-in loopback test (“ClaudeBot receives Markdown”) originates from your own server; an anti-fake-bot module may legitimately block it without real AI bots being affected. Don\'t rely on it alone.', 'rankit-agent-ready'); ?>
         </p>
     </div>
     <?php

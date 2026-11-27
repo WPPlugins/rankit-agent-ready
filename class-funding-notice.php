@@ -88,22 +88,22 @@ function get_funding_links(): array
             'url'         => $donate_base . '#tier-coffee',
             'amount'      => '5 €',
             'emoji'       => '☕',
-            'label'       => __('Un café', 'rankit-agent-ready'),
-            'description' => __('Pour la caféine du week-end', 'rankit-agent-ready'),
+            'label'       => __('A coffee', 'rankit-agent-ready'),
+            'description' => __('For some weekend caffeine', 'rankit-agent-ready'),
         ],
         'brunch' => [
             'url'         => $donate_base . '#tier-brunch',
             'amount'      => '15 €',
             'emoji'       => '🥐',
-            'label'       => __('Un brunch', 'rankit-agent-ready'),
-            'description' => __('Pour réserver un vrai créneau dev', 'rankit-agent-ready'),
+            'label'       => __('A brunch', 'rankit-agent-ready'),
+            'description' => __('To book a real dev session', 'rankit-agent-ready'),
         ],
         'pizza' => [
             'url'         => $donate_base . '#tier-pizza',
             'amount'      => '30 €',
             'emoji'       => '🍕',
-            'label'       => __('Une soirée pizza', 'rankit-agent-ready'),
-            'description' => __('Pour financer plusieurs heures de dev', 'rankit-agent-ready'),
+            'label'       => __('A pizza night', 'rankit-agent-ready'),
+            'description' => __('To fund several hours of dev work', 'rankit-agent-ready'),
         ],
     ];
 }
@@ -293,20 +293,20 @@ function render_funding_notice(): void
             <div style="font-size:32px;line-height:1;flex-shrink:0">☕</div>
             <div style="flex:1;min-width:0">
                 <h3 style="margin:0 0 4px;font-size:17px;font-weight:600;color:#2d1d10">
-                    <?php esc_html_e('Salut, c\'est Frédéric.', 'rankit-agent-ready'); ?>
+                    <?php esc_html_e('Hi, I\'m Frédéric.', 'rankit-agent-ready'); ?>
                 </h3>
                 <p style="margin:0;color:#5a4632">
-                    <?php esc_html_e('Je suis le développeur solo de Rankit Agent Ready. Pas de team, pas d\'investisseurs, pas d\'équipe marketing. Juste moi, du code, et beaucoup de café.', 'rankit-agent-ready'); ?>
+                    <?php esc_html_e('I\'m the solo developer behind Rankit Agent Ready. No team, no investors, no marketing department. Just me, code, and a lot of coffee.', 'rankit-agent-ready'); ?>
                 </p>
             </div>
         </div>
 
         <p style="margin:14px 0;color:#3d2817">
-            <?php esc_html_e('Vous utilisez le plugin et les IA visitent votre site — top. Si ça vous a fait gagner du temps ou des citations, vous pouvez m\'offrir un café (ou plus 😉).', 'rankit-agent-ready'); ?>
+            <?php esc_html_e('You\'re using the plugin and AI bots are visiting your site — great. If it has saved you time or earned you citations, you can buy me a coffee (or more 😉).', 'rankit-agent-ready'); ?>
         </p>
 
         <p style="margin:14px 0;color:#5a4632;font-size:13px;font-style:italic">
-            <?php esc_html_e('Le plugin restera 100 % gratuit, sans pub, sans tracking, quoi qu\'il arrive. Votre soutien me permet juste de continuer à coder dessus le week-end.', 'rankit-agent-ready'); ?>
+            <?php esc_html_e('The plugin will remain 100% free, with no ads and no tracking, no matter what. Your support simply lets me keep working on it on weekends.', 'rankit-agent-ready'); ?>
         </p>
 
         <!-- Les 3 paliers de soutien, côte à côte, responsive -->
@@ -354,19 +354,19 @@ function render_funding_notice(): void
                     class="rankagre-funding-action button-link"
                     data-action="snooze"
                     style="background:none;border:none;color:#7a6450;cursor:pointer;text-decoration:underline;padding:0;font-size:13px">
-                <?php esc_html_e('Plus tard', 'rankit-agent-ready'); ?>
+                <?php esc_html_e('Later', 'rankit-agent-ready'); ?>
             </button>
             <button type="button"
                     class="rankagre-funding-action button-link"
                     data-action="thanked"
                     style="background:none;border:none;color:#7a6450;cursor:pointer;text-decoration:underline;padding:0;font-size:13px">
-                <?php esc_html_e('J\'ai déjà soutenu, merci 💛', 'rankit-agent-ready'); ?>
+                <?php esc_html_e('I\'ve already donated, thanks 💛', 'rankit-agent-ready'); ?>
             </button>
             <button type="button"
                     class="rankagre-funding-action button-link"
                     data-action="dismissed"
                     style="background:none;border:none;color:#a68870;cursor:pointer;text-decoration:underline;padding:0;font-size:13px;margin-left:auto">
-                <?php esc_html_e('Ne plus afficher', 'rankit-agent-ready'); ?>
+                <?php esc_html_e('Don\'t show again', 'rankit-agent-ready'); ?>
             </button>
         </div>
     </div>

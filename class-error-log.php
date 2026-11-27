@@ -225,11 +225,11 @@ function rankagre_render_error_log_notice(): void
     ?>
     <div class="notice notice-error">
         <p>
-            <strong><?php echo esc_html__('Rankit Agent Ready a rencontré des erreurs.', 'rankit-agent-ready'); ?></strong>
+            <strong><?php echo esc_html__('Rankit Agent Ready encountered errors.', 'rankit-agent-ready'); ?></strong>
             <?php
             echo esc_html(sprintf(
                 /* translators: 1: nombre de types d'erreurs distincts, 2: nombre total d'occurrences */
-                __('%1$d erreur(s) distincte(s), %2$d occurrence(s) au total. Le site continue de fonctionner : le plugin bascule en mode dégradé sur les fonctions touchées.', 'rankit-agent-ready'),
+                __('%1$d distinct error(s), %2$d occurrence(s) in total. The site keeps working: the plugin falls back to degraded mode for the affected features.', 'rankit-agent-ready'),
                 count($error_entries),
                 $total_events
             ));
@@ -237,17 +237,17 @@ function rankagre_render_error_log_notice(): void
         </p>
         <details style="margin: 0 0 10px;">
             <summary style="cursor:pointer;">
-                <?php echo esc_html__('Afficher le détail technique (à transmettre au support)', 'rankit-agent-ready'); ?>
+                <?php echo esc_html__('Show technical details (to send to support)', 'rankit-agent-ready'); ?>
             </summary>
             <table class="widefat striped" style="margin-top:8px; max-width: 100%;">
                 <thead>
                     <tr>
-                        <th><?php echo esc_html__('Contexte', 'rankit-agent-ready'); ?></th>
+                        <th><?php echo esc_html__('Context', 'rankit-agent-ready'); ?></th>
                         <th><?php echo esc_html__('Message', 'rankit-agent-ready'); ?></th>
-                        <th><?php echo esc_html__('Fichier:ligne', 'rankit-agent-ready'); ?></th>
+                        <th><?php echo esc_html__('File:line', 'rankit-agent-ready'); ?></th>
                         <th><?php echo esc_html__('Occurrences', 'rankit-agent-ready'); ?></th>
-                        <th><?php echo esc_html__('Dernière fois', 'rankit-agent-ready'); ?></th>
-                        <th><?php echo esc_html__('Dernier User-Agent', 'rankit-agent-ready'); ?></th>
+                        <th><?php echo esc_html__('Last seen', 'rankit-agent-ready'); ?></th>
+                        <th><?php echo esc_html__('Last User-Agent', 'rankit-agent-ready'); ?></th>
                     </tr>
                 </thead>
                 <tbody>
@@ -282,7 +282,7 @@ function rankagre_render_error_log_notice(): void
         </details>
         <p>
             <a class="button" href="<?php echo esc_url($clear_url); ?>">
-                <?php echo esc_html__('Vider le journal d\'erreurs', 'rankit-agent-ready'); ?>
+                <?php echo esc_html__('Clear the error log', 'rankit-agent-ready'); ?>
             </a>
             <?php
             /* v1.0.0-rc23 : bouton de restauration manuelle du .htaccess.
@@ -316,13 +316,13 @@ function rankagre_render_error_log_notice(): void
                 }
                 ?>
                 <a class="button button-primary" href="<?php echo esc_url($restore_url); ?>"
-                   data-rankagre-confirm="<?php echo esc_attr(__('Remplacer le .htaccess actuel par la sauvegarde ? L\'état actuel sera lui-même sauvegardé avant.', 'rankit-agent-ready')); ?>">
+                   data-rankagre-confirm="<?php echo esc_attr(__('Replace the current .htaccess with the backup? The current state will itself be backed up first.', 'rankit-agent-ready')); ?>">
                     <?php
                     echo esc_html(
                         $stamp_label !== ''
                             /* translators: %s: date/heure de la sauvegarde */
-                            ? sprintf(__('Restaurer le .htaccess (sauvegarde du %s)', 'rankit-agent-ready'), $stamp_label)
-                            : __('Restaurer le .htaccess depuis la sauvegarde', 'rankit-agent-ready')
+                            ? sprintf(__('Restore .htaccess (backup from %s)', 'rankit-agent-ready'), $stamp_label)
+                            : __('Restore .htaccess from backup', 'rankit-agent-ready')
                     );
                     ?>
                 </a>
@@ -341,7 +341,7 @@ function rankagre_render_error_log_notice(): void
 function rankagre_handle_clear_error_log(): void
 {
     if (!current_user_can('manage_options')) {
-        wp_die(esc_html__('Permissions insuffisantes.', 'rankit-agent-ready'));
+        wp_die(esc_html__('Insufficient permissions.', 'rankit-agent-ready'));
     }
     check_admin_referer('rankagre_clear_error_log');
     delete_option(RANKAGRE_ERROR_LOG_OPTION);
@@ -364,7 +364,7 @@ function rankagre_handle_clear_error_log(): void
 function rankagre_handle_restore_htaccess(): void
 {
     if (!current_user_can('manage_options')) {
-        wp_die(esc_html__('Permissions insuffisantes.', 'rankit-agent-ready'));
+        wp_die(esc_html__('Insufficient permissions.', 'rankit-agent-ready'));
     }
     check_admin_referer('rankagre_restore_htaccess');
 
@@ -393,8 +393,8 @@ function rankagre_handle_restore_htaccess(): void
     rankagre_log_error(
         'htaccess',
         $ok
-            ? __('Restauration manuelle du .htaccess effectuée depuis la sauvegarde (bouton admin).', 'rankit-agent-ready')
-            : __('Restauration manuelle du .htaccess demandée mais ÉCHOUÉE (sauvegarde absente ou fichier non modifiable).', 'rankit-agent-ready'),
+            ? __('.htaccess manually restored from the backup (admin button).', 'rankit-agent-ready')
+            : __('Manual .htaccess restore requested but FAILED (no backup or file not writable).', 'rankit-agent-ready'),
         __FILE__,
         __LINE__,
         $ok ? 'info' : 'error' // v1.0.0-rc29 : une action réussie ne peint pas l'admin en rouge

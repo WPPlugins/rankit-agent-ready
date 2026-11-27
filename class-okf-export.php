@@ -263,7 +263,7 @@ function rankagre_okf_post_concept(\WP_Post $post, array $url_map): string
     $fm[] = 'generated: { by: ' . rankagre_okf_yaml_str('rankit-agent-ready/' . RANKAGRE_VERSION) . ', at: ' . rankagre_okf_yaml_str(gmdate('c')) . ' }';
     $fm[] = 'sources:';
     $fm[] = '  - resource: ' . rankagre_okf_yaml_str($permalink);
-    $fm[] = '    title: ' . rankagre_okf_yaml_str(__('Version HTML publiée sur le site', 'rankit-agent-ready'));
+    $fm[] = '    title: ' . rankagre_okf_yaml_str(__('HTML version published on the site', 'rankit-agent-ready'));
     $fm[] = '    last_modified: ' . rankagre_okf_yaml_str($modified);
     $fm[] = 'first_published: ' . rankagre_okf_yaml_str($created_iso);
     $fm[] = '---';
@@ -276,7 +276,7 @@ function rankagre_okf_post_concept(\WP_Post $post, array $url_map): string
         } catch (\Throwable $e) {
             $body = '';
             if (function_exists(__NAMESPACE__ . '\\rankagre_log_error')) {
-                rankagre_log_error('okf', sprintf(/* translators: 1: post ID, 2: error message */ __('Conversion OKF échouée pour le contenu #%1$d (%2$s)', 'rankit-agent-ready'), $post->ID, $e->getMessage()), $e->getFile(), (int) $e->getLine());
+                rankagre_log_error('okf', sprintf(/* translators: 1: post ID, 2: error message */ __('OKF conversion failed for item #%1$d (%2$s)', 'rankit-agent-ready'), $post->ID, $e->getMessage()), $e->getFile(), (int) $e->getLine());
             }
         }
     }
@@ -306,38 +306,38 @@ function rankagre_okf_reading_contract_concept(int $count, string $scope): strin
     $lines   = [];
     $lines[] = '---';
     $lines[] = 'type: "Reference"';
-    $lines[] = 'title: ' . rankagre_okf_yaml_str(__('Contrat de lecture', 'rankit-agent-ready'));
-    $lines[] = 'description: ' . rankagre_okf_yaml_str(__('Comment interpréter ce bundle : périmètre, instantané, limites. À lire en premier.', 'rankit-agent-ready'));
+    $lines[] = 'title: ' . rankagre_okf_yaml_str(__('Reading contract', 'rankit-agent-ready'));
+    $lines[] = 'description: ' . rankagre_okf_yaml_str(__('How to interpret this bundle: scope, snapshot, limitations. Read this first.', 'rankit-agent-ready'));
     $lines[] = 'tags: ["guardrails"]';
     $lines[] = 'generated: { by: ' . rankagre_okf_yaml_str('rankit-agent-ready/' . RANKAGRE_VERSION) . ', at: ' . rankagre_okf_yaml_str(gmdate('c')) . ' }';
     $lines[] = '---';
     $lines[] = '';
-    $lines[] = '# ' . __('Contrat de lecture', 'rankit-agent-ready');
+    $lines[] = '# ' . __('Reading contract', 'rankit-agent-ready');
     $lines[] = '';
     $lines[] = sprintf(
         /* translators: 1: nom du site, 2: URL, 3: nombre de contenus, 4: date */
-        __('Ce bundle est un instantané du contenu public de « %1$s » (%2$s) : %3$d document(s) publié(s), généré le %4$s. Il contient la donnée elle-même (le texte des contenus), pas des pointeurs.', 'rankit-agent-ready'),
+        __('This bundle is a snapshot of the public content of “%1$s” (%2$s): %3$d published document(s), generated on %4$s. It contains the data itself (the text of the content), not pointers.', 'rankit-agent-ready'),
         $site,
         $home,
         $count,
         $today
     );
     $lines[] = '';
-    $lines[] = '## ' . __('Ce que ce bundle est', 'rankit-agent-ready');
+    $lines[] = '## ' . __('What this bundle is', 'rankit-agent-ready');
     $lines[] = '';
-    $lines[] = '- ' . __('Le texte des contenus publiés, converti en markdown, avec ses métadonnées (dates, taxonomies, permalien canonique dans `resource`).', 'rankit-agent-ready');
-    $lines[] = '- ' . __('Les liens internes entre contenus inclus sont réécrits en liens bundle-relative : le répertoire forme un graphe navigable hors ligne.', 'rankit-agent-ready');
-    $lines[] = '- ' . __('Une génération déterministe, sans modèle de langage dans la boucle : le même site à la même date produit le même bundle.', 'rankit-agent-ready');
+    $lines[] = '- ' . __('The text of the published content, converted to Markdown, with its metadata (dates, taxonomies, canonical permalink in `resource`).', 'rankit-agent-ready');
+    $lines[] = '- ' . __('Internal links between included content are rewritten as bundle-relative links: the directory forms a graph that can be browsed offline.', 'rankit-agent-ready');
+    $lines[] = '- ' . __('A deterministic generation, with no language model in the loop: the same site on the same date produces the same bundle.', 'rankit-agent-ready');
     $lines[] = '';
-    $lines[] = '## ' . __('Ce que ce bundle n\'est pas', 'rankit-agent-ready');
+    $lines[] = '## ' . __('What this bundle is not', 'rankit-agent-ready');
     $lines[] = '';
-    $lines[] = '- ' . __('Pas une copie complète du site : commentaires, contenus privés ou programmés, médias et mises en forme avancées sont exclus.', 'rankit-agent-ready');
-    $lines[] = '- ' . __('Pas un flux : c\'est un instantané à date. Le site fait foi pour l\'état courant (suivre les `resource`).', 'rankit-agent-ready');
-    $lines[] = '- ' . __('Les liens vers des contenus non inclus dans le périmètre restent des URL absolues : un lien externe n\'est pas un lien cassé.', 'rankit-agent-ready');
+    $lines[] = '- ' . __('Not a full copy of the site: comments, private or scheduled content, media and advanced formatting are excluded.', 'rankit-agent-ready');
+    $lines[] = '- ' . __('Not a feed: it is a point-in-time snapshot. The site is authoritative for the current state (follow the `resource` links).', 'rankit-agent-ready');
+    $lines[] = '- ' . __('Links to content outside the scope remain absolute URLs: an external link is not a broken link.', 'rankit-agent-ready');
     if ($scope !== 'all') {
         $lines[] = '- ' . sprintf(
             /* translators: %s: type de contenu exporté */
-            __('Périmètre restreint : seuls les contenus de type « %s » sont inclus.', 'rankit-agent-ready'),
+            __('Restricted scope: only content of type “%s” is included.', 'rankit-agent-ready'),
             $scope
         );
     }
@@ -368,23 +368,23 @@ function rankagre_okf_metrics_concept(): ?string
     $lines   = [];
     $lines[] = '---';
     $lines[] = 'type: "Metric"';
-    $lines[] = 'title: ' . rankagre_okf_yaml_str(__('Activité des bots IA (30 jours)', 'rankit-agent-ready'));
-    $lines[] = 'description: ' . rankagre_okf_yaml_str(__('Hits de bots IA par bot et par type de ressource, mesurés par le plugin sur le site.', 'rankit-agent-ready'));
+    $lines[] = 'title: ' . rankagre_okf_yaml_str(__('AI bot activity (30 days)', 'rankit-agent-ready'));
+    $lines[] = 'description: ' . rankagre_okf_yaml_str(__('AI bot hits by bot and by resource type, measured by the plugin on the site.', 'rankit-agent-ready'));
     $lines[] = 'tags: ["metrics", "ai-bots"]';
     $lines[] = 'generated: { by: ' . rankagre_okf_yaml_str('rankit-agent-ready/' . RANKAGRE_VERSION) . ', at: ' . rankagre_okf_yaml_str(gmdate('c')) . ' }';
     $lines[] = 'usage_window: { from: ' . rankagre_okf_yaml_str($window_from) . ', to: ' . rankagre_okf_yaml_str($window_to) . ' }';
     $lines[] = '---';
     $lines[] = '';
-    $lines[] = '# ' . __('Activité des bots IA — 30 derniers jours', 'rankit-agent-ready');
+    $lines[] = '# ' . __('AI bot activity — last 30 days', 'rankit-agent-ready');
     $lines[] = '';
-    $lines[] = '## ' . __('Comment lire ces chiffres (à lire d\'abord)', 'rankit-agent-ready');
+    $lines[] = '## ' . __('How to read these figures (read this first)', 'rankit-agent-ready');
     $lines[] = '';
-    $lines[] = '- ' . __('Ce sont des HITS DE DÉTECTION par User-Agent côté serveur, jamais du trafic humain ni une mesure d\'audience.', 'rankit-agent-ready');
-    $lines[] = '- ' . __('Un bot qui ne s\'annonce pas par son User-Agent officiel est invisible ici : ces chiffres sont un plancher, pas un total.', 'rankit-agent-ready');
-    $lines[] = '- ' . __('Les types de ressource distinguent le Markdown réellement négocié (en-tête Accept, URL .md) du HTML servi par défaut : c\'est la mesure d\'adoption du standard, pas une performance du site.', 'rankit-agent-ready');
-    $lines[] = '- ' . __('Fenêtre glissante de 30 jours à la date de génération ; comparer deux bundles n\'a de sens qu\'à fenêtres alignées.', 'rankit-agent-ready');
+    $lines[] = '- ' . __('These are DETECTION HITS based on the server-side User-Agent, never human traffic nor an audience measurement.', 'rankit-agent-ready');
+    $lines[] = '- ' . __('A bot that does not identify itself with its official User-Agent is invisible here: these figures are a floor, not a total.', 'rankit-agent-ready');
+    $lines[] = '- ' . __('Resource types distinguish Markdown that was actually negotiated (Accept header, .md URL) from HTML served by default: this measures adoption of the standard, not site performance.', 'rankit-agent-ready');
+    $lines[] = '- ' . __('Rolling 30-day window as of the generation date; comparing two bundles only makes sense with aligned windows.', 'rankit-agent-ready');
     $lines[] = '';
-    $lines[] = '## ' . __('Hits par bot et type de ressource', 'rankit-agent-ready');
+    $lines[] = '## ' . __('Hits by bot and resource type', 'rankit-agent-ready');
     $lines[] = '';
 
     // Matrice bot × content_type → tableau markdown trié par total décroissant.
@@ -449,16 +449,16 @@ function rankagre_okf_index_md(array $posts, array $paths, bool $has_metrics): s
     $lines[] = '';
     $lines[] = '# ' . sprintf(
         /* translators: %s: nom du site */
-        __('Base de connaissance : %s', 'rankit-agent-ready'),
+        __('Knowledge base: %s', 'rankit-agent-ready'),
         esc_md(plain_text(get_bloginfo('name')))
     );
     $lines[] = '';
-    $lines[] = '* [' . __('Contrat de lecture', 'rankit-agent-ready') . '](/reading-contract.md) - ' . __('à lire en premier : périmètre, instantané, limites.', 'rankit-agent-ready');
+    $lines[] = '* [' . __('Reading contract', 'rankit-agent-ready') . '](/reading-contract.md) - ' . __('read this first: scope, snapshot, limitations.', 'rankit-agent-ready');
     if ($has_metrics) {
-        $lines[] = '* [' . __('Activité des bots IA', 'rankit-agent-ready') . '](/metrics/ai-activity.md) - ' . __('hits par bot et ressource sur 30 jours, avec leur mode d\'emploi.', 'rankit-agent-ready');
+        $lines[] = '* [' . __('AI bot activity', 'rankit-agent-ready') . '](/metrics/ai-activity.md) - ' . __('hits by bot and resource over 30 days, with instructions on how to read them.', 'rankit-agent-ready');
     }
     $lines[] = '';
-    $lines[] = '# ' . __('Contenus', 'rankit-agent-ready');
+    $lines[] = '# ' . __('Contents', 'rankit-agent-ready');
     $lines[] = '';
     foreach ($posts as $post) {
         $path = $paths[$post->ID] ?? null;
@@ -493,42 +493,42 @@ function rankagre_okf_readme_md(int $count, string $scope): string
     $l = [];
     $l[] = '# ' . sprintf(
         /* translators: %s: nom du site */
-        __('Base de connaissance OKF — %s', 'rankit-agent-ready'),
+        __('OKF knowledge base — %s', 'rankit-agent-ready'),
         $site
     );
     $l[] = '';
     $l[] = sprintf(
         /* translators: 1: nombre de contenus, 2: nom du site, 3: date */
-        __('Ce dossier contient %1$d contenu(s) publié(s) de « %2$s », exportés le %3$s au format Open Knowledge Format (OKF v0.2, Google Cloud).', 'rankit-agent-ready'),
+        __('This folder contains %1$d published item(s) from “%2$s”, exported on %3$s in Open Knowledge Format (OKF v0.2, Google Cloud).', 'rankit-agent-ready'),
         $count,
         $site,
         $date
     );
     $l[] = '';
-    $l[] = '## ' . __('À quoi ça sert', 'rankit-agent-ready');
+    $l[] = '## ' . __('What it is for', 'rankit-agent-ready');
     $l[] = '';
-    $l[] = __('Chaque fichier `.md` du dossier `content/` est un article ou une page, en texte Markdown avec ses métadonnées. Ce format est lisible directement par les IA (assistants, RAG, moteurs de recherche vectoriels) et par un humain.', 'rankit-agent-ready');
+    $l[] = __('Each `.md` file in the `content/` folder is a post or a page, as Markdown text with its metadata. This format can be read directly by AI tools (assistants, RAG, vector search engines) and by humans.', 'rankit-agent-ready');
     $l[] = '';
-    $l[] = '## ' . __('Comment s\'en servir', 'rankit-agent-ready');
+    $l[] = '## ' . __('How to use it', 'rankit-agent-ready');
     $l[] = '';
-    $l[] = '- ' . __('**Assistant IA** : déposez ce dossier (ou les `.md` qui vous intéressent) dans un Projet Claude, un GPT personnalisé ou NotebookLM. L\'assistant pourra répondre à partir de ce contenu.', 'rankit-agent-ready');
-    $l[] = '- ' . __('**Recherche/chatbot** : utilisez les `.md` comme source d\'un moteur de recherche vectoriel (RAG).', 'rankit-agent-ready');
-    $l[] = '- ' . __('**Archive** : conservez ce dossier tel quel ; il est daté et reproductible.', 'rankit-agent-ready');
+    $l[] = '- ' . __('**AI assistant**: drop this folder (or the `.md` files you need) into a Claude Project, a custom GPT or NotebookLM. The assistant will be able to answer based on this content.', 'rankit-agent-ready');
+    $l[] = '- ' . __('**Search/chatbot**: use the `.md` files as the source for a vector search engine (RAG).', 'rankit-agent-ready');
+    $l[] = '- ' . __('**Archive**: keep this folder as is; it is dated and reproducible.', 'rankit-agent-ready');
     $l[] = '';
-    $l[] = '## ' . __('Fichiers de ce bundle', 'rankit-agent-ready');
+    $l[] = '## ' . __('Files in this bundle', 'rankit-agent-ready');
     $l[] = '';
-    $l[] = '- `index.md` — ' . __('sommaire de tous les contenus.', 'rankit-agent-ready');
-    $l[] = '- `reading-contract.md` — ' . __('périmètre, date, limites (à lire en premier).', 'rankit-agent-ready');
-    $l[] = '- `content/` — ' . __('un fichier par contenu.', 'rankit-agent-ready');
-    $l[] = '- `metrics/` — ' . __('statistiques d\'activité des bots IA (si incluses).', 'rankit-agent-ready');
-    $l[] = '- `log.md` — ' . __('journal de génération du bundle.', 'rankit-agent-ready');
+    $l[] = '- `index.md` — ' . __('table of contents for all content.', 'rankit-agent-ready');
+    $l[] = '- `reading-contract.md` — ' . __('scope, date, limitations (read this first).', 'rankit-agent-ready');
+    $l[] = '- `content/` — ' . __('one file per content item.', 'rankit-agent-ready');
+    $l[] = '- `metrics/` — ' . __('AI bot activity statistics (if included).', 'rankit-agent-ready');
+    $l[] = '- `log.md` — ' . __('bundle generation log.', 'rankit-agent-ready');
     $l[] = '';
     // Mention de l'extension uniquement si l'administrateur a activé les crédits.
     $settings = function_exists(__NAMESPACE__ . '\\get_plugin_settings') ? get_plugin_settings() : [];
     if (!empty($settings['credit_md_footer'])) {
         $l[] = '---';
         $l[] = '';
-        $l[] = '*' . __('Généré par Rankit Agent Ready — https://wp-agent-ready.com', 'rankit-agent-ready') . '*';
+        $l[] = '*' . __('Generated by Rankit Agent Ready — https://wp-agent-ready.com', 'rankit-agent-ready') . '*';
         $l[] = '';
     }
     return implode("\n", $l);
@@ -542,11 +542,11 @@ function rankagre_okf_readme_md(int $count, string $scope): string
  */
 function rankagre_okf_log_md(int $count): string
 {
-    return "# " . __('Journal du bundle', 'rankit-agent-ready') . "\n\n"
+    return "# " . __('Bundle log', 'rankit-agent-ready') . "\n\n"
         . '## ' . gmdate('Y-m-d') . "\n"
         . '* **Initialization**: ' . sprintf(
             /* translators: 1: nombre de contenus, 2: producteur/version */
-            __('Bundle généré depuis le site par %2$s — %1$d concept(s) de contenu, un contrat de lecture, un index.', 'rankit-agent-ready'),
+            __('Bundle generated from the site by %2$s — %1$d content concept(s), one reading contract, one index.', 'rankit-agent-ready'),
             $count,
             'rankit-agent-ready/' . RANKAGRE_VERSION
         ) . "\n";
@@ -575,7 +575,7 @@ const RANKAGRE_OKF_SESSION_TTL = 1800; // 30 min
 function rankagre_okf_start_export(string $scope, bool $with_metrics)
 {
     if (!class_exists('\\ZipArchive')) {
-        return new \WP_Error('rankagre_okf_nozip', __('L\'extension PHP zip est requise pour générer un bundle OKF.', 'rankit-agent-ready'));
+        return new \WP_Error('rankagre_okf_nozip', __('The PHP zip extension is required to generate an OKF bundle.', 'rankit-agent-ready'));
     }
 
     // Inventaire COMPLET (IDs seulement : léger, même sur 10 000 posts).
@@ -603,7 +603,7 @@ function rankagre_okf_start_export(string $scope, bool $with_metrics)
     }));
     $ids = array_map(static function ($p) { return (int) $p->ID; }, $posts);
     if (empty($ids)) {
-        return new \WP_Error('rankagre_okf_empty', __('Aucun contenu publié à exporter pour ce périmètre.', 'rankit-agent-ready'));
+        return new \WP_Error('rankagre_okf_empty', __('No published content to export for this scope.', 'rankit-agent-ready'));
     }
 
     // Table de réécriture des liens : nécessite tous les posts. On la
@@ -613,7 +613,7 @@ function rankagre_okf_start_export(string $scope, bool $with_metrics)
     // ZIP temporaire persistant sur toute la session.
     $tmp = function_exists('wp_tempnam') ? wp_tempnam('rankagre-okf') : tempnam(sys_get_temp_dir(), 'rankagre-okf');
     if (!$tmp) {
-        return new \WP_Error('rankagre_okf_tmp', __('Impossible de créer le fichier temporaire du bundle.', 'rankit-agent-ready'));
+        return new \WP_Error('rankagre_okf_tmp', __('Unable to create the temporary bundle file.', 'rankit-agent-ready'));
     }
 
     $root = 'okf-bundle-' . sanitize_title((string) wp_parse_url(home_url(), PHP_URL_HOST)) . '-' . gmdate('Ymd');
@@ -621,7 +621,7 @@ function rankagre_okf_start_export(string $scope, bool $with_metrics)
     $zip = new \ZipArchive();
     if ($zip->open($tmp, \ZipArchive::OVERWRITE) !== true) {
         wp_delete_file($tmp);
-        return new \WP_Error('rankagre_okf_zipopen', __('Impossible d\'ouvrir l\'archive ZIP en écriture.', 'rankit-agent-ready'));
+        return new \WP_Error('rankagre_okf_zipopen', __('Unable to open the ZIP archive for writing.', 'rankit-agent-ready'));
     }
 
     // Fichiers de tête (indépendants du corps des posts).
@@ -666,7 +666,7 @@ function rankagre_okf_process_batch(string $session)
 {
     $data = get_transient($session);
     if (!is_array($data) || empty($data['zip']) || !file_exists($data['zip'])) {
-        return new \WP_Error('rankagre_okf_session', __('Session d\'export expirée ou introuvable. Relancez l\'export.', 'rankit-agent-ready'));
+        return new \WP_Error('rankagre_okf_session', __('Export session expired or not found. Please restart the export.', 'rankit-agent-ready'));
     }
 
     // Élève les limites comme le batch de génération statique (page builders).
@@ -678,7 +678,7 @@ function rankagre_okf_process_batch(string $session)
 
     $zip = new \ZipArchive();
     if ($zip->open($data['zip']) !== true) {
-        return new \WP_Error('rankagre_okf_zipreopen', __('Impossible de rouvrir l\'archive en cours de génération.', 'rankit-agent-ready'));
+        return new \WP_Error('rankagre_okf_zipreopen', __('Unable to reopen the archive being generated.', 'rankit-agent-ready'));
     }
 
     $slice = array_slice($data['ids'], $data['done'], RANKAGRE_OKF_BATCH_SIZE);
@@ -744,8 +744,8 @@ function rankagre_okf_generate_zip(string $scope, bool $with_metrics)
 add_action('admin_menu', function () {
     add_submenu_page(
         'rankit-agent-ready',
-        __('Rankit Agent Ready — Export OKF', 'rankit-agent-ready'),
-        __('Export OKF', 'rankit-agent-ready'),
+        __('Rankit Agent Ready — OKF export', 'rankit-agent-ready'),
+        __('OKF export', 'rankit-agent-ready'),
         'manage_options',
         'rankit-agent-ready-okf', // rc36 : slug aligné sur rankit-agent-ready / rankit-agent-ready-wizard
         __NAMESPACE__ . '\\rankagre_okf_render_page'
@@ -764,7 +764,7 @@ function rankagre_okf_render_page(): void
     }
     ?>
     <div class="wrap">
-        <h1><?php echo esc_html__('Export Open Knowledge Format (OKF)', 'rankit-agent-ready'); ?></h1>
+        <h1><?php echo esc_html__('Open Knowledge Format (OKF) export', 'rankit-agent-ready'); ?></h1>
         <?php rankagre_okf_render_tab(); ?>
     </div>
     <?php
@@ -783,57 +783,57 @@ function rankagre_okf_render_tab(): void
     ?>
     <div class="rankagre-okf-tab">
         <p>
-            <?php echo esc_html__('Génère un bundle OKF v0.2 : le contenu publié de votre site en fichiers markdown avec frontmatter YAML, dans une archive ZIP autonome. Consommable hors ligne par tout agent IA (contexte de LLM, base de connaissance, RAG), versionnable, comparable dans le temps.', 'rankit-agent-ready'); ?>
-            <a href="https://github.com/GoogleCloudPlatform/knowledge-catalog/blob/main/okf/SPEC.md" target="_blank" rel="noopener noreferrer"><?php echo esc_html__('Spécification officielle', 'rankit-agent-ready'); ?></a>
+            <?php echo esc_html__('Generates an OKF v0.2 bundle: your site\'s published content as Markdown files with YAML front matter, in a self-contained ZIP archive. Usable offline by any AI agent (LLM context, knowledge base, RAG), version-controllable and comparable over time.', 'rankit-agent-ready'); ?>
+            <a href="https://github.com/GoogleCloudPlatform/knowledge-catalog/blob/main/okf/SPEC.md" target="_blank" rel="noopener noreferrer"><?php echo esc_html__('Official specification', 'rankit-agent-ready'); ?></a>
         </p>
         <p class="description">
-            <?php echo esc_html__('L\'export traite l\'intégralité des contenus publiés, par lots, avec une barre de progression — aucun plafond, même sur les très gros sites.', 'rankit-agent-ready'); ?>
+            <?php echo esc_html__('The export processes all published content in batches, with a progress bar — no limit, even on very large sites.', 'rankit-agent-ready'); ?>
         </p>
 
         <div style="background:#f6f7f7;border:1px solid #dcdcde;border-left:4px solid #2271b1;border-radius:4px;padding:14px 16px;margin:16px 0;max-width:760px;">
-            <p style="margin:0 0 10px;font-weight:600;"><?php echo esc_html__('À quoi sert ce bundle ?', 'rankit-agent-ready'); ?></p>
-            <p style="margin:0 0 8px;"><?php echo esc_html__('C\'est le contenu publié de votre site transformé en fichiers Markdown que les IA lisent nativement, hors ligne, sans passer par votre site. Usages typiques :', 'rankit-agent-ready'); ?></p>
+            <p style="margin:0 0 10px;font-weight:600;"><?php echo esc_html__('What is this bundle for?', 'rankit-agent-ready'); ?></p>
+            <p style="margin:0 0 8px;"><?php echo esc_html__('It\'s your site\'s published content turned into Markdown files that AI tools read natively, offline, without going through your site. Typical uses:', 'rankit-agent-ready'); ?></p>
             <ul style="margin:0 0 10px 18px;list-style:disc;">
-                <li><?php echo esc_html__('Nourrir un assistant IA (Projet Claude, GPT personnalisé, NotebookLM) avec tout votre contenu, pour qu\'il réponde à partir de votre expertise.', 'rankit-agent-ready'); ?></li>
-                <li><?php echo esc_html__('Livrer à un client une base de connaissance prête pour ses outils IA — au format Open Knowledge Format de Google.', 'rankit-agent-ready'); ?></li>
-                <li><?php echo esc_html__('Archiver un instantané daté et versionnable de votre contenu, ou alimenter un moteur de recherche/chatbot maison (RAG).', 'rankit-agent-ready'); ?></li>
+                <li><?php echo esc_html__('Feed an AI assistant (Claude Project, custom GPT, NotebookLM) with all your content, so it answers based on your expertise.', 'rankit-agent-ready'); ?></li>
+                <li><?php echo esc_html__('Deliver to a client a knowledge base ready for their AI tools — in Google\'s Open Knowledge Format.', 'rankit-agent-ready'); ?></li>
+                <li><?php echo esc_html__('Archive a dated, version-controllable snapshot of your content, or power an in-house search engine/chatbot (RAG).', 'rankit-agent-ready'); ?></li>
             </ul>
-            <p style="margin:0 0 10px;font-style:italic;color:#646970;"><?php echo esc_html__('Ce n\'est pas un levier de référencement : générer un bundle n\'améliore pas votre visibilité. C\'est un format d\'échange de données, pas un signal SEO.', 'rankit-agent-ready'); ?></p>
+            <p style="margin:0 0 10px;font-style:italic;color:#646970;"><?php echo esc_html__('This is not an SEO lever: generating a bundle does not improve your visibility. It is a data exchange format, not an SEO signal.', 'rankit-agent-ready'); ?></p>
             <p style="margin:0;font-size:13px;">
                 <span class="dashicons dashicons-lock" style="color:#00632b;"></span>
-                <strong><?php echo esc_html__('Confidentialité :', 'rankit-agent-ready'); ?></strong>
-                <?php echo esc_html__('le fichier est généré sur votre serveur puis téléchargé directement sur votre ordinateur, sans URL publique, et supprimé du serveur aussitôt. Il ne contient que du contenu DÉJÀ PUBLIC (articles et pages publiés) — jamais vos brouillons, contenus privés ou protégés. Il est ensuite aussi confidentiel que la personne à qui vous le remettez : ne le partagez qu\'avec des tiers de confiance.', 'rankit-agent-ready'); ?>
+                <strong><?php echo esc_html__('Privacy:', 'rankit-agent-ready'); ?></strong>
+                <?php echo esc_html__('the file is generated on your server, then downloaded directly to your computer, with no public URL, and deleted from the server immediately. It only contains ALREADY PUBLIC content (published posts and pages) — never your drafts, private or password-protected content. From then on, it is only as confidential as the person you give it to: only share it with trusted third parties.', 'rankit-agent-ready'); ?>
             </p>
             <p style="margin:10px 0 0;font-size:13px;border-top:1px solid #dcdcde;padding-top:10px;">
                 <span class="dashicons dashicons-share-alt" style="color:#2271b1;"></span>
-                <strong><?php echo esc_html__('Deux modes :', 'rankit-agent-ready'); ?></strong>
-                <?php echo esc_html__('cette page produit un bundle TÉLÉCHARGEABLE (privé, remis en main propre). Vous pouvez aussi PUBLIER le bundle à l\'adresse /okf/ de votre site — généré à la volée, toujours à jour, découvrable par les agents. La publication est désactivée par défaut ; activez-la plus bas, dans « Publier le bundle à /okf/ », si vous souhaitez exposer votre contenu publié aux agents.', 'rankit-agent-ready'); ?>
+                <strong><?php echo esc_html__('Two modes:', 'rankit-agent-ready'); ?></strong>
+                <?php echo esc_html__('this page produces a DOWNLOADABLE bundle (private, handed over directly). You can also PUBLISH the bundle at the /okf/ address of your site — generated on the fly, always up to date, discoverable by agents. Publishing is off by default; turn it on below, in "Publish the bundle at /okf/", if you want to expose your published content to agents.', 'rankit-agent-ready'); ?>
             </p>
         </div>
 
         <table class="form-table" role="presentation">
             <tr>
-                <th scope="row"><?php echo esc_html__('Périmètre', 'rankit-agent-ready'); ?></th>
+                <th scope="row"><?php echo esc_html__('Scope', 'rankit-agent-ready'); ?></th>
                 <td>
                     <select id="rankagre-okf-scope">
-                        <option value="all"><?php echo esc_html__('Articles et pages', 'rankit-agent-ready'); ?></option>
-                        <option value="post"><?php echo esc_html__('Articles uniquement', 'rankit-agent-ready'); ?></option>
-                        <option value="page"><?php echo esc_html__('Pages uniquement', 'rankit-agent-ready'); ?></option>
+                        <option value="all"><?php echo esc_html__('Posts and pages', 'rankit-agent-ready'); ?></option>
+                        <option value="post"><?php echo esc_html__('Posts only', 'rankit-agent-ready'); ?></option>
+                        <option value="page"><?php echo esc_html__('Pages only', 'rankit-agent-ready'); ?></option>
                     </select>
                 </td>
             </tr>
             <tr>
-                <th scope="row"><?php echo esc_html__('Métriques IA', 'rankit-agent-ready'); ?></th>
+                <th scope="row"><?php echo esc_html__('AI metrics', 'rankit-agent-ready'); ?></th>
                 <td>
                     <label>
                         <input type="checkbox" id="rankagre-okf-metrics" checked="checked" />
-                        <?php echo esc_html__('Embarquer l\'activité des bots IA (30 jours) avec son contrat de lecture', 'rankit-agent-ready'); ?>
+                        <?php echo esc_html__('Include AI bot activity (30 days) with its reading contract', 'rankit-agent-ready'); ?>
                     </label>
                 </td>
             </tr>
         </table>
         <p>
-            <button type="button" class="button button-primary" id="rankagre-okf-start"><?php echo esc_html__('Générer le bundle OKF', 'rankit-agent-ready'); ?></button>
+            <button type="button" class="button button-primary" id="rankagre-okf-start"><?php echo esc_html__('Generate the OKF bundle', 'rankit-agent-ready'); ?></button>
         </p>
         <div id="rankagre-okf-progress" style="display:none;margin-top:12px;max-width:520px;">
             <div style="background:#dcdcde;border-radius:4px;overflow:hidden;height:22px;">
@@ -859,9 +859,9 @@ function rankagre_okf_render_tab(): void
         var bar = document.getElementById('rankagre-okf-bar');
         var status = document.getElementById('rankagre-okf-status');
         var done = document.getElementById('rankagre-okf-done');
-        var strProcessing = <?php echo wp_json_encode(/* translators: 1: items processed, 2: total items */ __('Traitement : %1$d / %2$d contenus…', 'rankit-agent-ready')); ?>;
-        var strReady = <?php echo wp_json_encode(/* translators: %d: number of concepts in the bundle */ __('Bundle prêt (%d concepts). Le téléchargement démarre…', 'rankit-agent-ready')); ?>;
-        var strErr = <?php echo wp_json_encode(__('Erreur : ', 'rankit-agent-ready')); ?>;
+        var strProcessing = <?php echo wp_json_encode(/* translators: 1: items processed, 2: total items */ __('Processing: %1$d / %2$d items…', 'rankit-agent-ready')); ?>;
+        var strReady = <?php echo wp_json_encode(/* translators: %d: number of concepts in the bundle */ __('Bundle ready (%d concepts). Download starting…', 'rankit-agent-ready')); ?>;
+        var strErr = <?php echo wp_json_encode(__('Error: ', 'rankit-agent-ready')); ?>;
 
         function post(action, extra){
             var fd = new FormData();
@@ -919,7 +919,7 @@ function rankagre_okf_ajax_start(): void
 {
     check_ajax_referer('rankagre_okf');
     if (!current_user_can('manage_options')) {
-        wp_send_json_error(__('Permissions insuffisantes.', 'rankit-agent-ready'), 403);
+        wp_send_json_error(__('Insufficient permissions.', 'rankit-agent-ready'), 403);
     }
     $scope = isset($_POST['scope']) ? sanitize_key(wp_unslash($_POST['scope'])) : 'all';
     if (!in_array($scope, ['all', 'post', 'page'], true)) {
@@ -944,11 +944,11 @@ function rankagre_okf_ajax_batch(): void
 {
     check_ajax_referer('rankagre_okf');
     if (!current_user_can('manage_options')) {
-        wp_send_json_error(__('Permissions insuffisantes.', 'rankit-agent-ready'), 403);
+        wp_send_json_error(__('Insufficient permissions.', 'rankit-agent-ready'), 403);
     }
     $session = isset($_POST['session']) ? sanitize_text_field(wp_unslash($_POST['session'])) : '';
     if ($session === '' || strpos($session, 'rankagre_okf_') !== 0) {
-        wp_send_json_error(__('Session invalide.', 'rankit-agent-ready'));
+        wp_send_json_error(__('Invalid session.', 'rankit-agent-ready'));
     }
     $res = rankagre_okf_process_batch($session);
     if (is_wp_error($res)) {
@@ -967,21 +967,21 @@ function rankagre_okf_ajax_download(): void
 {
     check_ajax_referer('rankagre_okf');
     if (!current_user_can('manage_options')) {
-        wp_die(esc_html__('Permissions insuffisantes.', 'rankit-agent-ready'));
+        wp_die(esc_html__('Insufficient permissions.', 'rankit-agent-ready'));
     }
     $session = isset($_GET['session']) ? sanitize_text_field(wp_unslash($_GET['session'])) : '';
     if ($session === '' || strpos($session, 'rankagre_okf_') !== 0) {
-        wp_die(esc_html__('Session invalide.', 'rankit-agent-ready'));
+        wp_die(esc_html__('Invalid session.', 'rankit-agent-ready'));
     }
     $data = get_transient($session);
     if (!is_array($data) || empty($data['zip']) || !file_exists($data['zip'])) {
-        wp_die(esc_html__('Bundle introuvable ou expiré.', 'rankit-agent-ready'));
+        wp_die(esc_html__('Bundle not found or expired.', 'rankit-agent-ready'));
     }
     // Sécurité : le fichier doit être sous le répertoire temporaire, pas ailleurs.
     $real = realpath($data['zip']);
     $tmp_root = realpath(function_exists('get_temp_dir') ? get_temp_dir() : sys_get_temp_dir());
     if ($real === false || $tmp_root === false || strpos($real, $tmp_root) !== 0) {
-        wp_die(esc_html__('Chemin de bundle non autorisé.', 'rankit-agent-ready'));
+        wp_die(esc_html__('Bundle path not allowed.', 'rankit-agent-ready'));
     }
 
     $filename = $data['root'] . '.zip';

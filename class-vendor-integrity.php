@@ -203,13 +203,13 @@ class Rankagre_Vendor_Integrity
         ?>
         <div class="notice notice-error">
             <p>
-                <strong><?php esc_html_e('⚠ Rankit Agent Ready : intégrité compromise', 'rankit-agent-ready'); ?></strong>
+                <strong><?php esc_html_e('⚠ Rankit Agent Ready: integrity compromised', 'rankit-agent-ready'); ?></strong>
             </p>
             <p>
                 <?php
                 printf(
                     /* translators: %1$d = nombre d'erreurs, %2$s = fichier en cause, %3$s = raison */
-                    esc_html__('La bibliothèque markdown vendorisée a été modifiée de manière inattendue (%1$d fichier(s) incorrect(s) ; premier en cause : %2$s, raison : %3$s). Le plugin a désactivé la conversion HTML→Markdown par mesure de sécurité. Vérifiez l\'intégrité de votre installation et réinstallez le plugin depuis une source fiable.', 'rankit-agent-ready'),
+                    esc_html__('The bundled Markdown library was unexpectedly modified (%1$d incorrect file(s); first offender: %2$s, reason: %3$s). The plugin has disabled HTML→Markdown conversion as a security measure. Check the integrity of your installation and reinstall the plugin from a trusted source.', 'rankit-agent-ready'),
                     count($result['errors']),
                     esc_html($first_error['file']),
                     esc_html($first_error['reason'])

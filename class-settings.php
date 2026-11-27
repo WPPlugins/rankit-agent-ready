@@ -181,6 +181,8 @@ function default_settings(): array
         'okf_publish' => 0,
         // Statistiques des bots IA dans /okf/ : opt-in séparé (données d'audience).
         'okf_publish_metrics' => 0,
+        // 1.1.0 : recherche pour les agents (/.well-known/search). Opt-in.
+        'agent_search_enabled' => 0,
 
         /* v0.9.911 : tracking des crawlers SEO (BLEXBot, AhrefsBot, SemrushBot,
            MJ12bot, DotBot, etc.) en plus des bots IA. Opt-in pour préserver
@@ -575,8 +577,8 @@ add_action('admin_menu', function () {
     );
     add_submenu_page(
         'rankit-agent-ready',
-        __('Rankit Agent Ready — Réglages', 'rankit-agent-ready'),
-        __('Réglages', 'rankit-agent-ready'),
+        __('Rankit Agent Ready — Settings', 'rankit-agent-ready'),
+        __('Settings', 'rankit-agent-ready'),
         'manage_options',
         'rankit-agent-ready',
         __NAMESPACE__ . '\\render_settings_page'
@@ -694,6 +696,10 @@ add_action('admin_enqueue_scripts', function ($hook) {
         }
     }
     wp_enqueue_style('rankagre-admin-settings', $url . 'admin-settings.css', $deps, $ver);
+    // 1.1.0 : sélecteur de couleur de WordPress pour les réglages d'apparence du widget.
+    wp_enqueue_style('wp-color-picker');
+    wp_enqueue_script('wp-color-picker');
+    wp_add_inline_script('wp-color-picker', 'jQuery(function($){$(".rankagre-color-field").wpColorPicker();});');
 }, 20);
 
 /**
@@ -729,34 +735,34 @@ function register_help_tabs(): void
     /* Onglet 1 : Aperçu */
     $screen->add_help_tab([
         'id' => 'rankagre_help_overview',
-        'title' => __('Aperçu', 'rankit-agent-ready'),
+        'title' => __('Preview', 'rankit-agent-ready'),
         'content' =>
             '<h2>' . esc_html__('Rankit Agent Ready', 'rankit-agent-ready') . '</h2>' .
-            '<p>' . esc_html__('Ce plugin sert automatiquement une version Markdown propre de chaque article aux crawlers IA modernes (ClaudeBot, GPTBot, PerplexityBot, et 20 autres bots), via le mécanisme standard de négociation de contenu HTTP RFC 9110.', 'rankit-agent-ready') . '</p>' .
-            '<p><strong>' . esc_html__('Bénéfices principaux :', 'rankit-agent-ready') . '</strong></p>' .
+            '<p>' . esc_html__('This plugin automatically serves a clean Markdown version of each post to modern AI crawlers (ClaudeBot, GPTBot, PerplexityBot, and 20 other bots), using the standard HTTP content negotiation mechanism defined in RFC 9110.', 'rankit-agent-ready') . '</p>' .
+            '<p><strong>' . esc_html__('Main benefits:', 'rankit-agent-ready') . '</strong></p>' .
             '<ul>' .
-            '<li>' . esc_html__('Vos articles sont indexés correctement par les IA, sans perte de contexte due à la conversion HTML → Markdown que les bots font sinon eux-mêmes (avec des erreurs).', 'rankit-agent-ready') . '</li>' .
-            '<li>' . esc_html__('Atteint 100/100 sur l\'audit isitagentready.com de Cloudflare grâce à la stratégie 3 hybride (négociation HTTP + fichiers .md statiques).', 'rankit-agent-ready') . '</li>' .
-            '<li>' . esc_html__('Dashboard analytics en temps réel pour mesurer qui (ClaudeBot, GPTBot, etc.) lit quoi (vos articles, /llms.txt, fichiers .md statiques).', 'rankit-agent-ready') . '</li>' .
-            '<li>' . esc_html__('Conforme RGPD (aucune donnée personnelle collectée) et compatible mode strict WordPress.org.', 'rankit-agent-ready') . '</li>' .
+            '<li>' . esc_html__('Your posts are indexed correctly by AI tools, with no loss of context from the HTML → Markdown conversion that bots otherwise perform themselves (with errors).', 'rankit-agent-ready') . '</li>' .
+            '<li>' . esc_html__('Reaches 100/100 on Cloudflare\'s isitagentready.com audit thanks to hybrid strategy 3 (HTTP negotiation + static .md files).', 'rankit-agent-ready') . '</li>' .
+            '<li>' . esc_html__('Real-time analytics dashboard showing who (ClaudeBot, GPTBot, etc.) reads what (your posts, /llms.txt, static .md files).', 'rankit-agent-ready') . '</li>' .
+            '<li>' . esc_html__('GDPR compliant (no personal data collected) and compatible with WordPress.org strict mode.', 'rankit-agent-ready') . '</li>' .
             '</ul>' .
-            '<p>' . esc_html__('Le plugin s\'occupe de tout : conversion HTML → Markdown via la librairie league/html-to-markdown, génération .md statiques, ajout des headers HTTP de négociation, enrichissement du robots.txt avec les directives Content-Signal.', 'rankit-agent-ready') . '</p>',
+            '<p>' . esc_html__('The plugin handles everything: HTML → Markdown conversion via the league/html-to-markdown library, static .md generation, HTTP negotiation headers, and robots.txt enrichment with Content-Signal directives.', 'rankit-agent-ready') . '</p>',
     ]);
 
     /* Onglet 2 : Démarrage rapide */
     $screen->add_help_tab([
         'id' => 'rankagre_help_quickstart',
-        'title' => __('Démarrage rapide', 'rankit-agent-ready'),
+        'title' => __('Quick start', 'rankit-agent-ready'),
         'content' =>
-            '<h2>' . esc_html__('Démarrage rapide en 4 étapes', 'rankit-agent-ready') . '</h2>' .
-            '<p>' . esc_html__('Si vous arrivez d\'une installation neuve, l\'assistant de configuration s\'est lancé automatiquement et a déjà couvert ces étapes. Sinon, voici la procédure manuelle :', 'rankit-agent-ready') . '</p>' .
+            '<h2>' . esc_html__('Quick start in 4 steps', 'rankit-agent-ready') . '</h2>' .
+            '<p>' . esc_html__('If this is a fresh install, the setup wizard launched automatically and has already covered these steps. Otherwise, here is the manual procedure:', 'rankit-agent-ready') . '</p>' .
             '<ol>' .
-            '<li><strong>' . esc_html__('Activer le plugin (déjà fait).', 'rankit-agent-ready') . '</strong> ' . esc_html__('Vous êtes ici, donc cette étape est OK.', 'rankit-agent-ready') . '</li>' .
-            '<li><strong>' . esc_html__('Configurer la détection des bots IA.', 'rankit-agent-ready') . '</strong> ' . esc_html__('Allez dans l\'onglet "Configuration" et vérifiez que "Détecter les User-Agents IA" est coché. C\'est ce qui déclenche la négociation Markdown.', 'rankit-agent-ready') . '</li>' .
-            '<li><strong>' . esc_html__('Activer le tracking analytics.', 'rankit-agent-ready') . '</strong> ' . esc_html__('Toujours dans Configuration, section "Activité IA", cochez "Logger les visites des bots IA reconnus". C\'est ce qui alimente le dashboard.', 'rankit-agent-ready') . '</li>' .
-            '<li><strong>' . esc_html__('Mettre à jour le .htaccess.', 'rankit-agent-ready') . '</strong> ' . esc_html__('Dans l\'onglet "Cache & Statique", cliquez sur le bouton "Mettre à jour les règles .htaccess". C\'est ce qui permet de tracker les fichiers .md statiques et le llms.txt physique servis directement par Apache.', 'rankit-agent-ready') . '</li>' .
+            '<li><strong>' . esc_html__('Activate the plugin (already done).', 'rankit-agent-ready') . '</strong> ' . esc_html__('You\'re here, so this step is done.', 'rankit-agent-ready') . '</li>' .
+            '<li><strong>' . esc_html__('Configure AI bot detection.', 'rankit-agent-ready') . '</strong> ' . esc_html__('Go to the "Configuration" tab and make sure "Detect AI User-Agents" is checked. This is what triggers Markdown negotiation.', 'rankit-agent-ready') . '</li>' .
+            '<li><strong>' . esc_html__('Enable analytics tracking.', 'rankit-agent-ready') . '</strong> ' . esc_html__('Still in Configuration, in the "AI activity" section, check "Log visits from recognized AI bots". This is what feeds the dashboard.', 'rankit-agent-ready') . '</li>' .
+            '<li><strong>' . esc_html__('Update the .htaccess file.', 'rankit-agent-ready') . '</strong> ' . esc_html__('In the "Cache & Static" tab, click the "Update .htaccess rules" button. This is what allows tracking of static .md files and the physical llms.txt served directly by Apache.', 'rankit-agent-ready') . '</li>' .
             '</ol>' .
-            '<p><strong>' . esc_html__('Test de validation :', 'rankit-agent-ready') . '</strong> ' . esc_html__('Depuis votre terminal, lancez : ', 'rankit-agent-ready') . '<code>curl -A "ClaudeBot/1.0" -I ' . esc_url(home_url('/')) . '</code>. ' . esc_html__('Vous devriez voir des headers Vary, Link rel=alternate, et Content-Type négocié.', 'rankit-agent-ready') . '</p>',
+            '<p><strong>' . esc_html__('Validation test:', 'rankit-agent-ready') . '</strong> ' . esc_html__('From your terminal, run: ', 'rankit-agent-ready') . '<code>curl -A "ClaudeBot/1.0" -I ' . esc_url(home_url('/')) . '</code>. ' . esc_html__('You should see Vary, Link rel=alternate and negotiated Content-Type headers.', 'rankit-agent-ready') . '</p>',
     ]);
 
     /* Onglet 3 : Configuration détaillée */
@@ -764,17 +770,17 @@ function register_help_tabs(): void
         'id' => 'rankagre_help_configuration',
         'title' => __('Configuration', 'rankit-agent-ready'),
         'content' =>
-            '<h2>' . esc_html__('Que faire dans chaque section', 'rankit-agent-ready') . '</h2>' .
-            '<h3>' . esc_html__('Onglet Tableau de bord', 'rankit-agent-ready') . '</h3>' .
-            '<p>' . esc_html__('Score Agent Ready calculé en temps réel selon vos options activées (score interne au plugin, distinct de l\'audit Cloudflare isitagentready.com). Checklist des actions recommandées avec liens directs. Une fois le tracking activé, dashboard analytics IA avec hits par jour, ventilation par bot, top 10 articles consultés, et card "Routes lues par les IA" qui matrice bot × content_type pour mesurer l\'adoption réelle de /llms.txt.', 'rankit-agent-ready') . '</p>' .
-            '<h3>' . esc_html__('Onglet Configuration', 'rankit-agent-ready') . '</h3>' .
-            '<p>' . esc_html__('Toutes les options du plugin : détection User-Agent, mode strict Accept, post types à exposer en Markdown, options Content-Signal du robots.txt, activation du feed Markdown et du llms.txt, options de la librairie league/html-to-markdown. Les valeurs par défaut couvrent 95% des cas, ne modifiez que si vous savez ce que vous faites.', 'rankit-agent-ready') . '</p>' .
-            '<h3>' . esc_html__('Onglet Cache & Statique', 'rankit-agent-ready') . '</h3>' .
-            '<p>' . esc_html__('Génération en lot des fichiers .md statiques (un par article publié), bouton "Mettre à jour les règles .htaccess" pour activer le tracking côté Apache, et bouton "Régénérer les rewrite rules" si l\'URL /llms.txt redirige vers la home.', 'rankit-agent-ready') . '</p>' .
-            '<h3>' . esc_html__('Onglet Tests', 'rankit-agent-ready') . '</h3>' .
-            '<p>' . esc_html__('4 tests automatiques exécutés côté serveur (curl) qui vérifient la négociation HTTP, la génération .md, le robots.txt enrichi, et l\'accessibilité du llms.txt. Bouton "Lancer l\'audit Cloudflare isitagentready.com" qui ouvre l\'outil avec votre URL pré-remplie.', 'rankit-agent-ready') . '</p>' .
-            '<h3>' . esc_html__('Onglet Découverte IA', 'rankit-agent-ready') . '</h3>' .
-            '<p>' . esc_html__('Configuration des endpoints de découverte (feed Markdown, llms.txt) et enrichissement du robots.txt avec les directives Content-Signal (search yes/no, ai-train yes/no). Recommandé : search=yes + ai-train=no pour visibilité sans dilution.', 'rankit-agent-ready') . '</p>',
+            '<h2>' . esc_html__('What to do in each section', 'rankit-agent-ready') . '</h2>' .
+            '<h3>' . esc_html__('Dashboard tab', 'rankit-agent-ready') . '</h3>' .
+            '<p>' . esc_html__('Agent Ready score calculated in real time from your enabled options (the plugin\'s own score, separate from the Cloudflare isitagentready.com audit). Checklist of recommended actions with direct links. Once tracking is on: AI analytics dashboard with hits per day, breakdown by bot, top 10 articles read, and a "Routes read by AI" card crossing bot × content type to measure real /llms.txt adoption.', 'rankit-agent-ready') . '</p>' .
+            '<h3>' . esc_html__('Configuration tab', 'rankit-agent-ready') . '</h3>' .
+            '<p>' . esc_html__('All plugin options: User-Agent detection, strict Accept mode, post types to expose as Markdown, robots.txt Content-Signal options, enabling the Markdown feed and llms.txt, league/html-to-markdown library options. The defaults cover 95% of cases; only change them if you know what you\'re doing.', 'rankit-agent-ready') . '</p>' .
+            '<h3>' . esc_html__('Cache & Static tab', 'rankit-agent-ready') . '</h3>' .
+            '<p>' . esc_html__('Bulk generation of static .md files (one per published post), an "Update .htaccess rules" button to enable Apache-side tracking, and a "Regenerate rewrite rules" button if the /llms.txt URL redirects to the home page.', 'rankit-agent-ready') . '</p>' .
+            '<h3>' . esc_html__('Tests tab', 'rankit-agent-ready') . '</h3>' .
+            '<p>' . esc_html__('4 automated server-side tests (curl) that check HTTP negotiation, .md generation, the enriched robots.txt, and llms.txt accessibility. A "Run the Cloudflare isitagentready.com audit" button opens the tool with your URL pre-filled.', 'rankit-agent-ready') . '</p>' .
+            '<h3>' . esc_html__('AI Discovery tab', 'rankit-agent-ready') . '</h3>' .
+            '<p>' . esc_html__('Configuration of discovery endpoints (Markdown feed, llms.txt) and robots.txt enrichment with Content-Signal directives (search yes/no, ai-train yes/no). Recommended: search=yes + ai-train=no for visibility without dilution.', 'rankit-agent-ready') . '</p>',
     ]);
 
     /* Onglet 4 : FAQ */
@@ -782,19 +788,19 @@ function register_help_tabs(): void
         'id' => 'rankagre_help_faq',
         'title' => __('FAQ', 'rankit-agent-ready'),
         'content' =>
-            '<h2>' . esc_html__('Questions fréquentes', 'rankit-agent-ready') . '</h2>' .
-            '<h3>' . esc_html__('Le plugin va-t-il ralentir mon site ?', 'rankit-agent-ready') . '</h3>' .
-            '<p>' . esc_html__('Non. Pour les visiteurs humains, aucun overhead : votre site continue à servir du HTML normal. Pour les bots IA, le Markdown est généré à la volée (rapide) ou servi depuis les fichiers .md statiques pré-générés (encore plus rapide). Les écritures DB pour analytics sont protégées par rate-limit (5 hits/min/IP) pour éviter toute surcharge.', 'rankit-agent-ready') . '</p>' .
-            '<h3>' . esc_html__('Que se passe-t-il pour un site avec un fichier llms.txt physique préexistant ?', 'rankit-agent-ready') . '</h3>' .
-            '<p>' . esc_html__('Apache continue à servir votre fichier physique en priorité (priorité naturelle dans .htaccess). Le plugin détecte automatiquement ce cas et affiche un bandeau vert dans Configuration > Feed Markdown et llms.txt. Le tracking IA fonctionne quand même via une rewrite rule .htaccess dédiée qui force le passage par PHP uniquement pour les bots IA.', 'rankit-agent-ready') . '</p>' .
-            '<h3>' . esc_html__('Le plugin collecte-t-il des données personnelles ?', 'rankit-agent-ready') . '</h3>' .
-            '<p>' . esc_html__('Non. Seul le nom court du bot identifié (ex: "ClaudeBot") et l\'URL de la page consultée sont enregistrés. Aucune IP, aucun User-Agent complet, aucune donnée du visiteur humain. Pour le rate-limiting, les IPs sont remplacées par une empreinte (wp_hash) et stockées en transients temporaires (1 min à 1 h max). Conforme RGPD par défaut, pas besoin de bandeau cookie supplémentaire.', 'rankit-agent-ready') . '</p>' .
-            '<h3>' . esc_html__('Comment vérifier que le plugin fonctionne ?', 'rankit-agent-ready') . '</h3>' .
-            '<p>' . esc_html__('Allez dans l\'onglet "Tests" et cliquez sur "Lancer les 4 tests". Les 4 tests doivent passer (✓ vert). Vous pouvez aussi lancer l\'audit officiel Cloudflare (isitagentready.com) pour voir le score et le niveau Cloudflare de votre site, qui mesure des critères différents et plus stricts que le score interne du plugin.', 'rankit-agent-ready') . '</p>' .
-            '<h3>' . esc_html__('Le plugin est-il compatible avec WP Fastest Cache, WP Rocket, LiteSpeed ?', 'rankit-agent-ready') . '</h3>' .
-            '<p>' . esc_html__('Oui, à 3 conditions : (1) excluez les User-Agents IA du cache HTML (sinon les bots reçoivent du HTML cached même quand ils demandent du Markdown), (2) excluez les URLs en .md de la mise en cache, (3) les directives Vary: Accept doivent être préservées. Le plugin injecte automatiquement les directives nécessaires dans le .htaccess pour LSCache et la plupart des caches.', 'rankit-agent-ready') . '</p>' .
-            '<h3>' . esc_html__('Comment désinstaller proprement le plugin ?', 'rankit-agent-ready') . '</h3>' .
-            '<p>' . esc_html__('Désactivez et supprimez via Extensions WordPress. Le plugin retire automatiquement son bloc dans .htaccess, supprime ses options en base, et supprime sa table custom rankagre_post_hits. Aucune trace ne reste.', 'rankit-agent-ready') . '</p>',
+            '<h2>' . esc_html__('Frequently asked questions', 'rankit-agent-ready') . '</h2>' .
+            '<h3>' . esc_html__('Will the plugin slow down my site?', 'rankit-agent-ready') . '</h3>' .
+            '<p>' . esc_html__('No. For human visitors there is no overhead: your site keeps serving normal HTML. For AI bots, Markdown is generated on the fly (fast) or served from pre-generated static .md files (even faster). Analytics database writes are rate-limited (5 hits/min/IP) to prevent any overload.', 'rankit-agent-ready') . '</p>' .
+            '<h3>' . esc_html__('What happens on a site with a pre-existing physical llms.txt file?', 'rankit-agent-ready') . '</h3>' .
+            '<p>' . esc_html__('Apache keeps serving your physical file first (natural priority in .htaccess). The plugin automatically detects this case and shows a green notice in Configuration > Markdown feed and llms.txt. AI tracking still works through a dedicated .htaccess rewrite rule that routes requests through PHP for AI bots only.', 'rankit-agent-ready') . '</p>' .
+            '<h3>' . esc_html__('Does the plugin collect personal data?', 'rankit-agent-ready') . '</h3>' .
+            '<p>' . esc_html__('No. Only the short name of the identified bot (e.g. "ClaudeBot") and the URL of the page viewed are recorded. No IP address, no full User-Agent, no data about human visitors. For rate limiting, IP addresses are replaced by a fingerprint (wp_hash) and kept in temporary transients (1 minute to 1 hour at most). GDPR-friendly by default, no extra cookie banner needed.', 'rankit-agent-ready') . '</p>' .
+            '<h3>' . esc_html__('How can I check that the plugin is working?', 'rankit-agent-ready') . '</h3>' .
+            '<p>' . esc_html__('Go to the "Tests" tab and click "Run the 4 tests". All 4 tests should pass (green ✓). You can also run the official Cloudflare audit (isitagentready.com) to see your site\'s Cloudflare score and level, which measures different and stricter criteria than the plugin\'s internal score.', 'rankit-agent-ready') . '</p>' .
+            '<h3>' . esc_html__('Is the plugin compatible with WP Fastest Cache, WP Rocket, LiteSpeed?', 'rankit-agent-ready') . '</h3>' .
+            '<p>' . esc_html__('Yes, under 3 conditions: (1) exclude AI User-Agents from the HTML cache (otherwise bots receive cached HTML even when they request Markdown), (2) exclude .md URLs from caching, (3) Vary: Accept directives must be preserved. The plugin automatically adds the necessary directives to .htaccess for LSCache and most caches.', 'rankit-agent-ready') . '</p>' .
+            '<h3>' . esc_html__('How do I uninstall the plugin cleanly?', 'rankit-agent-ready') . '</h3>' .
+            '<p>' . esc_html__('Deactivate and delete it from WordPress Plugins. The plugin automatically removes its block from .htaccess, deletes its options from the database, and drops its custom rankagre_post_hits table. Nothing is left behind.', 'rankit-agent-ready') . '</p>',
     ]);
 
     /* Onglet 5 : Support */
@@ -802,33 +808,33 @@ function register_help_tabs(): void
         'id' => 'rankagre_help_support',
         'title' => __('Support', 'rankit-agent-ready'),
         'content' =>
-            '<h2>' . esc_html__('Obtenir de l\'aide', 'rankit-agent-ready') . '</h2>' .
-            '<p>' . esc_html__('Plusieurs ressources sont à votre disposition selon le type de question :', 'rankit-agent-ready') . '</p>' .
-            '<h3>' . esc_html__('Documentation complète', 'rankit-agent-ready') . '</h3>' .
-            '<p><a href="https://www.rankit.fr/geo-markdown-content-negotiation-apache-gratuit" target="_blank" rel="noopener">' . esc_html__('Article de fond sur Rankit.fr', 'rankit-agent-ready') . '</a> ' . esc_html__('expliquant les concepts (négociation de contenu, RFC 9110, stratégies WordPress, pièges classiques) et la philosophie du plugin.', 'rankit-agent-ready') . '</p>' .
-            '<h3>' . esc_html__('Forum de support WordPress.org', 'rankit-agent-ready') . '</h3>' .
-            '<p>' . esc_html__('Pour les questions techniques publiques. Les réponses bénéficient à toute la communauté.', 'rankit-agent-ready') . '</p>' .
+            '<h2>' . esc_html__('Get help', 'rankit-agent-ready') . '</h2>' .
+            '<p>' . esc_html__('Several resources are available depending on your question:', 'rankit-agent-ready') . '</p>' .
+            '<h3>' . esc_html__('Full documentation', 'rankit-agent-ready') . '</h3>' .
+            '<p><a href="https://www.rankit.fr/geo-markdown-content-negotiation-apache-gratuit" target="_blank" rel="noopener">' . esc_html__('In-depth article on Rankit.fr', 'rankit-agent-ready') . '</a> ' . esc_html__('explaining the concepts (content negotiation, RFC 9110, WordPress strategies, common pitfalls) and the plugin\'s philosophy.', 'rankit-agent-ready') . '</p>' .
+            '<h3>' . esc_html__('WordPress.org support forum', 'rankit-agent-ready') . '</h3>' .
+            '<p>' . esc_html__('For public technical questions. Answers benefit the whole community.', 'rankit-agent-ready') . '</p>' .
             '<p><a href="https://wordpress.org/support/plugin/rankit-agent-ready/" target="_blank" rel="noopener">https://wordpress.org/support/plugin/rankit-agent-ready/</a></p>' .
-            '<h3>' . esc_html__('Issues GitHub (bugs et suggestions)', 'rankit-agent-ready') . '</h3>' .
-            '<p>' . esc_html__('Pour reporter un bug reproductible ou suggérer une fonctionnalité. Le code source est sur :', 'rankit-agent-ready') . '</p>' .
+            '<h3>' . esc_html__('GitHub issues (bugs and suggestions)', 'rankit-agent-ready') . '</h3>' .
+            '<p>' . esc_html__('To report a reproducible bug or suggest a feature. The source code is at:', 'rankit-agent-ready') . '</p>' .
             '<p><a href="https://github.com/fjezegou/rankit-agent-ready" target="_blank" rel="noopener">https://github.com/fjezegou/rankit-agent-ready</a></p>' .
-            '<h3>' . esc_html__('Contact direct', 'rankit-agent-ready') . '</h3>' .
-            '<p>' . esc_html__('Pour les questions confidentielles ou les besoins de consulting :', 'rankit-agent-ready') . '</p>' .
+            '<h3>' . esc_html__('Direct contact', 'rankit-agent-ready') . '</h3>' .
+            '<p>' . esc_html__('For confidential questions or consulting needs:', 'rankit-agent-ready') . '</p>' .
             '<p><a href="mailto:contact@wp-agent-ready.com">contact@wp-agent-ready.com</a></p>' .
-            '<h3>' . esc_html__('Soutenir le projet', 'rankit-agent-ready') . '</h3>' .
-            '<p>' . esc_html__('Le plugin est 100% gratuit, GPL, et le restera. Si vous voulez soutenir son développement :', 'rankit-agent-ready') . '</p>' .
-            '<p><a href="' . esc_url(defined('RANKAGRE_DONATE_URL') ? RANKAGRE_DONATE_URL : 'https://wp-agent-ready.com/donate') . '" target="_blank" rel="noopener">' . esc_html__('Soutenir le projet', 'rankit-agent-ready') . '</a></p>',
+            '<h3>' . esc_html__('Support us', 'rankit-agent-ready') . '</h3>' .
+            '<p>' . esc_html__('The plugin is 100% free, GPL, and will stay that way. If you\'d like to support its development:', 'rankit-agent-ready') . '</p>' .
+            '<p><a href="' . esc_url(defined('RANKAGRE_DONATE_URL') ? RANKAGRE_DONATE_URL : 'https://wp-agent-ready.com/donate') . '" target="_blank" rel="noopener">' . esc_html__('Support us', 'rankit-agent-ready') . '</a></p>',
     ]);
 
     /* Sidebar à droite (toujours visible peu importe l'onglet sélectionné).
        Concentre les liens essentiels en accès rapide. */
     $screen->set_help_sidebar(
-        '<p><strong>' . esc_html__('Liens utiles', 'rankit-agent-ready') . '</strong></p>' .
+        '<p><strong>' . esc_html__('Useful links', 'rankit-agent-ready') . '</strong></p>' .
         '<p><a href="https://wp-agent-ready.com/" target="_blank" rel="noopener">' . esc_html__('Documentation', 'rankit-agent-ready') . '</a></p>' .
-        '<p><a href="https://wordpress.org/support/plugin/rankit-agent-ready/" target="_blank" rel="noopener">' . esc_html__('Forum support', 'rankit-agent-ready') . '</a></p>' .
+        '<p><a href="https://wordpress.org/support/plugin/rankit-agent-ready/" target="_blank" rel="noopener">' . esc_html__('Support forum', 'rankit-agent-ready') . '</a></p>' .
         '<p><a href="https://github.com/fjezegou/rankit-agent-ready" target="_blank" rel="noopener">' . esc_html__('GitHub', 'rankit-agent-ready') . '</a></p>' .
-        '<p><a href="https://www.isitagentready.com" target="_blank" rel="noopener">' . esc_html__('Tester votre site', 'rankit-agent-ready') . '</a></p>' .
-        '<p><a href="https://llmstxt.org" target="_blank" rel="noopener">' . esc_html__('Standard llmstxt.org', 'rankit-agent-ready') . '</a></p>'
+        '<p><a href="https://www.isitagentready.com" target="_blank" rel="noopener">' . esc_html__('Test your site', 'rankit-agent-ready') . '</a></p>' .
+        '<p><a href="https://llmstxt.org" target="_blank" rel="noopener">' . esc_html__('llmstxt.org standard', 'rankit-agent-ready') . '</a></p>'
     );
 }
 
@@ -865,6 +871,12 @@ add_action('update_option_' . RANKAGRE_OPTION_KEY, function ($old_value, $new_va
        rewrite rules doivent être régénérées, sinon /okf/ renvoie 404 (règle
        absente) ou reste actif après désactivation. On flush aussi le cache
        OKF pour repartir propre. */
+    /* 1.1.0 : la recherche pour les agents est annoncée dans llms.txt ; on vide
+       les caches de listing quand elle est (dés)activée. */
+    if (!empty($old_value['agent_search_enabled']) !== !empty($new_value['agent_search_enabled'])
+        && function_exists('\\RankitAgentReady\\rankagre_flush_listing_caches')) {
+        \RankitAgentReady\rankagre_flush_listing_caches();
+    }
     $was = !empty($old_value['okf_publish']);
     $now = !empty($new_value['okf_publish']);
     if ($was !== $now) {
@@ -1060,9 +1072,9 @@ add_action('admin_notices', function () {
     if (!is_array($err)) return;
 
     echo '<div class="notice notice-warning is-dismissible"><p><strong>'
-        . esc_html__('Rankit Agent Ready :', 'rankit-agent-ready') . ' '
+        . esc_html__('Rankit Agent Ready:', 'rankit-agent-ready') . ' '
         . '</strong>'
-        . esc_html__('votre fichier robots.txt physique ne reflète pas vos derniers réglages. Copiez le contenu proposé dans l\'onglet Découverte IA (section robots.txt) et remplacez celui de votre fichier.', 'rankit-agent-ready')
+        . esc_html__('your physical robots.txt file does not reflect your latest settings. Copy the suggested content from the AI Discovery tab (robots.txt section) and replace your file\'s content with it.', 'rankit-agent-ready')
         . '</p></div>';
 });
 
@@ -1077,11 +1089,11 @@ add_action('admin_notices', function () {
     if (!in_array($owner['owner'], ['yoast', 'rankmath', 'aioseo'], true)) return;
 
     echo '<div class="notice notice-warning"><p><strong>'
-        . esc_html__('Rankit Agent Ready :', 'rankit-agent-ready')
+        . esc_html__('Rankit Agent Ready:', 'rankit-agent-ready')
         . '</strong> '
         . esc_html(sprintf(
             /* translators: 1: nom de l'extension SEO, 2: chemin du réglage */
-            __('/llms.txt est actuellement fourni par %1$s, pas par Rankit Agent Ready. Les agents IA reçoivent donc la liste de %1$s, sans les liens vers vos versions Markdown. Pour utiliser celle de Rankit Agent Ready, désactivez la fonction llms.txt dans %2$s.', 'rankit-agent-ready'),
+            __('/llms.txt is currently provided by %1$s, not by Rankit Agent Ready. AI agents therefore receive the %1$s list, without links to your Markdown versions. To use the Rankit Agent Ready one, turn off the llms.txt feature in %2$s.', 'rankit-agent-ready'),
             $owner['label'],
             $owner['where']
         ))
@@ -1095,7 +1107,7 @@ add_filter('plugin_action_links_' . plugin_basename(RANKAGRE_PLUGIN_FILE), funct
     $url = admin_url('admin.php?page=rankit-agent-ready');
     array_unshift(
         $links,
-        '<a href="' . esc_url($url) . '">' . esc_html__('Réglages', 'rankit-agent-ready') . '</a>'
+        '<a href="' . esc_url($url) . '">' . esc_html__('Settings', 'rankit-agent-ready') . '</a>'
     );
     return $links;
 });
@@ -1161,14 +1173,14 @@ add_action('admin_notices', function () {
          data-rankagre-dismiss-nonce="<?php echo esc_attr($dismiss_nonce); ?>"
          data-rankagre-dismiss-ajax="<?php echo esc_url($ajax_url); ?>">
         <p style="margin:8px 0">
-            <strong><?php esc_html_e('Rankit Agent Ready :', 'rankit-agent-ready'); ?></strong>
-            <?php esc_html_e('par défaut, la désinstallation préserve vos réglages, le dossier', 'rankit-agent-ready'); ?>
+            <strong><?php esc_html_e('Rankit Agent Ready:', 'rankit-agent-ready'); ?></strong>
+            <?php esc_html_e('by default, uninstalling keeps your settings, the folder', 'rankit-agent-ready'); ?>
             <code>wp-content/uploads/rankit-agent-ready/</code>
-            <?php esc_html_e('et la table analytics. Pour tout effacer définitivement, activez', 'rankit-agent-ready'); ?>
-            <strong><?php esc_html_e('« Supprimer toutes les données du plugin lors de la désinstallation »', 'rankit-agent-ready'); ?></strong>
-            <?php esc_html_e('dans', 'rankit-agent-ready'); ?>
-            <a href="<?php echo esc_url($config_url); ?>"><?php esc_html_e('Configuration → Désinstallation', 'rankit-agent-ready'); ?></a>
-            <?php esc_html_e('avant de cliquer « Supprimer ».', 'rankit-agent-ready'); ?>
+            <?php esc_html_e('and the analytics table. To erase everything permanently, enable', 'rankit-agent-ready'); ?>
+            <strong><?php esc_html_e('“Delete all plugin data on uninstall”', 'rankit-agent-ready'); ?></strong>
+            <?php esc_html_e('in', 'rankit-agent-ready'); ?>
+            <a href="<?php echo esc_url($config_url); ?>"><?php esc_html_e('Configuration → Uninstall', 'rankit-agent-ready'); ?></a>
+            <?php esc_html_e('before clicking “Delete”.', 'rankit-agent-ready'); ?>
         </p>
     </div>
     <?php rankagre_js_open(); ?>
@@ -1242,7 +1254,7 @@ add_action('admin_notices', function () {
     if (!is_array($notice)) return;
 
     $timestamp = (int) ($notice['timestamp'] ?? 0);
-    $time_ago  = $timestamp > 0 ? human_time_diff($timestamp, current_time('U', true)) : __('quelques instants', 'rankit-agent-ready');
+    $time_ago  = $timestamp > 0 ? human_time_diff($timestamp, current_time('U', true)) : __('a few moments', 'rankit-agent-ready');
 
     $reactivate_url = wp_nonce_url(
         admin_url('admin.php?page=rankit-agent-ready&action=rankagre_observatory_reactivate'),
@@ -1258,14 +1270,14 @@ add_action('admin_notices', function () {
             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#b26200" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;margin-top:1px"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
             <div style="flex-grow:1">
                 <p style="margin:0 0 6px;font-size:13.5px;color:#1d2327">
-                    <strong><?php esc_html_e('Partage observatoire désactivé automatiquement.', 'rankit-agent-ready'); ?></strong>
+                    <strong><?php esc_html_e('Observatory sharing automatically disabled.', 'rankit-agent-ready'); ?></strong>
                 </p>
                 <p style="margin:0 0 10px;font-size:13px;color:#50575e;line-height:1.55">
                     <?php
                     /* translators: %s: time elapsed (e.g. "2 hours") */
                     printf(
                         /* translators: %s: time elapsed (e.g. "2 hours") */
-                        esc_html__('Il y a %s, vous avez désactivé le suivi des bots IA. Sans suivi local, vos contributions à l\'observatoire seraient vides — votre partage a donc été désactivé en même temps. Aucune donnée nouvelle ne sera envoyée tant que le suivi reste désactivé.', 'rankit-agent-ready'),
+                        esc_html__('%s ago, you disabled AI bot tracking. Without local tracking, your contributions to the observatory would be empty — so your sharing was disabled at the same time. No new data will be sent while tracking remains disabled.', 'rankit-agent-ready'),
                         esc_html($time_ago)
                     );
                     ?>
@@ -1275,11 +1287,11 @@ add_action('admin_notices', function () {
                        class="button button-primary"
                        style="display:inline-flex;align-items:center;gap:5px">
                         <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
-                        <?php esc_html_e('Réactiver le suivi (et le partage)', 'rankit-agent-ready'); ?>
+                        <?php esc_html_e('Re-enable tracking (and sharing)', 'rankit-agent-ready'); ?>
                     </a>
                     <a href="<?php echo esc_url($dismiss_url); ?>"
                        class="button button-secondary">
-                        <?php esc_html_e('Masquer ce message', 'rankit-agent-ready'); ?>
+                        <?php esc_html_e('Dismiss this message', 'rankit-agent-ready'); ?>
                     </a>
                 </div>
             </div>
@@ -1304,7 +1316,7 @@ add_action('admin_init', function () {
 
     if ($action === 'rankagre_observatory_reactivate') {
         if (!wp_verify_nonce($nonce, 'rankagre_observatory_reactivate')) {
-            wp_die(esc_html__('Nonce invalide. Rechargez la page et réessayez.', 'rankit-agent-ready'), '', ['response' => 403]);
+            wp_die(esc_html__('Invalid nonce. Reload the page and try again.', 'rankit-agent-ready'), '', ['response' => 403]);
         }
         $settings = get_option(RANKAGRE_OPTION_KEY, []);
         if (!is_array($settings)) $settings = [];
@@ -1318,7 +1330,7 @@ add_action('admin_init', function () {
 
     if ($action === 'rankagre_observatory_dismiss_notice') {
         if (!wp_verify_nonce($nonce, 'rankagre_observatory_dismiss_notice')) {
-            wp_die(esc_html__('Nonce invalide. Rechargez la page et réessayez.', 'rankit-agent-ready'), '', ['response' => 403]);
+            wp_die(esc_html__('Invalid nonce. Reload the page and try again.', 'rankit-agent-ready'), '', ['response' => 403]);
         }
         delete_transient('rankagre_observatory_auto_disabled');
         wp_safe_redirect(admin_url('admin.php?page=rankit-agent-ready'));
@@ -1422,7 +1434,7 @@ function rankagre_detect_homepage_noindex(bool $force_refresh = false): ?array
     if ($code !== 200 || empty($body)) {
         $result = [
             'detected' => false,
-            'reason'   => sprintf(/* translators: %d: HTTP status code */ __('Homepage répond HTTP %d (sonde inutile)', 'rankit-agent-ready'), (int) $code),
+            'reason'   => sprintf(/* translators: %d: HTTP status code */ __('Home page responds with HTTP %d (probe not usable)', 'rankit-agent-ready'), (int) $code),
             'source'   => 'http_status',
         ];
         set_transient($cache_key, $result, 6 * HOUR_IN_SECONDS);
@@ -1455,7 +1467,7 @@ function rankagre_detect_homepage_noindex(bool $force_refresh = false): ?array
             $content_lower = strtolower($content);
             if (strpos($content_lower, 'noindex') !== false || strpos($content_lower, 'none') !== false) {
                 $detected = true;
-                $reason = sprintf(/* translators: %s: content attribute value */ __('Balise <meta name="robots"> détectée avec content="%s"', 'rankit-agent-ready'), esc_html($content));
+                $reason = sprintf(/* translators: %s: content attribute value */ __('<meta name="robots"> tag detected with content="%s"', 'rankit-agent-ready'), esc_html($content));
                 break;
             }
         }
@@ -1471,7 +1483,7 @@ function rankagre_detect_homepage_noindex(bool $force_refresh = false): ?array
             $content_lower = strtolower($content);
             if (strpos($content_lower, 'noindex') !== false || strpos($content_lower, 'none') !== false) {
                 $detected = true;
-                $reason = sprintf(/* translators: %s: content attribute value */ __('Balise <meta name="robots"> (ordre inversé) avec content="%s"', 'rankit-agent-ready'), esc_html($content));
+                $reason = sprintf(/* translators: %s: content attribute value */ __('<meta name="robots"> tag (reversed attribute order) with content="%s"', 'rankit-agent-ready'), esc_html($content));
                 break;
             }
         }
@@ -1479,7 +1491,7 @@ function rankagre_detect_homepage_noindex(bool $force_refresh = false): ?array
 
     $result = [
         'detected' => $detected,
-        'reason'   => $detected ? $reason : __('Aucun noindex détecté sur la homepage', 'rankit-agent-ready'),
+        'reason'   => $detected ? $reason : __('No noindex detected on the home page', 'rankit-agent-ready'),
         'source'   => 'meta_robots_head',
     ];
 
@@ -1532,14 +1544,14 @@ add_action('admin_notices', function () {
             <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#d63638" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;margin-top:1px"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
             <div style="flex-grow:1">
                 <p style="margin:0 0 6px;font-size:14px;color:#1d2327;font-weight:600">
-                    <?php esc_html_e('Balise <meta name="robots" content="noindex"> détectée sur votre homepage.', 'rankit-agent-ready'); ?>
+                    <?php esc_html_e('<meta name="robots" content="noindex"> tag detected on your home page.', 'rankit-agent-ready'); ?>
                 </p>
                 <p style="margin:0 0 8px;font-size:13px;color:#50575e;line-height:1.55">
                     <?php
                     /* translators: %s: detected meta tag content, already escaped via esc_html */
                     printf(
                         /* translators: %s: detected meta tag content */
-                        esc_html__('Détection : %s', 'rankit-agent-ready'),
+                        esc_html__('Detection: %s', 'rankit-agent-ready'),
                         '<code>' . esc_html($result['reason']) . '</code>'
                     );
                     ?>
@@ -1547,25 +1559,25 @@ add_action('admin_notices', function () {
                 <p style="margin:0 0 12px;font-size:13px;color:#50575e;line-height:1.55">
                     <?php
                     echo wp_kses(
-                        __('Cette balise est injectée par un plugin, un thème ou du code custom — pas par les réglages WordPress (qu\'on a déjà vérifiés). Conséquence : Claude, ChatGPT, Perplexity, Gemini, Google et Bing reçoivent l\'instruction explicite de ne pas indexer votre homepage. <strong>Pour les bots qui respectent ce signal, c\'est rédhibitoire.</strong>', 'rankit-agent-ready'),
+                        __('This tag is injected by a plugin, a theme or custom code — not by the WordPress settings (which we already checked). As a result, Claude, ChatGPT, Perplexity, Gemini, Google and Bing are explicitly told not to index your home page. <strong>For bots that respect this signal, it is a dealbreaker.</strong>', 'rankit-agent-ready'),
                         ['strong' => []]
                     );
                     ?>
                 </p>
                 <p style="margin:0 0 12px;font-size:12px;color:#646970;font-style:italic;line-height:1.5">
-                    <?php esc_html_e('Causes probables à investiguer : plugin SEO (Yoast / Rank Math / SEOPress) avec un toggle "noindex" coché, plugin de maintenance ou de privacy custom, fichier functions.php du thème, ou un mu-plugin. Cherchez où la balise est injectée, et désactivez la source.', 'rankit-agent-ready'); ?>
+                    <?php esc_html_e('Likely causes to investigate: an SEO plugin (Yoast / Rank Math / SEOPress) with a "noindex" toggle checked, a maintenance or custom privacy plugin, the theme\'s functions.php file, or a mu-plugin. Find where the tag is injected and disable the source.', 'rankit-agent-ready'); ?>
                 </p>
                 <div style="display:flex;gap:8px;flex-wrap:wrap">
                     <a href="<?php echo esc_url($recheck_url); ?>"
                        class="button button-primary"
                        style="display:inline-flex;align-items:center;gap:5px">
                         <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>
-                        <?php esc_html_e('Re-tester maintenant', 'rankit-agent-ready'); ?>
+                        <?php esc_html_e('Test again now', 'rankit-agent-ready'); ?>
                     </a>
                     <a href="<?php echo esc_url($dismiss_url); ?>"
                        class="button button-link"
                        style="color:#646970;font-size:12px;text-decoration:underline">
-                        <?php esc_html_e('Masquer 7 jours', 'rankit-agent-ready'); ?>
+                        <?php esc_html_e('Hide for 7 days', 'rankit-agent-ready'); ?>
                     </a>
                 </div>
             </div>
@@ -1588,7 +1600,7 @@ add_action('admin_init', function () {
 
     if ($action === 'rankagre_recheck_noindex_now') {
         if (!wp_verify_nonce($nonce, 'rankagre_recheck_noindex_now')) {
-            wp_die(esc_html__('Nonce invalide. Rechargez la page et réessayez.', 'rankit-agent-ready'), '', ['response' => 403]);
+            wp_die(esc_html__('Invalid nonce. Reload the page and try again.', 'rankit-agent-ready'), '', ['response' => 403]);
         }
         // Invalider le cache pour forcer une nouvelle sonde au prochain admin_notices
         delete_transient('rankagre_homepage_noindex_check');
@@ -1601,7 +1613,7 @@ add_action('admin_init', function () {
 
     if ($action === 'rankagre_dismiss_noindex_notice') {
         if (!wp_verify_nonce($nonce, 'rankagre_dismiss_noindex_notice')) {
-            wp_die(esc_html__('Nonce invalide. Rechargez la page et réessayez.', 'rankit-agent-ready'), '', ['response' => 403]);
+            wp_die(esc_html__('Invalid nonce. Reload the page and try again.', 'rankit-agent-ready'), '', ['response' => 403]);
         }
         // Dismiss 7 jours (même logique que maintenance : on attend pas trop)
         set_transient('rankagre_noindex_notice_dismissed', 1, 7 * DAY_IN_SECONDS);
@@ -1627,7 +1639,7 @@ add_action('admin_init', function () {
        confirmation pour afficher la notice undo. */
     if ($action === 'rankagre_disable_community_sharing') {
         if (!wp_verify_nonce($nonce, 'rankagre_disable_community_sharing')) {
-            wp_die(esc_html__('Nonce invalide. Rechargez la page et réessayez.', 'rankit-agent-ready'), '', ['response' => 403]);
+            wp_die(esc_html__('Invalid nonce. Reload the page and try again.', 'rankit-agent-ready'), '', ['response' => 403]);
         }
         $current = get_option(RANKAGRE_OPTION_KEY, []);
         if (!is_array($current)) $current = [];
@@ -1653,7 +1665,7 @@ add_action('admin_init', function () {
        précaution ; si ce n'est pas le cas, on le force aussi à 1. */
     if ($action === 'rankagre_reenable_community_sharing') {
         if (!wp_verify_nonce($nonce, 'rankagre_reenable_community_sharing')) {
-            wp_die(esc_html__('Nonce invalide. Rechargez la page et réessayez.', 'rankit-agent-ready'), '', ['response' => 403]);
+            wp_die(esc_html__('Invalid nonce. Reload the page and try again.', 'rankit-agent-ready'), '', ['response' => 403]);
         }
         $current = get_option(RANKAGRE_OPTION_KEY, []);
         if (!is_array($current)) $current = [];
@@ -1684,7 +1696,7 @@ add_action('admin_init', function () {
        hint "+ suivi local" affiché à côté du toggle). */
     if ($action === 'rankagre_enable_community_sharing') {
         if (!wp_verify_nonce($nonce, 'rankagre_enable_community_sharing')) {
-            wp_die(esc_html__('Nonce invalide. Rechargez la page et réessayez.', 'rankit-agent-ready'), '', ['response' => 403]);
+            wp_die(esc_html__('Invalid nonce. Reload the page and try again.', 'rankit-agent-ready'), '', ['response' => 403]);
         }
         $current = get_option(RANKAGRE_OPTION_KEY, []);
         if (!is_array($current)) $current = [];
@@ -1738,12 +1750,12 @@ add_action('admin_notices', function () {
         <div class="notice notice-info is-dismissible rankagre-share-undo-notice" style="border-left-color:#2271b1">
             <p style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">
                 <span style="flex:1;min-width:300px">
-                    <strong><?php esc_html_e('Partage observatoire désactivé.', 'rankit-agent-ready'); ?></strong>
-                    <?php esc_html_e('Vous perdez l\'accès aux médianes de votre catégorie, au baromètre des bots émergents et aux insights communautaires personnalisés. Votre tracking analytics local reste actif.', 'rankit-agent-ready'); ?>
+                    <strong><?php esc_html_e('Observatory sharing disabled.', 'rankit-agent-ready'); ?></strong>
+                    <?php esc_html_e('You lose access to your category\'s medians, the emerging bots barometer and personalized community insights. Your local analytics tracking remains active.', 'rankit-agent-ready'); ?>
                 </span>
                 <a href="<?php echo esc_url($reenable_url); ?>"
                    class="button button-primary rankagre-share-undo-link">
-                    <?php esc_html_e('Réactiver', 'rankit-agent-ready'); ?>
+                    <?php esc_html_e('Re-enable', 'rankit-agent-ready'); ?>
                 </a>
             </p>
         </div>
@@ -1770,8 +1782,8 @@ add_action('admin_notices', function () {
         ?>
         <div class="notice notice-success is-dismissible">
             <p>
-                <strong><?php esc_html_e('Partage observatoire réactivé.', 'rankit-agent-ready'); ?></strong>
-                <?php esc_html_e('Bienvenue de retour ! Vos statistiques anonymes seront à nouveau partagées à la communauté lors du prochain envoi hebdomadaire.', 'rankit-agent-ready'); ?>
+                <strong><?php esc_html_e('Observatory sharing re-enabled.', 'rankit-agent-ready'); ?></strong>
+                <?php esc_html_e('Welcome back! Your anonymous statistics will be shared with the community again in the next weekly submission.', 'rankit-agent-ready'); ?>
             </p>
         </div>
         <?php
@@ -1786,8 +1798,8 @@ add_action('admin_notices', function () {
         ?>
         <div class="notice notice-success is-dismissible">
             <p>
-                <strong><?php esc_html_e('Bienvenue dans l\'observatoire !', 'rankit-agent-ready'); ?></strong>
-                <?php esc_html_e('Votre site est désormais contributeur. Votre première contribution anonyme sera envoyée d\'ici 24 heures, et vos insights communautaires personnalisés apparaîtront ici dès le prochain cycle d\'agrégation. Merci de faire grandir le projet.', 'rankit-agent-ready'); ?>
+                <strong><?php esc_html_e('Welcome to the observatory!', 'rankit-agent-ready'); ?></strong>
+                <?php esc_html_e('Your site is now a contributor. Your first anonymous contribution will be sent within 24 hours, and your personalized community insights will appear here after the next aggregation cycle. Thanks for helping the project grow.', 'rankit-agent-ready'); ?>
             </p>
         </div>
         <?php
@@ -1830,7 +1842,7 @@ function rankagre_detect_maintenance_state(): ?array
         if ($age > 600) {
             return [
                 'type'        => 'core',
-                'detail'      => sprintf(/* translators: %d: number of minutes */ __('Fichier .maintenance bloqué depuis %d minutes', 'rankit-agent-ready'), (int) ($age / 60)),
+                'detail'      => sprintf(/* translators: %d: number of minutes */ __('.maintenance file stuck for %d minutes', 'rankit-agent-ready'), (int) ($age / 60)),
                 'plugin_name' => null,
             ];
         }
@@ -1964,7 +1976,7 @@ add_action('admin_notices', function () {
             <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#d63638" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;margin-top:1px"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
             <div style="flex-grow:1">
                 <p style="margin:0 0 6px;font-size:14px;color:#1d2327;font-weight:600">
-                    <?php esc_html_e('Votre site est en mode maintenance.', 'rankit-agent-ready'); ?>
+                    <?php esc_html_e('Your site is in maintenance mode.', 'rankit-agent-ready'); ?>
                 </p>
                 <p style="margin:0 0 8px;font-size:13px;color:#50575e;line-height:1.55">
                     <strong><?php echo esc_html($state['detail']); ?></strong>
@@ -1973,7 +1985,7 @@ add_action('admin_notices', function () {
                     <p style="margin:0 0 12px;font-size:13px;color:#50575e;line-height:1.55">
                         <?php
                         echo wp_kses(
-                            __('WordPress retourne un <code>HTTP 503 Service Unavailable</code> à tous les visiteurs, y compris les bots IA et les moteurs de recherche. Si l\'état persiste plus de 3 jours, Google et les autres commencent à désindexer vos pages. Cause probable : une mise à jour de WordPress qui a planté en cours de route et a laissé le fichier <code>.maintenance</code> orphelin à la racine du site.', 'rankit-agent-ready'),
+                            __('WordPress returns an <code>HTTP 503 Service Unavailable</code> to all visitors, including AI bots and search engines. If this lasts more than 3 days, Google and others start deindexing your pages. Likely cause: a WordPress update that crashed midway and left an orphaned <code>.maintenance</code> file at the site root.', 'rankit-agent-ready'),
                             ['code' => []]
                         );
                         ?>
@@ -1981,7 +1993,7 @@ add_action('admin_notices', function () {
                     <p style="margin:0 0 12px;font-size:12px;color:#646970;font-style:italic;line-height:1.5">
                         <?php
                         echo wp_kses(
-                            __('<strong>Pour corriger</strong> : supprimez le fichier <code>.maintenance</code> à la racine de votre installation WordPress (via FTP, SSH, ou le gestionnaire de fichiers de votre hébergeur).', 'rankit-agent-ready'),
+                            __('<strong>To fix it</strong>: delete the <code>.maintenance</code> file at the root of your WordPress installation (via FTP, SSH, or your host\'s file manager).', 'rankit-agent-ready'),
                             ['code' => [], 'strong' => []]
                         );
                         ?>
@@ -1990,7 +2002,7 @@ add_action('admin_notices', function () {
                     <p style="margin:0 0 12px;font-size:13px;color:#50575e;line-height:1.55">
                         <?php
                         echo wp_kses(
-                            __('Le plugin de maintenance affiche une page d\'attente à la place de votre contenu. Selon sa configuration, il peut retourner un <code>HTTP 503</code> ou un <code>HTTP 200</code> avec un contenu de remplacement. Dans les deux cas, les bots IA ne voient pas vos vraies pages — vous êtes invisible pour Claude, ChatGPT, Perplexity et les autres.', 'rankit-agent-ready'),
+                            __('The maintenance plugin displays a holding page instead of your content. Depending on its configuration, it may return an <code>HTTP 503</code> or an <code>HTTP 200</code> with placeholder content. Either way, AI bots don\'t see your real pages — you are invisible to Claude, ChatGPT, Perplexity and the others.', 'rankit-agent-ready'),
                             ['code' => []]
                         );
                         ?>
@@ -1999,7 +2011,7 @@ add_action('admin_notices', function () {
                         <?php
                         printf(
                             /* translators: %s: plugin name */
-                            esc_html__('Pour corriger : ouvrez les réglages du plugin %s et désactivez le mode maintenance, ou désactivez complètement le plugin si vous n\'en avez plus besoin.', 'rankit-agent-ready'),
+                            esc_html__('To fix it: open the settings of the %s plugin and turn off maintenance mode, or deactivate the plugin entirely if you no longer need it.', 'rankit-agent-ready'),
                             '<strong>' . esc_html($state['plugin_name']) . '</strong>'
                         );
                         ?>
@@ -2011,13 +2023,13 @@ add_action('admin_notices', function () {
                            class="button button-primary"
                            style="display:inline-flex;align-items:center;gap:5px;background:#d63638;border-color:#d63638">
                             <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 11a7 7 0 0 1-7 7m0 0a7 7 0 0 1-7-7m7 7v4m0 0H8m4 0h4"/></svg>
-                            <?php esc_html_e('Ouvrir la liste des extensions', 'rankit-agent-ready'); ?>
+                            <?php esc_html_e('Open the plugins list', 'rankit-agent-ready'); ?>
                         </a>
                     <?php endif; ?>
                     <a href="<?php echo esc_url($dismiss_url); ?>"
                        class="button button-link"
                        style="color:#646970;font-size:12px;text-decoration:underline">
-                        <?php esc_html_e('Je sais, j\'y travaille — masquer 7 jours', 'rankit-agent-ready'); ?>
+                        <?php esc_html_e('I know, I\'m working on it — hide for 7 days', 'rankit-agent-ready'); ?>
                     </a>
                 </div>
             </div>
@@ -2040,7 +2052,7 @@ add_action('admin_init', function () {
 
     if ($action === 'rankagre_dismiss_maintenance_notice') {
         if (!wp_verify_nonce($nonce, 'rankagre_dismiss_maintenance_notice')) {
-            wp_die(esc_html__('Nonce invalide. Rechargez la page et réessayez.', 'rankit-agent-ready'), '', ['response' => 403]);
+            wp_die(esc_html__('Invalid nonce. Reload the page and try again.', 'rankit-agent-ready'), '', ['response' => 403]);
         }
         // Dismiss 7 jours (plus court que blog_public car maintenance = temporaire)
         set_transient('rankagre_maintenance_notice_dismissed', 1, 7 * DAY_IN_SECONDS);
@@ -2105,34 +2117,34 @@ add_action('admin_notices', function () {
             <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#d63638" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;margin-top:1px"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
             <div style="flex-grow:1">
                 <p style="margin:0 0 6px;font-size:14px;color:#1d2327;font-weight:600">
-                    <?php esc_html_e('Votre site est invisible pour les IA et les moteurs de recherche.', 'rankit-agent-ready'); ?>
+                    <?php esc_html_e('Your site is invisible to AI tools and search engines.', 'rankit-agent-ready'); ?>
                 </p>
                 <p style="margin:0 0 12px;font-size:13px;color:#50575e;line-height:1.55">
                     <?php
                     echo wp_kses(
-                        __('Dans <strong>Réglages → Lecture</strong>, la case <em>« Demander aux moteurs de recherche de ne pas indexer ce site »</em> est cochée. WordPress ajoute donc <code>noindex,nofollow</code> sur toutes vos pages, et bloque robots.txt + sitemaps. Les bots IA (Claude, ChatGPT, Perplexity, Gemini) respectent ce signal et ignorent votre site. C\'est exactement l\'inverse de ce que fait Rankit Agent Ready.', 'rankit-agent-ready'),
+                        __('In <strong>Settings → Reading</strong>, the <em>“Discourage search engines from indexing this site”</em> box is checked. WordPress therefore adds <code>noindex,nofollow</code> to all your pages and blocks robots.txt + sitemaps. AI bots (Claude, ChatGPT, Perplexity, Gemini) respect this signal and ignore your site. That\'s the exact opposite of what Rankit Agent Ready does.', 'rankit-agent-ready'),
                         ['strong' => [], 'em' => [], 'code' => []]
                     );
                     ?>
                 </p>
                 <p style="margin:0 0 12px;font-size:12px;color:#646970;font-style:italic;line-height:1.5">
-                    <?php esc_html_e('Cette option est souvent activée pendant le développement puis oubliée au passage en production. Si c\'est le cas, corrigez en un clic ci-dessous. Si vous avez vraiment besoin que votre site reste invisible (intranet, site de test public), vous pouvez masquer ce message.', 'rankit-agent-ready'); ?>
+                    <?php esc_html_e('This option is often enabled during development and then forgotten when going live. If that\'s the case, fix it in one click below. If you really need your site to stay invisible (intranet, public test site), you can hide this message.', 'rankit-agent-ready'); ?>
                 </p>
                 <div style="display:flex;gap:8px;flex-wrap:wrap">
                     <a href="<?php echo esc_url($fix_url); ?>"
                        class="button button-primary"
                        style="display:inline-flex;align-items:center;gap:5px;background:#d63638;border-color:#d63638">
                         <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
-                        <?php esc_html_e('Corriger en un clic (rendre le site indexable)', 'rankit-agent-ready'); ?>
+                        <?php esc_html_e('Fix in one click (make the site indexable)', 'rankit-agent-ready'); ?>
                     </a>
                     <a href="<?php echo esc_url(admin_url('options-reading.php')); ?>"
                        class="button button-secondary">
-                        <?php esc_html_e('Ouvrir Réglages → Lecture', 'rankit-agent-ready'); ?>
+                        <?php esc_html_e('Open Settings → Reading', 'rankit-agent-ready'); ?>
                     </a>
                     <a href="<?php echo esc_url($dismiss_url); ?>"
                        class="button button-link"
                        style="color:#646970;font-size:12px;text-decoration:underline">
-                        <?php esc_html_e('Je l\'assume, masquer ce message', 'rankit-agent-ready'); ?>
+                        <?php esc_html_e('I\'m aware, hide this message', 'rankit-agent-ready'); ?>
                     </a>
                 </div>
             </div>
@@ -2157,7 +2169,7 @@ add_action('admin_init', function () {
 
     if ($action === 'rankagre_fix_blog_public') {
         if (!wp_verify_nonce($nonce, 'rankagre_fix_blog_public')) {
-            wp_die(esc_html__('Nonce invalide. Rechargez la page et réessayez.', 'rankit-agent-ready'), '', ['response' => 403]);
+            wp_die(esc_html__('Invalid nonce. Reload the page and try again.', 'rankit-agent-ready'), '', ['response' => 403]);
         }
         // Bascule blog_public à 1 (= site indexable)
         update_option('blog_public', 1);
@@ -2169,7 +2181,7 @@ add_action('admin_init', function () {
 
     if ($action === 'rankagre_dismiss_blog_public_notice') {
         if (!wp_verify_nonce($nonce, 'rankagre_dismiss_blog_public_notice')) {
-            wp_die(esc_html__('Nonce invalide. Rechargez la page et réessayez.', 'rankit-agent-ready'), '', ['response' => 403]);
+            wp_die(esc_html__('Invalid nonce. Reload the page and try again.', 'rankit-agent-ready'), '', ['response' => 403]);
         }
         // Dismiss persistant 30 jours : si l'utilisateur recoche blog_public=0 ailleurs
         // plus tard, le transient empêchera quand même la notice de revenir pendant 30 jours.
@@ -2286,6 +2298,7 @@ function sanitize_settings($input): array
         'okf_publish',              // v1.0.0-rc33 : publication OKF /okf/ (opt-in)
         'okf_cache_disabled',       // v1.0.0-rc33 : désactiver le cache disque /okf/
         'okf_publish_metrics',      // 1.0.0 : statistiques IA publiées dans /okf/ (opt-in)
+        'agent_search_enabled',     // 1.1.0 : recherche pour les agents (opt-in)
     ] as $key) {
         $output[$key] = !empty($input[$key]) ? 1 : 0;
     }
@@ -3123,7 +3136,19 @@ function render_version_update_notice(): void
     if (!file_exists($readme_path)) {
         $readme_path = plugin_dir_path(__FILE__) . 'readme.txt';
     }
-    if (file_exists($readme_path) && is_readable($readme_path)) {
+    /* 1.1.0 : changelog.txt est en français. Pour toute autre langue, on lit
+       la première ligne de la version dans readme.txt (anglais), au format
+       WordPress.org : « = X.Y.Z = » suivi d'une liste à puces. */
+    $rankagre_notice_locale = function_exists('determine_locale') ? determine_locale() : get_locale();
+    if (strpos((string) $rankagre_notice_locale, 'fr') !== 0) {
+        $readme_path = '';
+        $rankagre_readme_en = safe_read_file(plugin_dir_path(__FILE__) . 'readme.txt');
+        if (is_string($rankagre_readme_en)
+            && preg_match('/^=\s*' . preg_quote($current_version, '/') . '\s*=\s*\n+\*\s*([^\n]+)/m', $rankagre_readme_en, $matches)) {
+            $changelog_intro = trim($matches[1]);
+        }
+    }
+    if ($readme_path !== '' && file_exists($readme_path) && is_readable($readme_path)) {
         $readme_content = safe_read_file($readme_path);
         if ($readme_content !== null) {
             // Pattern : = X.Y.Z (date) : Titre =
@@ -3142,10 +3167,10 @@ function render_version_update_notice(): void
     // Fallback si parsing échoue
     if ($changelog_title === '') {
         /* translators: %s: dynamic value injected at runtime */
-        $changelog_title = sprintf(__('Mise à jour vers la version %s', 'rankit-agent-ready'), $current_version);
+        $changelog_title = sprintf(__('Update to version %s', 'rankit-agent-ready'), $current_version);
     }
     if ($changelog_intro === '') {
-        $changelog_intro = __('Cette nouvelle version apporte des améliorations et corrections. Consultez le changelog complet pour plus de détails.', 'rankit-agent-ready');
+        $changelog_intro = __('This new version brings improvements and fixes. See the full changelog for details.', 'rankit-agent-ready');
     }
 
     // URL pour dismiss : ajouter ?rankagre_dismiss_update_notice=1 + nonce
@@ -3172,7 +3197,7 @@ function render_version_update_notice(): void
 
     ?>
     <div class="rankagre-update-notice">
-        <button type="button" class="rankagre-update-notice-close" data-rankagre-href="<?php echo esc_url($dismiss_url); ?>" aria-label="<?php esc_attr_e('Fermer cette notification', 'rankit-agent-ready'); ?>">
+        <button type="button" class="rankagre-update-notice-close" data-rankagre-href="<?php echo esc_url($dismiss_url); ?>" aria-label="<?php esc_attr_e('Close this notification', 'rankit-agent-ready'); ?>">
             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:16px;height:16px"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
         </button>
 
@@ -3185,16 +3210,16 @@ function render_version_update_notice(): void
                     <?php echo esc_html(sprintf(
                         $is_patch
                             /* translators: %s: dynamic value injected at runtime */
-                            ? __('Rankit Agent Ready mis à jour vers la version %s', 'rankit-agent-ready')
+                            ? __('Rankit Agent Ready updated to version %s', 'rankit-agent-ready')
                             /* translators: %s: dynamic value injected at runtime */
-                            : __('Rankit Agent Ready a été mis à jour vers la version %s', 'rankit-agent-ready'),
+                            : __('Rankit Agent Ready has been updated to version %s', 'rankit-agent-ready'),
                         $current_version
                     )); ?>
                 </h3>
                 <p class="rankagre-update-notice-subtitle">
                     <?php echo esc_html(sprintf(
                         /* translators: %s: dynamic value injected at runtime */
-                        __('Précédente version installée : %s', 'rankit-agent-ready'),
+                        __('Previously installed version: %s', 'rankit-agent-ready'),
                         $last_seen
                     )); ?>
                 </p>
@@ -3209,15 +3234,15 @@ function render_version_update_notice(): void
         </p>
 
         <div class="rankagre-update-notice-actions">
-            <a href="<?php /* translators: %s: dynamic value injected at runtime */ echo esc_url($changelog_url); ?>" class="thickbox button button-primary rankagre-update-notice-btn-primary" title="<?php echo esc_attr(sprintf(__('Changelog Rankit Agent Ready %s', 'rankit-agent-ready'), $current_version)); ?>">
+            <a href="<?php /* translators: %s: dynamic value injected at runtime */ echo esc_url($changelog_url); ?>" class="thickbox button button-primary rankagre-update-notice-btn-primary" title="<?php echo esc_attr(sprintf(__('Rankit Agent Ready %s changelog', 'rankit-agent-ready'), $current_version)); ?>">
                 <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:14px;height:14px;flex-shrink:0"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/><path d="M10 9H8"/></svg>
-                <?php esc_html_e('Voir le changelog complet', 'rankit-agent-ready'); ?>
+                <?php esc_html_e('View the full changelog', 'rankit-agent-ready'); ?>
             </a>
             <a href="<?php echo esc_url($dashboard_url); ?>" class="button rankagre-update-notice-btn-secondary">
-                <?php esc_html_e('Aller au tableau de bord', 'rankit-agent-ready'); ?>
+                <?php esc_html_e('Go to the dashboard', 'rankit-agent-ready'); ?>
             </a>
             <a href="<?php echo esc_url($dismiss_url); ?>" class="rankagre-update-notice-btn-link">
-                <?php esc_html_e('Plus tard', 'rankit-agent-ready'); ?>
+                <?php esc_html_e('Later', 'rankit-agent-ready'); ?>
             </a>
         </div>
     </div>
@@ -3230,7 +3255,7 @@ function render_version_update_notice(): void
 function render_settings_page(): void
 {
     if (!current_user_can('manage_options')) {
-        wp_die(esc_html__('Accès refusé.', 'rankit-agent-ready'));
+        wp_die(esc_html__('Access denied.', 'rankit-agent-ready'));
     }
 
     $settings = get_plugin_settings();
@@ -3239,7 +3264,7 @@ function render_settings_page(): void
     // Notice après save (Settings API)
     if (in_array('settings_updated', wp_list_pluck(get_settings_errors(), 'code'), true)) {
         echo '<div class="notice notice-success is-dismissible"><p><strong>' .
-             esc_html__('Réglages enregistrés.', 'rankit-agent-ready') .
+             esc_html__('Settings saved.', 'rankit-agent-ready') .
              '</strong></p></div>';
     }
 
@@ -3279,22 +3304,22 @@ function render_settings_page(): void
                     <span class="rankagre-rankit-banner-version">v<?php echo esc_html(RANKAGRE_VERSION); ?></span>
                 </h1>
                 <p class="rankagre-rankit-banner-subtitle">
-                    <?php esc_html_e('Cité, piloté, mesuré : votre site agent ready.', 'rankit-agent-ready'); ?>
+                    <?php esc_html_e('Cited, controlled, measured: your site, agent ready.', 'rankit-agent-ready'); ?>
                 </p>
                 <p class="rankagre-rankit-banner-tagline">
-                    <em><?php esc_html_e('Le plugin WordPress LLM Friendly pour ChatGPT, Claude, Gemini, Mistral et Perplexity.', 'rankit-agent-ready'); ?></em>
+                    <em><?php esc_html_e('The LLM-friendly WordPress plugin for ChatGPT, Claude, Gemini, Mistral and Perplexity.', 'rankit-agent-ready'); ?></em>
                 </p>
                 <p class="rankagre-rankit-banner-donate">
                     <a href="<?php echo esc_url(defined('RANKAGRE_DONATE_URL') ? RANKAGRE_DONATE_URL : 'https://wp-agent-ready.com/donate'); ?>" target="_blank" rel="noopener" class="rankagre-donate-link">
                         <?php echo wp_kses(\RankitAgentReady\icon('coffee', ['size' => 15]), \RankitAgentReady\kses_svg()); ?>
-                        <?php esc_html_e('Soutenir le projet', 'rankit-agent-ready'); ?>
+                        <?php esc_html_e('Support us', 'rankit-agent-ready'); ?>
                         <?php echo wp_kses(\RankitAgentReady\icon('arrow-up-right', ['size' => 13]), \RankitAgentReady\kses_svg()); ?>
                     </a>
                 </p>
                 <p class="rankagre-rankit-banner-meta">
-                    <?php esc_html_e('par', 'rankit-agent-ready'); ?>
+                    <?php esc_html_e('by', 'rankit-agent-ready'); ?>
                     <a href="https://www.rankit.fr" target="_blank" rel="noopener"><?php esc_html_e('Frédéric Jézégou, Rankit.fr', 'rankit-agent-ready'); ?></a>
-                    · <?php esc_html_e('consultant SEO/GEO senior', 'rankit-agent-ready'); ?>
+                    · <?php esc_html_e('senior SEO/GEO consultant', 'rankit-agent-ready'); ?>
                 </p>
             </div>
             <div class="rankagre-rankit-banner-actions">
@@ -3322,12 +3347,12 @@ function render_settings_page(): void
         <nav class="rankagre-tabs">
             <a href="#dashboard" class="rankagre-tab is-active" data-rankagre-tab="dashboard">
                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:16px;height:16px;flex-shrink:0"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
-                <?php esc_html_e('Tableau de bord', 'rankit-agent-ready'); ?>
+                <?php esc_html_e('Dashboard', 'rankit-agent-ready'); ?>
             </a>
             <a href="#observatory" class="rankagre-tab" data-rankagre-tab="observatory">
                 <?php /* v0.9.986 : icône Lucide "telescope", aligné avec la maquette */ ?>
                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:16px;height:16px;flex-shrink:0"><path d="m10.065 12.493-6.18 1.318a.934.934 0 0 1-1.108-.702l-.537-2.15a1.07 1.07 0 0 1 .691-1.265l13.504-4.44"/><path d="m13.56 11.747 4.332-.924"/><path d="m16 21-3.105-6.21"/><path d="M16.485 5.94a2 2 0 0 1 1.455-2.425l1.09-.272a1 1 0 0 1 1.212.727l1.515 6.06a1 1 0 0 1-.727 1.213l-1.09.272a2 2 0 0 1-2.425-1.455z"/><path d="m6.158 8.633 1.114 4.456"/><path d="m8 21 3.105-6.21"/><circle cx="12" cy="13" r="2"/></svg>
-                <?php esc_html_e('Observatoire', 'rankit-agent-ready'); ?>
+                <?php esc_html_e('Observatory', 'rankit-agent-ready'); ?>
                 <?php
                 /* Badge "nouveautés" si transient présent ou si l'utilisateur n'a
                    jamais visité l'onglet. La logique fine est dans render_observatory_panel(). */
@@ -3343,11 +3368,11 @@ function render_settings_page(): void
             </a>
             <a href="#cache" class="rankagre-tab" data-rankagre-tab="cache">
                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:16px;height:16px;flex-shrink:0"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></svg>
-                <?php esc_html_e('Cache &amp; Statique', 'rankit-agent-ready'); ?>
+                <?php esc_html_e('Cache &amp; Static', 'rankit-agent-ready'); ?>
             </a>
             <a href="#discovery" class="rankagre-tab" data-rankagre-tab="discovery">
                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:16px;height:16px;flex-shrink:0"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/></svg>
-                <?php esc_html_e('Découverte IA', 'rankit-agent-ready'); ?>
+                <?php esc_html_e('AI Discovery', 'rankit-agent-ready'); ?>
             </a>
             <a href="#mcp" class="rankagre-tab" data-rankagre-tab="mcp">
                 <?php echo wp_kses(\RankitAgentReady\icon('plug', ['size' => 16]), \RankitAgentReady\kses_svg()); ?>
@@ -3355,7 +3380,7 @@ function render_settings_page(): void
             </a>
             <a href="#tools" class="rankagre-tab" data-rankagre-tab="tools">
                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:16px;height:16px;flex-shrink:0"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
-                <?php esc_html_e('Tests &amp; Outils', 'rankit-agent-ready'); ?>
+                <?php esc_html_e('Tests &amp; Tools', 'rankit-agent-ready'); ?>
             </a>
         </nav>
 
@@ -3389,29 +3414,29 @@ function render_settings_page(): void
             <div class="rankagre-modal-content">
                 <h2 class="rankagre-modal-title">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:20px;height:20px"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
-                    <?php esc_html_e('Supprimer tous les fichiers .md d\'articles et de pages', 'rankit-agent-ready'); ?>
+                    <?php esc_html_e('Delete all post and page .md files', 'rankit-agent-ready'); ?>
                 </h2>
                 <div class="rankagre-modal-warning">
-                    <strong><?php esc_html_e('Action irréversible.', 'rankit-agent-ready'); ?></strong>
-                    <?php esc_html_e('Cette opération va supprimer tous les jumeaux Markdown d\'articles et de pages générés sur disque.', 'rankit-agent-ready'); ?>
+                    <strong><?php esc_html_e('This action cannot be undone.', 'rankit-agent-ready'); ?></strong>
+                    <?php esc_html_e('This will delete all generated Markdown twins of posts and pages from disk.', 'rankit-agent-ready'); ?>
                 </div>
-                <p class="rankagre-modal-intro"><?php esc_html_e('Les fichiers suivants vont être supprimés :', 'rankit-agent-ready'); ?></p>
+                <p class="rankagre-modal-intro"><?php esc_html_e('The following files will be deleted:', 'rankit-agent-ready'); ?></p>
                 <ul class="rankagre-modal-list">
-                    <li><strong><?php esc_html_e('Tous les .md d\'articles et de pages', 'rankit-agent-ready'); ?></strong><br><span class="rankagre-modal-list-detail"><?php esc_html_e('Y compris ceux générés via la régénération par lots', 'rankit-agent-ready'); ?></span></li>
-                    <li><strong><?php esc_html_e('Le fichier index.md à la racine', 'rankit-agent-ready'); ?></strong><br><span class="rankagre-modal-list-detail"><?php
+                    <li><strong><?php esc_html_e('All post and page .md files', 'rankit-agent-ready'); ?></strong><br><span class="rankagre-modal-list-detail"><?php esc_html_e('Including those generated through batch regeneration', 'rankit-agent-ready'); ?></span></li>
+                    <li><strong><?php esc_html_e('The index.md file at the site root', 'rankit-agent-ready'); ?></strong><br><span class="rankagre-modal-list-detail"><?php
                         /* v0.9.118 : URL réelle du site au lieu de l'ancien placeholder
                            "https://votre-site.com/index.md". home_url('index.md') retourne
                            l'URL complète avec le domaine actif. */
                         /* translators: %s: dynamic value injected at runtime */
-                        printf(esc_html__('Servi sur %s', 'rankit-agent-ready'), esc_html(home_url('index.md')));
+                        printf(esc_html__('Served at %s', 'rankit-agent-ready'), esc_html(home_url('index.md')));
                     ?></span></li>
                 </ul>
-                <p class="rankagre-modal-footnote"><?php esc_html_e('Les .md d\'archives (catégories, tags, auteurs) ne sont PAS concernés par cette action — utilisez les boutons dédiés dans la section « Archives WordPress » ci-dessous.', 'rankit-agent-ready'); ?></p>
-                <p class="rankagre-modal-footnote"><?php esc_html_e('Les options du plugin restent inchangées. Si la génération statique est active, les .md seront automatiquement régénérés à chaque enregistrement d\'article.', 'rankit-agent-ready'); ?></p>
+                <p class="rankagre-modal-footnote"><?php esc_html_e('Archive .md files (categories, tags, authors) are NOT affected by this action — use the dedicated buttons in the “WordPress archives” section below.', 'rankit-agent-ready'); ?></p>
+                <p class="rankagre-modal-footnote"><?php esc_html_e('Plugin settings remain unchanged. If static generation is enabled, .md files will be regenerated automatically each time a post is saved.', 'rankit-agent-ready'); ?></p>
                 <div class="rankagre-modal-actions">
-                    <button type="button" class="button" data-rankagre-hide="rankagre-modal-clean"><?php esc_html_e('Annuler', 'rankit-agent-ready'); ?></button>
+                    <button type="button" class="button" data-rankagre-hide="rankagre-modal-clean"><?php esc_html_e('Cancel', 'rankit-agent-ready'); ?></button>
                     <a href="<?php echo esc_url(wp_nonce_url(admin_url('admin.php?page=rankit-agent-ready&action=rankagre_clean'), 'rankagre_clean')); ?>" class="rankagre-btn-reset-confirm">
-                        <?php esc_html_e('Confirmer et supprimer', 'rankit-agent-ready'); ?>
+                        <?php esc_html_e('Confirm and delete', 'rankit-agent-ready'); ?>
                     </a>
                 </div>
             </div>
@@ -3431,25 +3456,25 @@ function render_settings_page(): void
            et supprimer » de chaque modale délègue au JS qui appelle l'AJAX. */
         $rankagre_archive_modal_specs = [
             'category' => [
-                'title'    => __('Supprimer tous les fichiers .md de catégories', 'rankit-agent-ready'),
-                'warning'  => __('Cette opération va supprimer tous les jumeaux Markdown de catégories générés sur disque.', 'rankit-agent-ready'),
-                'item'     => __('Tous les .md de catégories', 'rankit-agent-ready'),
-                'detail'   => __('Y compris ceux générés via la régénération par lots', 'rankit-agent-ready'),
-                'btn'      => __('Régénérer les .md catégories', 'rankit-agent-ready'),
+                'title'    => __('Delete all category .md files', 'rankit-agent-ready'),
+                'warning'  => __('This will delete all generated Markdown twins of categories from disk.', 'rankit-agent-ready'),
+                'item'     => __('All category .md files', 'rankit-agent-ready'),
+                'detail'   => __('Including those generated through batch regeneration', 'rankit-agent-ready'),
+                'btn'      => __('Regenerate category .md files', 'rankit-agent-ready'),
             ],
             'tag' => [
-                'title'    => __('Supprimer tous les fichiers .md de tags', 'rankit-agent-ready'),
-                'warning'  => __('Cette opération va supprimer tous les jumeaux Markdown de tags générés sur disque.', 'rankit-agent-ready'),
-                'item'     => __('Tous les .md de tags', 'rankit-agent-ready'),
-                'detail'   => __('Y compris ceux générés via la régénération par lots', 'rankit-agent-ready'),
-                'btn'      => __('Régénérer les .md tags', 'rankit-agent-ready'),
+                'title'    => __('Delete all tag .md files', 'rankit-agent-ready'),
+                'warning'  => __('This will delete all generated Markdown twins of tags from disk.', 'rankit-agent-ready'),
+                'item'     => __('All tag .md files', 'rankit-agent-ready'),
+                'detail'   => __('Including those generated through batch regeneration', 'rankit-agent-ready'),
+                'btn'      => __('Regenerate tag .md files', 'rankit-agent-ready'),
             ],
             'author' => [
-                'title'    => __('Supprimer tous les fichiers .md d\'auteurs', 'rankit-agent-ready'),
-                'warning'  => __('Cette opération va supprimer tous les jumeaux Markdown d\'auteurs générés sur disque.', 'rankit-agent-ready'),
-                'item'     => __('Tous les .md d\'auteurs', 'rankit-agent-ready'),
-                'detail'   => __('Y compris ceux générés via la régénération par lots', 'rankit-agent-ready'),
-                'btn'      => __('Régénérer les .md auteurs', 'rankit-agent-ready'),
+                'title'    => __('Delete all author .md files', 'rankit-agent-ready'),
+                'warning'  => __('This will delete all generated Markdown twins of authors from disk.', 'rankit-agent-ready'),
+                'item'     => __('All author .md files', 'rankit-agent-ready'),
+                'detail'   => __('Including those generated through batch regeneration', 'rankit-agent-ready'),
+                'btn'      => __('Regenerate author .md files', 'rankit-agent-ready'),
             ],
         ];
         foreach ($rankagre_archive_modal_specs as $rankagre_atype => $rankagre_aspec) :
@@ -3463,10 +3488,10 @@ function render_settings_page(): void
                     <?php echo esc_html($rankagre_aspec['title']); ?>
                 </h2>
                 <div class="rankagre-modal-warning">
-                    <strong><?php esc_html_e('Action irréversible.', 'rankit-agent-ready'); ?></strong>
+                    <strong><?php esc_html_e('This action cannot be undone.', 'rankit-agent-ready'); ?></strong>
                     <?php echo esc_html($rankagre_aspec['warning']); ?>
                 </div>
-                <p class="rankagre-modal-intro"><?php esc_html_e('Les fichiers suivants vont être supprimés :', 'rankit-agent-ready'); ?></p>
+                <p class="rankagre-modal-intro"><?php esc_html_e('The following files will be deleted:', 'rankit-agent-ready'); ?></p>
                 <ul class="rankagre-modal-list">
                     <li>
                         <strong><?php echo esc_html($rankagre_aspec['item']); ?></strong><br>
@@ -3476,15 +3501,15 @@ function render_settings_page(): void
                 <p class="rankagre-modal-footnote"><?php
                     printf(
                         /* translators: %s: dynamic value injected at runtime */
-                        esc_html__('Les options du plugin restent inchangées. Vous pourrez régénérer les fichiers à tout moment via le bouton « %s ».', 'rankit-agent-ready'),
+                        esc_html__('Plugin settings remain unchanged. You can regenerate the files at any time with the “%s” button.', 'rankit-agent-ready'),
                         esc_html($rankagre_aspec['btn'])
                     );
                 ?></p>
-                <p class="rankagre-modal-footnote"><?php esc_html_e('Note : depuis la v0.9.117, le fallback dynamique reste actif. Tant que l\'archive existe en base de données et que l\'option correspondante est activée, l\'URL .md continuera de retourner du Markdown généré à la volée même sans fichier physique.', 'rankit-agent-ready'); ?></p>
+                <p class="rankagre-modal-footnote"><?php esc_html_e('Note: since v0.9.117, the dynamic fallback stays active. As long as the archive exists in the database and the matching option is enabled, the .md URL will keep returning Markdown generated on the fly, even without a physical file.', 'rankit-agent-ready'); ?></p>
                 <div class="rankagre-modal-actions">
-                    <button type="button" class="button" data-rankagre-hide="<?php echo esc_attr($rankagre_modal_id); ?>"><?php esc_html_e('Annuler', 'rankit-agent-ready'); ?></button>
+                    <button type="button" class="button" data-rankagre-hide="<?php echo esc_attr($rankagre_modal_id); ?>"><?php esc_html_e('Cancel', 'rankit-agent-ready'); ?></button>
                     <button type="button" class="rankagre-btn-reset-confirm rankagre-archive-cleanup-confirm" data-archive-type="<?php echo esc_attr($rankagre_atype); ?>" data-modal-id="<?php echo esc_attr($rankagre_modal_id); ?>">
-                        <?php esc_html_e('Confirmer et supprimer', 'rankit-agent-ready'); ?>
+                        <?php esc_html_e('Confirm and delete', 'rankit-agent-ready'); ?>
                     </button>
                 </div>
             </div>
@@ -3497,21 +3522,21 @@ function render_settings_page(): void
             <div class="rankagre-modal-content">
                 <h2 class="rankagre-modal-title">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:20px;height:20px"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
-                    <?php esc_html_e('Retirer le bloc .htaccess', 'rankit-agent-ready'); ?>
+                    <?php esc_html_e('Remove the .htaccess block', 'rankit-agent-ready'); ?>
                 </h2>
-                <p class="rankagre-modal-intro"><?php esc_html_e('Le bloc .htaccess géré par le plugin va être retiré du fichier .htaccess racine. Conséquences :', 'rankit-agent-ready'); ?></p>
+                <p class="rankagre-modal-intro"><?php esc_html_e('The .htaccess block managed by the plugin will be removed from the root .htaccess file. Consequences:', 'rankit-agent-ready'); ?></p>
                 <ul class="rankagre-modal-list">
-                    <li><strong><?php esc_html_e('Plus de MIME type pour les .md', 'rankit-agent-ready'); ?></strong><br><span class="rankagre-modal-list-detail"><?php esc_html_e('Apache servira les .md en application/octet-stream (téléchargement forcé)', 'rankit-agent-ready'); ?></span></li>
-                    <li><strong><?php esc_html_e('Plus de Content-Disposition: inline', 'rankit-agent-ready'); ?></strong><br><span class="rankagre-modal-list-detail"><?php esc_html_e('Le navigateur téléchargera les .md au lieu de les afficher', 'rankit-agent-ready'); ?></span></li>
-                    <li><strong><?php esc_html_e('Plus de X-Robots-Tag: noindex sur les .md statiques', 'rankit-agent-ready'); ?></strong><br><span class="rankagre-modal-list-detail"><?php esc_html_e('Google pourra indexer les .md servis directement par Apache (risque de duplicate content)', 'rankit-agent-ready'); ?></span></li>
-                    <li><strong><?php esc_html_e('Plus d\'exclusions de cache pour les bots IA', 'rankit-agent-ready'); ?></strong><br><span class="rankagre-modal-list-detail"><?php esc_html_e('Les requêtes ClaudeBot, GPTBot, etc. recevront du HTML cached au lieu du Markdown', 'rankit-agent-ready'); ?></span></li>
-                    <li><strong><?php esc_html_e('Plus de Link headers RFC 8288 niveau Apache', 'rankit-agent-ready'); ?></strong><br><span class="rankagre-modal-list-detail"><?php esc_html_e('Score isitagentready.com peut chuter de 100/100 à 83-92/100', 'rankit-agent-ready'); ?></span></li>
+                    <li><strong><?php esc_html_e('No more MIME type for .md files', 'rankit-agent-ready'); ?></strong><br><span class="rankagre-modal-list-detail"><?php esc_html_e('Apache will serve .md files as application/octet-stream (forced download)', 'rankit-agent-ready'); ?></span></li>
+                    <li><strong><?php esc_html_e('No more Content-Disposition: inline', 'rankit-agent-ready'); ?></strong><br><span class="rankagre-modal-list-detail"><?php esc_html_e('Browsers will download .md files instead of displaying them', 'rankit-agent-ready'); ?></span></li>
+                    <li><strong><?php esc_html_e('No more X-Robots-Tag: noindex on static .md files', 'rankit-agent-ready'); ?></strong><br><span class="rankagre-modal-list-detail"><?php esc_html_e('Google may index .md files served directly by Apache (risk of duplicate content)', 'rankit-agent-ready'); ?></span></li>
+                    <li><strong><?php esc_html_e('No more cache exclusions for AI bots', 'rankit-agent-ready'); ?></strong><br><span class="rankagre-modal-list-detail"><?php esc_html_e('Requests from ClaudeBot, GPTBot, etc. will receive cached HTML instead of Markdown', 'rankit-agent-ready'); ?></span></li>
+                    <li><strong><?php esc_html_e('No more Apache-level RFC 8288 Link headers', 'rankit-agent-ready'); ?></strong><br><span class="rankagre-modal-list-detail"><?php esc_html_e('isitagentready.com score may drop from 100/100 to 83-92/100', 'rankit-agent-ready'); ?></span></li>
                 </ul>
-                <p class="rankagre-modal-footnote"><?php esc_html_e('Le retrait est propre : seules les lignes entre les marqueurs # BEGIN/END WP Agent-Ready sont supprimées. Aucune modification permanente du .htaccess. Vous pouvez le réinjecter à tout moment.', 'rankit-agent-ready'); ?></p>
+                <p class="rankagre-modal-footnote"><?php esc_html_e('Removal is clean: only the lines between the # BEGIN/END WP Agent-Ready markers are deleted. No permanent change is made to .htaccess. You can re-inject it at any time.', 'rankit-agent-ready'); ?></p>
                 <div class="rankagre-modal-actions">
-                    <button type="button" class="button" data-rankagre-hide="rankagre-modal-remove-htaccess"><?php esc_html_e('Annuler', 'rankit-agent-ready'); ?></button>
+                    <button type="button" class="button" data-rankagre-hide="rankagre-modal-remove-htaccess"><?php esc_html_e('Cancel', 'rankit-agent-ready'); ?></button>
                     <a href="<?php echo esc_url(wp_nonce_url(admin_url('admin.php?page=rankit-agent-ready&action=rankagre_remove_htaccess'), 'rankagre_remove_htaccess')); ?>" class="rankagre-btn-reset-confirm">
-                        <?php esc_html_e('Confirmer et retirer', 'rankit-agent-ready'); ?>
+                        <?php esc_html_e('Confirm and remove', 'rankit-agent-ready'); ?>
                     </a>
                 </div>
             </div>
@@ -3551,40 +3576,40 @@ function render_settings_page(): void
             ?>
 
             <!-- Section : Détection des crawlers IA -->
-            <h2 class="title"><?php esc_html_e('Détection des crawlers IA', 'rankit-agent-ready'); ?></h2>
-            <p class="description"><?php esc_html_e('Comment le plugin reconnaît qu\'une requête provient d\'un crawler IA et doit recevoir du Markdown plutôt que du HTML.', 'rankit-agent-ready'); ?></p>
+            <h2 class="title"><?php esc_html_e('AI crawler detection', 'rankit-agent-ready'); ?></h2>
+            <p class="description"><?php esc_html_e('How the plugin recognizes that a request comes from an AI crawler and should receive Markdown instead of HTML.', 'rankit-agent-ready'); ?></p>
 
             <table class="form-table" role="presentation">
                 <tr>
-                    <th scope="row"><?php esc_html_e('Méthodes de détection', 'rankit-agent-ready'); ?></th>
+                    <th scope="row"><?php esc_html_e('Detection methods', 'rankit-agent-ready'); ?></th>
                     <td>
                         <fieldset>
                             <label>
                                 <input type="checkbox" disabled checked>
-                                <?php esc_html_e('Header HTTP', 'rankit-agent-ready'); ?> <code>Accept: text/markdown</code>
-                                <span class="description" style="color:#646970"> <?php esc_html_e('(toujours actif, conforme RFC 9110)', 'rankit-agent-ready'); ?></span>
+                                <?php esc_html_e('HTTP header', 'rankit-agent-ready'); ?> <code>Accept: text/markdown</code>
+                                <span class="description" style="color:#646970"> <?php esc_html_e('(always active, RFC 9110 compliant)', 'rankit-agent-ready'); ?></span>
                             </label><br>
                             <label>
                                 <input type="checkbox" disabled checked>
-                                <?php esc_html_e('Suffixe URL', 'rankit-agent-ready'); ?> <code>/your-post.md</code>
-                                <span class="description" style="color:#646970"> <?php esc_html_e('(toujours actif quand l\'option « URLs .md » est activée)', 'rankit-agent-ready'); ?></span>
+                                <?php esc_html_e('URL suffix', 'rankit-agent-ready'); ?> <code>/your-post.md</code>
+                                <span class="description" style="color:#646970"> <?php esc_html_e('(always active when the “.md URLs” option is enabled)', 'rankit-agent-ready'); ?></span>
                                 <span class="rankagre-help" data-rankagre-help="md-url-suffix">
-                                    <button type="button" class="rankagre-help-trigger" aria-label="<?php esc_attr_e('En savoir plus sur les URLs .md', 'rankit-agent-ready'); ?>" aria-expanded="false">
+                                    <button type="button" class="rankagre-help-trigger" aria-label="<?php esc_attr_e('Learn more about .md URLs', 'rankit-agent-ready'); ?>" aria-expanded="false">
                                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                             <circle cx="12" cy="12" r="10"></circle>
                                             <path d="M12 16v-4"></path>
                                             <path d="M12 8h.01"></path>
                                         </svg>
                                     </button>
-                                    <span class="rankagre-help-popover" role="dialog" aria-label="<?php esc_attr_e('URLs .md : informations détaillées', 'rankit-agent-ready'); ?>">
+                                    <span class="rankagre-help-popover" role="dialog" aria-label="<?php esc_attr_e('.md URLs: details', 'rankit-agent-ready'); ?>">
                                         <span class="rankagre-help-popover-header">
                                             <span class="rankagre-help-popover-title">
                                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                                     <path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"></path>
                                                 </svg>
-                                                <?php esc_html_e('La voie la plus rapide et la plus indexable', 'rankit-agent-ready'); ?>
+                                                <?php esc_html_e('The fastest and most indexable route', 'rankit-agent-ready'); ?>
                                             </span>
-                                            <button type="button" class="rankagre-help-close" aria-label="<?php esc_attr_e('Fermer', 'rankit-agent-ready'); ?>">
+                                            <button type="button" class="rankagre-help-close" aria-label="<?php esc_attr_e('Close', 'rankit-agent-ready'); ?>">
                                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                                     <line x1="18" y1="6" x2="6" y2="18"></line>
                                                     <line x1="6" y1="6" x2="18" y2="18"></line>
@@ -3600,7 +3625,7 @@ function render_settings_page(): void
                                             echo wp_kses(
                                                 sprintf(
                                                     /* translators: %s: balise <code> contenant ".md" */
-                                                    __('Ajouter %s à l\'URL d\'un article expose une URL canonique pour la version Markdown. C\'est la convention web standard (l\'extension désigne le format) et la plus efficace côté serveur : Apache sert le fichier directement, sans charger PHP ni WordPress.', 'rankit-agent-ready'),
+                                                    __('Appending %s to a post URL exposes a canonical URL for the Markdown version. This is the standard web convention (the extension indicates the format) and the most efficient on the server side: Apache serves the file directly, without loading PHP or WordPress.', 'rankit-agent-ready'),
                                                     '<code>.md</code>'
                                                 ),
                                                 ['code' => []]
@@ -3611,7 +3636,7 @@ function render_settings_page(): void
                                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                                 <path d="M9 5l7 7-7 7"></path>
                                             </svg>
-                                            <?php esc_html_e('Cliquer pour plus de détails', 'rankit-agent-ready'); ?>
+                                            <?php esc_html_e('Click for more details', 'rankit-agent-ready'); ?>
                                         </p>
 
                                         <span class="rankagre-help-perf-grid">
@@ -3620,30 +3645,30 @@ function render_settings_page(): void
                                                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                                         <path d="M20 6 9 17l-5-5"></path>
                                                     </svg>
-                                                    <?php esc_html_e('Trafic visiteur ou bot non-IA', 'rankit-agent-ready'); ?>
+                                                    <?php esc_html_e('Visitor or non-AI bot traffic', 'rankit-agent-ready'); ?>
                                                 </span>
                                                 <span class="rankagre-help-perf-value-row">
                                                     <span class="rankagre-help-perf-value">~5 ms</span>
                                                     <span class="rankagre-help-perf-time"><?php esc_html_e('0 SQL, 0 PHP', 'rankit-agent-ready'); ?></span>
                                                 </span>
-                                                <p class="rankagre-help-perf-desc"><?php esc_html_e('Apache sert le fichier statique. WordPress n\'est jamais chargé.', 'rankit-agent-ready'); ?></p>
+                                                <p class="rankagre-help-perf-desc"><?php esc_html_e('Apache serves the static file. WordPress is never loaded.', 'rankit-agent-ready'); ?></p>
                                             </span>
                                             <span class="rankagre-help-perf-card is-good">
                                                 <span class="rankagre-help-perf-label">
                                                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                                         <path d="M20 6 9 17l-5-5"></path>
                                                     </svg>
-                                                    <?php esc_html_e('Bot IA reconnu', 'rankit-agent-ready'); ?>
+                                                    <?php esc_html_e('Recognized AI bot', 'rankit-agent-ready'); ?>
                                                 </span>
                                                 <span class="rankagre-help-perf-value-row">
                                                     <span class="rankagre-help-perf-value">~50-150 ms</span>
-                                                    <span class="rankagre-help-perf-time"><?php esc_html_e('avec analytics', 'rankit-agent-ready'); ?></span>
+                                                    <span class="rankagre-help-perf-time"><?php esc_html_e('with analytics', 'rankit-agent-ready'); ?></span>
                                                 </span>
-                                                <p class="rankagre-help-perf-desc"><?php esc_html_e('PHP est chargé pour logger le hit, puis sert le .md.', 'rankit-agent-ready'); ?></p>
+                                                <p class="rankagre-help-perf-desc"><?php esc_html_e('PHP is loaded to log the hit, then serves the .md file.', 'rankit-agent-ready'); ?></p>
                                             </span>
                                         </span>
 
-                                        <p class="rankagre-help-paths-title"><?php esc_html_e('Comment les bots IA trouvent ces URLs', 'rankit-agent-ready'); ?></p>
+                                        <p class="rankagre-help-paths-title"><?php esc_html_e('How AI bots find these URLs', 'rankit-agent-ready'); ?></p>
 
                                         <span class="rankagre-help-path">
                                             <span class="rankagre-help-path-icon">
@@ -3658,7 +3683,7 @@ function render_settings_page(): void
                                                     echo wp_kses(
                                                         sprintf(
                                                             /* translators: %s: balise <code> contenant ".md" */
-                                                            __('Balise %1$s dans le %2$s HTML', 'rankit-agent-ready'),
+                                                            __('%1$s tag in the HTML %2$s', 'rankit-agent-ready'),
                                                             '<code>&lt;link rel="alternate" type="text/markdown"&gt;</code>',
                                                             '<code>&lt;head&gt;</code>'
                                                         ),
@@ -3666,7 +3691,7 @@ function render_settings_page(): void
                                                     );
                                                     ?>
                                                 </p>
-                                                <p class="rankagre-help-path-desc"><?php esc_html_e('Quand un bot scrape la version HTML, il découvre le lien vers le .md et peut le suivre la prochaine fois.', 'rankit-agent-ready'); ?></p>
+                                                <p class="rankagre-help-path-desc"><?php esc_html_e('When a bot scrapes the HTML version, it discovers the link to the .md file and can follow it next time.', 'rankit-agent-ready'); ?></p>
                                             </span>
                                         </span>
 
@@ -3682,14 +3707,14 @@ function render_settings_page(): void
                                                     echo wp_kses(
                                                         sprintf(
                                                             /* translators: %s: balise <code> contenant le header HTTP */
-                                                            __('Header HTTP %s (RFC 8288)', 'rankit-agent-ready'),
+                                                            __('%s HTTP header (RFC 8288)', 'rankit-agent-ready'),
                                                             '<code>Link: rel="alternate"</code>'
                                                         ),
                                                         ['code' => []]
                                                     );
                                                     ?>
                                                 </p>
-                                                <p class="rankagre-help-path-desc"><?php esc_html_e('Envoyé sur chaque réponse HTML. Les bots qui parsent les headers HTTP (sans charger le HTML) trouvent l\'info ici.', 'rankit-agent-ready'); ?></p>
+                                                <p class="rankagre-help-path-desc"><?php esc_html_e('Sent with every HTML response. Bots that parse HTTP headers (without loading the HTML) find the information here.', 'rankit-agent-ready'); ?></p>
                                             </span>
                                         </span>
 
@@ -3708,14 +3733,14 @@ function render_settings_page(): void
                                                     echo wp_kses(
                                                         sprintf(
                                                             /* translators: %s: balise <code> contenant le nom du fichier llms.txt */
-                                                            __('Fichier %s à la racine du site', 'rankit-agent-ready'),
+                                                            __('%s file at the site root', 'rankit-agent-ready'),
                                                             '<code>/llms.txt</code>'
                                                         ),
                                                         ['code' => []]
                                                     );
                                                     ?>
                                                 </p>
-                                                <p class="rankagre-help-path-desc"><?php esc_html_e('Standard llmstxt.org : index Markdown qui liste tous les articles directement en .md. Les bots IA modernes consultent ce fichier en priorité.', 'rankit-agent-ready'); ?></p>
+                                                <p class="rankagre-help-path-desc"><?php esc_html_e('llmstxt.org standard: a Markdown index listing every post directly as .md. Modern AI bots check this file first.', 'rankit-agent-ready'); ?></p>
                                             </span>
                                         </span>
 
@@ -3725,33 +3750,33 @@ function render_settings_page(): void
                                                 <path d="M12 16v-4"></path>
                                                 <path d="M12 8h.01"></path>
                                             </svg>
-                                            <span><?php esc_html_e('Pour que cette voie fonctionne, le fichier .md jumeau doit exister sur disque. Il est généré automatiquement à chaque enregistrement d\'article. Si vos articles existaient avant l\'installation du plugin, lancez « Régénérer les .md » dans l\'onglet Cache & Statique.', 'rankit-agent-ready'); ?></span>
+                                            <span><?php esc_html_e('For this route to work, the .md twin file must exist on disk. It is generated automatically each time a post is saved. If your posts existed before the plugin was installed, run “Regenerate .md files” in the Cache & Static tab.', 'rankit-agent-ready'); ?></span>
                                         </span>
                                     </span>
                                 </span>
                             </label><br>
                             <label>
                                 <input type="checkbox" disabled checked>
-                                <?php esc_html_e('Paramètre query', 'rankit-agent-ready'); ?> <code>?format=markdown</code>
-                                <span class="description" style="color:#646970"> <?php esc_html_e('(toujours actif, pratique pour partage navigateur)', 'rankit-agent-ready'); ?></span>
+                                <?php esc_html_e('Query parameter', 'rankit-agent-ready'); ?> <code>?format=markdown</code>
+                                <span class="description" style="color:#646970"> <?php esc_html_e('(always active, handy for sharing from a browser)', 'rankit-agent-ready'); ?></span>
                                 <span class="rankagre-help" data-rankagre-help="query-format">
-                                    <button type="button" class="rankagre-help-trigger" aria-label="<?php esc_attr_e('En savoir plus sur le paramètre ?format=markdown', 'rankit-agent-ready'); ?>" aria-expanded="false">
+                                    <button type="button" class="rankagre-help-trigger" aria-label="<?php esc_attr_e('Learn more about the ?format=markdown parameter', 'rankit-agent-ready'); ?>" aria-expanded="false">
                                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                             <circle cx="12" cy="12" r="10"></circle>
                                             <path d="M12 16v-4"></path>
                                             <path d="M12 8h.01"></path>
                                         </svg>
                                     </button>
-                                    <span class="rankagre-help-popover" role="dialog" aria-label="<?php esc_attr_e('?format=markdown : informations détaillées', 'rankit-agent-ready'); ?>">
+                                    <span class="rankagre-help-popover" role="dialog" aria-label="<?php esc_attr_e('?format=markdown: details', 'rankit-agent-ready'); ?>">
                                         <span class="rankagre-help-popover-header">
                                             <span class="rankagre-help-popover-title">
                                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                                     <circle cx="11" cy="11" r="8"></circle>
                                                     <path d="m21 21-4.3-4.3"></path>
                                                 </svg>
-                                                <?php esc_html_e('Pourquoi cette URL existe', 'rankit-agent-ready'); ?>
+                                                <?php esc_html_e('Why this URL exists', 'rankit-agent-ready'); ?>
                                             </span>
-                                            <button type="button" class="rankagre-help-close" aria-label="<?php esc_attr_e('Fermer', 'rankit-agent-ready'); ?>">
+                                            <button type="button" class="rankagre-help-close" aria-label="<?php esc_attr_e('Close', 'rankit-agent-ready'); ?>">
                                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                                     <line x1="18" y1="6" x2="6" y2="18"></line>
                                                     <line x1="6" y1="6" x2="18" y2="18"></line>
@@ -3763,7 +3788,7 @@ function render_settings_page(): void
                                             echo wp_kses(
                                                 sprintf(
                                                     /* translators: %s: balise <code> contenant ".md" */
-                                                    __('Cette query string sert principalement aux humains qui veulent voir, partager ou tester la version Markdown sans deviner l\'URL %s. C\'est une voie d\'usage manuel, pas un canal de trafic IA principal.', 'rankit-agent-ready'),
+                                                    __('This query string is mainly for humans who want to view, share or test the Markdown version without guessing the %s URL. It is a manual-use route, not a primary channel for AI traffic.', 'rankit-agent-ready'),
                                                     '<code>.md</code>'
                                                 ),
                                                 ['code' => []]
@@ -3774,10 +3799,10 @@ function render_settings_page(): void
                                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                                 <path d="M9 5l7 7-7 7"></path>
                                             </svg>
-                                            <?php esc_html_e('Cliquer pour plus de détails', 'rankit-agent-ready'); ?>
+                                            <?php esc_html_e('Click for more details', 'rankit-agent-ready'); ?>
                                         </p>
 
-                                        <p class="rankagre-help-paths-title"><?php esc_html_e('Cas d\'usage typiques', 'rankit-agent-ready'); ?></p>
+                                        <p class="rankagre-help-paths-title"><?php esc_html_e('Typical use cases', 'rankit-agent-ready'); ?></p>
 
                                         <span class="rankagre-help-path">
                                             <span class="rankagre-help-path-icon">
@@ -3786,8 +3811,8 @@ function render_settings_page(): void
                                                 </svg>
                                             </span>
                                             <span class="rankagre-help-path-text">
-                                                <p class="rankagre-help-path-title"><?php esc_html_e('Partage sur Slack, Discord, e-mail', 'rankit-agent-ready'); ?></p>
-                                                <p class="rankagre-help-path-desc"><?php esc_html_e('Le suffixe .md peut être tronqué ou mal interprété par certains clients. La query string passe partout.', 'rankit-agent-ready'); ?></p>
+                                                <p class="rankagre-help-path-title"><?php esc_html_e('Sharing on Slack, Discord, email', 'rankit-agent-ready'); ?></p>
+                                                <p class="rankagre-help-path-desc"><?php esc_html_e('The .md suffix can be truncated or misread by some clients. The query string works everywhere.', 'rankit-agent-ready'); ?></p>
                                             </span>
                                         </span>
 
@@ -3799,8 +3824,8 @@ function render_settings_page(): void
                                                 </svg>
                                             </span>
                                             <span class="rankagre-help-path-text">
-                                                <p class="rankagre-help-path-title"><?php esc_html_e('Test rapide ou debug', 'rankit-agent-ready'); ?></p>
-                                                <p class="rankagre-help-path-desc"><?php esc_html_e('Ajouter ?format=markdown à une URL existante permet de comparer instantanément la version HTML et la version Markdown servie aux IA.', 'rankit-agent-ready'); ?></p>
+                                                <p class="rankagre-help-path-title"><?php esc_html_e('Quick testing or debugging', 'rankit-agent-ready'); ?></p>
+                                                <p class="rankagre-help-path-desc"><?php esc_html_e('Adding ?format=markdown to an existing URL lets you instantly compare the HTML version with the Markdown version served to AI.', 'rankit-agent-ready'); ?></p>
                                             </span>
                                         </span>
 
@@ -3812,8 +3837,8 @@ function render_settings_page(): void
                                                 </svg>
                                             </span>
                                             <span class="rankagre-help-path-text">
-                                                <p class="rankagre-help-path-title"><?php esc_html_e('Lecture par un humain qui préfère le Markdown', 'rankit-agent-ready'); ?></p>
-                                                <p class="rankagre-help-path-desc"><?php esc_html_e('Certains lecteurs (développeurs, rédacteurs techniques) trouvent le Markdown plus lisible que le HTML rendu par le thème.', 'rankit-agent-ready'); ?></p>
+                                                <p class="rankagre-help-path-title"><?php esc_html_e('Reading by a human who prefers Markdown', 'rankit-agent-ready'); ?></p>
+                                                <p class="rankagre-help-path-desc"><?php esc_html_e('Some readers (developers, technical writers) find Markdown easier to read than the HTML rendered by the theme.', 'rankit-agent-ready'); ?></p>
                                             </span>
                                         </span>
 
@@ -3826,8 +3851,8 @@ function render_settings_page(): void
                                                 </svg>
                                             </span>
                                             <span class="rankagre-help-path-text">
-                                                <p class="rankagre-help-path-title"><?php esc_html_e('Le fichier .md statique est servi tel quel s\'il existe', 'rankit-agent-ready'); ?></p>
-                                                <p class="rankagre-help-path-desc"><?php esc_html_e('Aucune régénération à la volée : le plugin lit directement le .md jumeau généré au save_post ou via le batch generate. Même optimisation que pour les autres voies d\'accès.', 'rankit-agent-ready'); ?></p>
+                                                <p class="rankagre-help-path-title"><?php esc_html_e('The static .md file is served as is if it exists', 'rankit-agent-ready'); ?></p>
+                                                <p class="rankagre-help-path-desc"><?php esc_html_e('No on-the-fly regeneration: the plugin reads the .md twin generated on save_post or through batch generation directly. Same optimization as for the other access routes.', 'rankit-agent-ready'); ?></p>
                                             </span>
                                         </span>
 
@@ -3837,32 +3862,32 @@ function render_settings_page(): void
                                                 <path d="M12 16v-4"></path>
                                                 <path d="M12 8h.01"></path>
                                             </svg>
-                                            <span><?php esc_html_e('Cette voie ne peut pas être désactivée car elle ne consomme rien quand personne ne l\'utilise. La case est cochée et grisée pour le rappeler.', 'rankit-agent-ready'); ?></span>
+                                            <span><?php esc_html_e('This route cannot be disabled because it consumes nothing when nobody uses it. The checkbox is checked and grayed out as a reminder.', 'rankit-agent-ready'); ?></span>
                                         </span>
                                     </span>
                                 </span>
                             </label><br>
                             <label>
                                 <input type="checkbox" name="<?php echo esc_attr(RANKAGRE_OPTION_KEY); ?>[detect_by_user_agent]" value="1" <?php checked($settings['detect_by_user_agent'], 1); ?>>
-                                <?php esc_html_e('Détection par User-Agent', 'rankit-agent-ready'); ?>
-                                <span class="description" style="color:#646970"> <?php esc_html_e('(filet de sécurité pour les bots qui n\'envoient pas Accept: text/markdown)', 'rankit-agent-ready'); ?></span>
+                                <?php esc_html_e('User-Agent detection', 'rankit-agent-ready'); ?>
+                                <span class="description" style="color:#646970"> <?php esc_html_e('(safety net for bots that do not send Accept: text/markdown)', 'rankit-agent-ready'); ?></span>
                                 <span class="rankagre-help" data-rankagre-help="ua-detection">
-                                    <button type="button" class="rankagre-help-trigger" aria-label="<?php esc_attr_e('En savoir plus sur la détection par User-Agent', 'rankit-agent-ready'); ?>" aria-expanded="false">
+                                    <button type="button" class="rankagre-help-trigger" aria-label="<?php esc_attr_e('Learn more about User-Agent detection', 'rankit-agent-ready'); ?>" aria-expanded="false">
                                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                             <circle cx="12" cy="12" r="10"></circle>
                                             <path d="M12 16v-4"></path>
                                             <path d="M12 8h.01"></path>
                                         </svg>
                                     </button>
-                                    <span class="rankagre-help-popover" role="dialog" aria-label="<?php esc_attr_e('Détection par User-Agent : informations détaillées', 'rankit-agent-ready'); ?>">
+                                    <span class="rankagre-help-popover" role="dialog" aria-label="<?php esc_attr_e('User-Agent detection: details', 'rankit-agent-ready'); ?>">
                                         <span class="rankagre-help-popover-header">
                                             <span class="rankagre-help-popover-title">
                                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                                     <path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"></path>
                                                 </svg>
-                                                <?php esc_html_e('Pourquoi cette option compte', 'rankit-agent-ready'); ?>
+                                                <?php esc_html_e('Why this option matters', 'rankit-agent-ready'); ?>
                                             </span>
-                                            <button type="button" class="rankagre-help-close" aria-label="<?php esc_attr_e('Fermer', 'rankit-agent-ready'); ?>">
+                                            <button type="button" class="rankagre-help-close" aria-label="<?php esc_attr_e('Close', 'rankit-agent-ready'); ?>">
                                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                                     <line x1="18" y1="6" x2="6" y2="18"></line>
                                                     <line x1="6" y1="6" x2="18" y2="18"></line>
@@ -3874,7 +3899,7 @@ function render_settings_page(): void
                                             echo wp_kses(
                                                 sprintf(
                                                     /* translators: %s: balise <code> contenant ".md" */
-                                                    __('Quand un crawler IA est reconnu, le plugin lui sert directement le fichier %s propre au lieu de la page HTML complète. Bénéfice : contenu plus net pour l\'IA, bande passante divisée par 10 à 30, et décharge le serveur si pas de cache de pages installé.', 'rankit-agent-ready'),
+                                                    __('When an AI crawler is recognized, the plugin serves it the clean %s file directly instead of the full HTML page. Benefits: cleaner content for the AI, bandwidth divided by 10 to 30, and less server load if no page cache is installed.', 'rankit-agent-ready'),
                                                     '<code>.md</code>'
                                                 ),
                                                 ['code' => []]
@@ -3885,7 +3910,7 @@ function render_settings_page(): void
                                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                                 <path d="M9 5l7 7-7 7"></path>
                                             </svg>
-                                            <?php esc_html_e('Cliquer pour plus de détails', 'rankit-agent-ready'); ?>
+                                            <?php esc_html_e('Click for more details', 'rankit-agent-ready'); ?>
                                         </p>
                                         <span class="rankagre-help-perf-grid">
                                             <span class="rankagre-help-perf-card is-good">
@@ -3893,13 +3918,13 @@ function render_settings_page(): void
                                                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                                         <path d="M20 6 9 17l-5-5"></path>
                                                     </svg>
-                                                    <?php esc_html_e('Avec détection', 'rankit-agent-ready'); ?>
+                                                    <?php esc_html_e('With detection', 'rankit-agent-ready'); ?>
                                                 </span>
                                                 <span class="rankagre-help-perf-value-row">
                                                     <span class="rankagre-help-perf-value">5-30 Ko</span>
                                                     <span class="rankagre-help-perf-time">~5-15 ms</span>
                                                 </span>
-                                                <p class="rankagre-help-perf-desc"><?php esc_html_e('Markdown propre. Pas de menus, scripts, trackers. Servi tel quel.', 'rankit-agent-ready'); ?></p>
+                                                <p class="rankagre-help-perf-desc"><?php esc_html_e('Clean Markdown. No menus, scripts or trackers. Served as is.', 'rankit-agent-ready'); ?></p>
                                             </span>
                                             <span class="rankagre-help-perf-card is-warn">
                                                 <span class="rankagre-help-perf-label">
@@ -3908,16 +3933,16 @@ function render_settings_page(): void
                                                         <line x1="12" y1="8" x2="12" y2="12"></line>
                                                         <line x1="12" y1="16" x2="12.01" y2="16"></line>
                                                     </svg>
-                                                    <?php esc_html_e('Sans détection', 'rankit-agent-ready'); ?>
+                                                    <?php esc_html_e('Without detection', 'rankit-agent-ready'); ?>
                                                 </span>
                                                 <span class="rankagre-help-perf-value-row">
                                                     <span class="rankagre-help-perf-value">200-800 Ko</span>
-                                                    <span class="rankagre-help-perf-time"><?php esc_html_e('~5-20 ms (cache) / ~150-500 ms (sans)', 'rankit-agent-ready'); ?></span>
+                                                    <span class="rankagre-help-perf-time"><?php esc_html_e('~5-20 ms (cached) / ~150-500 ms (uncached)', 'rankit-agent-ready'); ?></span>
                                                 </span>
-                                                <p class="rankagre-help-perf-desc"><?php esc_html_e('Page HTML complète. Le bot doit deviner le contenu utile.', 'rankit-agent-ready'); ?></p>
+                                                <p class="rankagre-help-perf-desc"><?php esc_html_e('Full HTML page. The bot has to guess the useful content.', 'rankit-agent-ready'); ?></p>
                                             </span>
                                         </span>
-                                        <p class="rankagre-help-paths-title"><?php esc_html_e('Comment un bot IA arrive sur la version Markdown', 'rankit-agent-ready'); ?></p>
+                                        <p class="rankagre-help-paths-title"><?php esc_html_e('How an AI bot reaches the Markdown version', 'rankit-agent-ready'); ?></p>
                                         <span class="rankagre-help-path">
                                             <span class="rankagre-help-path-icon">
                                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -3931,14 +3956,14 @@ function render_settings_page(): void
                                                     echo wp_kses(
                                                         sprintf(
                                                             /* translators: %s: balise <code> contenant ".md" */
-                                                            __('Il demande l\'URL en %s directement', 'rankit-agent-ready'),
+                                                            __('It requests the %s URL directly', 'rankit-agent-ready'),
                                                             '<code>.md</code>'
                                                         ),
                                                         ['code' => []]
                                                     );
                                                     ?>
                                                 </p>
-                                                <p class="rankagre-help-path-desc"><?php esc_html_e('Cas le plus rapide. Apache sert le fichier sans charger WordPress.', 'rankit-agent-ready'); ?></p>
+                                                <p class="rankagre-help-path-desc"><?php esc_html_e('Fastest case. Apache serves the file without loading WordPress.', 'rankit-agent-ready'); ?></p>
                                             </span>
                                         </span>
                                         <span class="rankagre-help-path">
@@ -3953,14 +3978,14 @@ function render_settings_page(): void
                                                     echo wp_kses(
                                                         sprintf(
                                                             /* translators: %s: balise <code> contenant l'en-tête HTTP Accept */
-                                                            __('Il envoie l\'en-tête HTTP %s', 'rankit-agent-ready'),
+                                                            __('It sends the %s HTTP header', 'rankit-agent-ready'),
                                                             '<code>Accept: text/markdown</code>'
                                                         ),
                                                         ['code' => []]
                                                     );
                                                     ?>
                                                 </p>
-                                                <p class="rankagre-help-path-desc"><?php esc_html_e('Négociation HTTP standard. Le plugin sert le .md à la même URL.', 'rankit-agent-ready'); ?></p>
+                                                <p class="rankagre-help-path-desc"><?php esc_html_e('Standard HTTP negotiation. The plugin serves the .md content at the same URL.', 'rankit-agent-ready'); ?></p>
                                             </span>
                                         </span>
                                         <span class="rankagre-help-path is-current">
@@ -3970,8 +3995,8 @@ function render_settings_page(): void
                                                 </svg>
                                             </span>
                                             <span class="rankagre-help-path-text">
-                                                <p class="rankagre-help-path-title"><?php esc_html_e('Il a un User-Agent reconnu (cette option)', 'rankit-agent-ready'); ?></p>
-                                                <p class="rankagre-help-path-desc"><?php esc_html_e('Filet pour les 23 bots IA connus (ClaudeBot, GPTBot, PerplexityBot, etc.) qui ne gèrent ni les URL .md ni l\'en-tête Accept.', 'rankit-agent-ready'); ?></p>
+                                                <p class="rankagre-help-path-title"><?php esc_html_e('It has a recognized User-Agent (this option)', 'rankit-agent-ready'); ?></p>
+                                                <p class="rankagre-help-path-desc"><?php esc_html_e('Safety net for the 23 known AI bots (ClaudeBot, GPTBot, PerplexityBot, etc.) that support neither .md URLs nor the Accept header.', 'rankit-agent-ready'); ?></p>
                                             </span>
                                         </span>
                                         <span class="rankagre-help-footer">
@@ -3980,7 +4005,7 @@ function render_settings_page(): void
                                                 <path d="M12 16v-4"></path>
                                                 <path d="M12 8h.01"></path>
                                             </svg>
-                                            <span><?php esc_html_e('Si vous utilisez déjà un cache de pages (WP Rocket, LiteSpeed, WP Fastest Cache), le HTML servi est cacheé donc rapide aussi. Le vrai gain reste alors la qualité du contenu reçu par l\'IA et la bande passante.', 'rankit-agent-ready'); ?></span>
+                                            <span><?php esc_html_e('If you already use a page cache (WP Rocket, LiteSpeed, WP Fastest Cache), the HTML served is cached and therefore fast too. The real gain is then the quality of the content the AI receives, and bandwidth.', 'rankit-agent-ready'); ?></span>
                                         </span>
                                     </span>
                                 </span>
@@ -3989,7 +4014,7 @@ function render_settings_page(): void
                     </td>
                 </tr>
                 <tr>
-                    <th scope="row"><label for="custom_user_agents"><?php esc_html_e('User-Agents IA additionnels', 'rankit-agent-ready'); ?></label></th>
+                    <th scope="row"><label for="custom_user_agents"><?php esc_html_e('Additional AI User-Agents', 'rankit-agent-ready'); ?></label></th>
                     <td>
                         <textarea
                             id="custom_user_agents"
@@ -4003,7 +4028,7 @@ function render_settings_page(): void
                             /* v1.0.0-rc37 : nombre calculé (était codé en dur « 32 »). */
                             echo esc_html(sprintf(
                                 /* translators: %d: nombre de bots IA reconnus par défaut */
-                                __('Un nom de User-Agent par ligne. Ces noms s\'ajoutent à la liste par défaut (%d bots IA reconnus : GPTBot, ClaudeBot, PerplexityBot, etc. — voir le tableau ci-dessous).', 'rankit-agent-ready'),
+                                __('One User-Agent name per line. These names are added to the default list (%d recognized AI bots: GPTBot, ClaudeBot, PerplexityBot, etc. — see the table below).', 'rankit-agent-ready'),
                                 count(ai_user_agents())
                             ));
                         ?></p>
@@ -4057,11 +4082,11 @@ function render_settings_page(): void
 
                 // Labels de catégorie (utilisés dans le rendu)
                 $category_labels = [
-                    'training'     => __('Entraînement IA', 'rankit-agent-ready'),
-                    'rag'          => __('Citation RAG temps réel', 'rankit-agent-ready'),
+                    'training'     => __('AI training', 'rankit-agent-ready'),
+                    'rag'          => __('Real-time RAG citation', 'rankit-agent-ready'),
                     'hybrid'       => __('Hybrid (training + RAG)', 'rankit-agent-ready'),
-                    'user-request' => __('Requête utilisateur (déclenchée par un humain)', 'rankit-agent-ready'),
-                    'search'       => __('Moteurs de recherche — protégés', 'rankit-agent-ready'),
+                    'user-request' => __('User request (triggered by a human)', 'rankit-agent-ready'),
+                    'search'       => __('Search engines — protected', 'rankit-agent-ready'),
                 ];
                 $category_icons = [
                     'training'     => 'box',
@@ -4081,22 +4106,22 @@ function render_settings_page(): void
                 <div class="rankagre-cs-section">
                     <h2 class="rankagre-cs-title">
                         <?php echo wp_kses(\RankitAgentReady\icon('lightbulb', ['size' => 18]), \RankitAgentReady\kses_svg()); ?>
-                        <?php esc_html_e('Indication Content-Signal', 'rankit-agent-ready'); ?>
+                        <?php esc_html_e('Content-Signal indication', 'rankit-agent-ready'); ?>
                         <span class="rankagre-cs-badge rankagre-cs-badge-experimental">
                             <?php echo wp_kses(\RankitAgentReady\icon('flag', ['size' => 11]), \RankitAgentReady\kses_svg()); ?>
-                            <?php esc_html_e('expérimental', 'rankit-agent-ready'); ?>
+                            <?php esc_html_e('experimental', 'rankit-agent-ready'); ?>
                         </span>
                     </h2>
                     <p class="rankagre-cs-lead">
-                        <?php esc_html_e('Déclaration d\'intention émise dans le robots.txt sous forme de directive Content-Signal. Indique aux bots IA quel usage vous autorisez sur votre contenu.', 'rankit-agent-ready'); ?>
+                        <?php esc_html_e('Statement of intent emitted in robots.txt as a Content-Signal directive. Tells AI bots which uses of your content you allow.', 'rankit-agent-ready'); ?>
                     </p>
 
                     <div class="rankagre-cs-note">
                         <?php echo wp_kses(\RankitAgentReady\icon('info', ['size' => 16]), \RankitAgentReady\kses_svg()); ?>
                         <span>
-                            <strong><?php esc_html_e('À comprendre :', 'rankit-agent-ready'); ?></strong>
-                            <?php esc_html_e('Content-Signal est une convention proposée par Cloudflare en cours de standardisation à l\'IETF (groupe AIPREF). C\'est purement', 'rankit-agent-ready'); ?>
-                            <strong><?php esc_html_e('déclaratif', 'rankit-agent-ready'); ?></strong><?php esc_html_e(', aucune obligation pour les bots de la respecter. Pour un blocage opérationnel, utilisez la « Politique d\'accès » ci-dessous.', 'rankit-agent-ready'); ?>
+                            <strong><?php esc_html_e('Good to know:', 'rankit-agent-ready'); ?></strong>
+                            <?php esc_html_e('Content-Signal is a convention proposed by Cloudflare and being standardized at the IETF (AIPREF working group). It is purely', 'rankit-agent-ready'); ?>
+                            <strong><?php esc_html_e('declarative', 'rankit-agent-ready'); ?></strong><?php esc_html_e('; bots are under no obligation to respect it. For actual blocking, use the “Access policy” below.', 'rankit-agent-ready'); ?>
                         </span>
                     </div>
 
@@ -4123,8 +4148,8 @@ function render_settings_page(): void
                                    value="1"
                                    <?php checked($cs_enabled, 1); ?>>
                             <span class="rankagre-cs-toggle-text">
-                                <strong><?php esc_html_e('Émettre la directive Content-Signal dans le robots.txt', 'rankit-agent-ready'); ?></strong>
-                                <em><?php esc_html_e('Décochez cette case si vous préférez ne pas exprimer de préférence sur l\'usage IA de votre contenu (par exemple en attendant la stabilisation de la spec IETF AIPREF).', 'rankit-agent-ready'); ?></em>
+                                <strong><?php esc_html_e('Emit the Content-Signal directive in robots.txt', 'rankit-agent-ready'); ?></strong>
+                                <em><?php esc_html_e('Uncheck this box if you prefer not to state a preference on AI use of your content (for example while waiting for the IETF AIPREF spec to stabilize).', 'rankit-agent-ready'); ?></em>
                             </span>
                         </label>
                     </div>
@@ -4147,7 +4172,7 @@ function render_settings_page(): void
                                 <div class="rankagre-cs-mode-title"><?php esc_html_e('Maximum visibility', 'rankit-agent-ready'); ?></div>
                                 <div class="rankagre-cs-mode-desc">
                                     <code>search=yes, ai-train=yes, ai-input=yes</code> ·
-                                    <?php esc_html_e('J\'autorise tout usage', 'rankit-agent-ready'); ?>
+                                    <?php esc_html_e('I allow all uses', 'rankit-agent-ready'); ?>
                                 </div>
                             </div>
                         </label>
@@ -4157,11 +4182,11 @@ function render_settings_page(): void
                             <div>
                                 <div class="rankagre-cs-mode-title">
                                     <?php esc_html_e('Citation only', 'rankit-agent-ready'); ?>
-                                    <span class="rankagre-cs-recommended"><?php esc_html_e('recommandé', 'rankit-agent-ready'); ?></span>
+                                    <span class="rankagre-cs-recommended"><?php esc_html_e('recommended', 'rankit-agent-ready'); ?></span>
                                 </div>
                                 <div class="rankagre-cs-mode-desc">
                                     <code>search=yes, ai-train=no, ai-input=yes</code> ·
-                                    <?php esc_html_e('J\'autorise SEO et citation, je refuse l\'entraînement', 'rankit-agent-ready'); ?>
+                                    <?php esc_html_e('I allow SEO and citation, I refuse training', 'rankit-agent-ready'); ?>
                                 </div>
                             </div>
                         </label>
@@ -4172,7 +4197,7 @@ function render_settings_page(): void
                                 <div class="rankagre-cs-mode-title"><?php esc_html_e('Strict, no AI', 'rankit-agent-ready'); ?></div>
                                 <div class="rankagre-cs-mode-desc">
                                     <code>search=yes, ai-train=no, ai-input=no</code> ·
-                                    <?php esc_html_e('SEO uniquement, je refuse tout usage IA', 'rankit-agent-ready'); ?>
+                                    <?php esc_html_e('SEO only, I refuse all AI use', 'rankit-agent-ready'); ?>
                                 </div>
                             </div>
                         </label>
@@ -4214,7 +4239,7 @@ function render_settings_page(): void
                     $preview_locations[] = '# - /.well-known/api-catalog - API catalog per RFC 9727';
                     ?>
                     <div class="rankagre-cs-preview rankagre-cs-preview-blue<?php echo esc_attr($preview_hidden_class); ?>">
-                        <div class="rankagre-cs-preview-label"><?php echo wp_kses(\RankitAgentReady\icon('eye', ['size' => 20]), \RankitAgentReady\kses_svg()); ?><span><?php esc_html_e('Aperçu Content-Signal émis dans robots.txt', 'rankit-agent-ready'); ?></span></div>
+                        <div class="rankagre-cs-preview-label"><?php echo wp_kses(\RankitAgentReady\icon('eye', ['size' => 20]), \RankitAgentReady\kses_svg()); ?><span><?php esc_html_e('Preview of the Content-Signal emitted in robots.txt', 'rankit-agent-ready'); ?></span></div>
                         <pre class="rankagre-cs-preview-content"># Content Signals &mdash; declare AI content usage preferences
 # See https://contentsignals.org/ and https://datatracker.ietf.org/doc/draft-romm-aipref-contentsignals/
 Content-Signal: ai-train=<?php echo esc_html($cs_preview_ai_train); ?>, search=<?php echo esc_html($cs_preview_search); ?>, ai-input=<?php echo esc_html($cs_preview_ai_input); ?>
@@ -4290,7 +4315,7 @@ Content-Signal: ai-train=<?php echo esc_html($cs_preview_ai_train); ?>, search=<
                     $rankagre_div_check = \RankitAgentReady\detect_robots_bot_divergences();
                     if (!empty($rankagre_div_check['has_divergences'])) {
                         if (\RankitAgentReady\rankagre_flash_take('synced')) {
-                            echo '<div class="notice notice-success is-dismissible" style="margin:14px 0"><p><strong>' . esc_html__('Plugin synchronisé.', 'rankit-agent-ready') . '</strong> ' . esc_html__('La Politique d\'accès a été alignée sur les directives manuelles présentes dans votre robots.txt physique.', 'rankit-agent-ready') . '</p></div>';
+                            echo '<div class="notice notice-success is-dismissible" style="margin:14px 0"><p><strong>' . esc_html__('Plugin synchronized.', 'rankit-agent-ready') . '</strong> ' . esc_html__('The Access policy has been aligned with the manual directives in your physical robots.txt.', 'rankit-agent-ready') . '</p></div>';
                         }
 
                         $rankagre_to_add    = $rankagre_div_check['divergences_to_add']    ?? [];
@@ -4309,7 +4334,7 @@ Content-Signal: ai-train=<?php echo esc_html($cs_preview_ai_train); ?>, search=<
                         ), 0, 12);
                         ?>
                         <div class="rankagre-divergence-notice" id="rankagre-divergence-notice" data-rankagre-div-hash="<?php echo esc_attr($rankagre_div_hash); ?>">
-                            <button type="button" class="rankagre-divergence-dismiss" aria-label="<?php esc_attr_e('Fermer cet avertissement', 'rankit-agent-ready'); ?>">
+                            <button type="button" class="rankagre-divergence-dismiss" aria-label="<?php esc_attr_e('Dismiss this notice', 'rankit-agent-ready'); ?>">
                                 <?php echo wp_kses(\RankitAgentReady\icon('x', ['size' => 16]), \RankitAgentReady\kses_svg()); ?>
                             </button>
                             <div class="rankagre-divergence-icon">
@@ -4317,7 +4342,7 @@ Content-Signal: ai-train=<?php echo esc_html($cs_preview_ai_train); ?>, search=<
                             </div>
                             <div class="rankagre-divergence-body">
                                 <h3 class="rankagre-divergence-title">
-                                    <?php esc_html_e('Divergence détectée dans votre robots.txt', 'rankit-agent-ready'); ?>
+                                    <?php esc_html_e('Mismatch detected in your robots.txt', 'rankit-agent-ready'); ?>
                                 </h3>
 
                                 <?php if (!empty($rankagre_to_add)) : ?>
@@ -4327,8 +4352,8 @@ Content-Signal: ai-train=<?php echo esc_html($cs_preview_ai_train); ?>, search=<
                                         $msg_add = sprintf(
                                             /* translators: %1$d = nombre de bots, %2$s = directive code */
                                             _n(
-                                                'Le %1$d bot suivant est bloqué par une directive %2$s en dehors du bloc géré par le plugin, mais n\'est pas coché dans la « Politique d\'accès ». L\'UI le présente comme autorisé alors qu\'il est en réalité bloqué par votre ancienne directive.',
-                                                'Les %1$d bots suivants sont bloqués par une directive %2$s en dehors du bloc géré par le plugin, mais ne sont pas cochés dans la « Politique d\'accès ». L\'UI les présente comme autorisés alors qu\'ils sont en réalité bloqués par vos anciennes directives.',
+                                                'The following %1$d bot is blocked by a %2$s directive outside the plugin-managed block, but is not checked in the “Access policy”. The UI shows it as allowed while it is actually blocked by your old directive.',
+                                                'The following %1$d bots are blocked by a %2$s directive outside the plugin-managed block, but are not checked in the “Access policy”. The UI shows them as allowed while they are actually blocked by your old directives.',
                                                 $count_add,
                                                 'rankit-agent-ready'
                                             ),
@@ -4352,8 +4377,8 @@ Content-Signal: ai-train=<?php echo esc_html($cs_preview_ai_train); ?>, search=<
                                         $msg_rm = sprintf(
                                             /* translators: %1$d = nombre de bots, %2$s = directive code */
                                             _n(
-                                                'Le %1$d bot suivant est explicitement autorisé par une directive %2$s en dehors du bloc plugin, mais coché comme bloqué dans la « Politique d\'accès ». Vos deux directives se contredisent dans le même fichier.',
-                                                'Les %1$d bots suivants sont explicitement autorisés par une directive %2$s en dehors du bloc plugin, mais cochés comme bloqués dans la « Politique d\'accès ». Vos deux directives se contredisent dans le même fichier.',
+                                                'The following %1$d bot is explicitly allowed by a %2$s directive outside the plugin block, but checked as blocked in the “Access policy”. Your two directives contradict each other in the same file.',
+                                                'The following %1$d bots are explicitly allowed by a %2$s directive outside the plugin block, but checked as blocked in the “Access policy”. Your two directives contradict each other in the same file.',
                                                 $count_rm,
                                                 'rankit-agent-ready'
                                             ),
@@ -4377,8 +4402,8 @@ Content-Signal: ai-train=<?php echo esc_html($cs_preview_ai_train); ?>, search=<
                                         printf(
                                             /* translators: %d = nombre total de bots à synchroniser */
                                             esc_html(_n(
-                                                'Synchroniser le plugin (%d bot)',
-                                                'Synchroniser le plugin (%d bots)',
+                                                'Sync the plugin (%d bot)',
+                                                'Sync the plugin (%d bots)',
                                                 $rankagre_div_count_total,
                                                 'rankit-agent-ready'
                                             )),
@@ -4387,7 +4412,7 @@ Content-Signal: ai-train=<?php echo esc_html($cs_preview_ai_train); ?>, search=<
                                         ?>
                                     </a>
                                     <span class="rankagre-divergence-help">
-                                        <?php esc_html_e('Aligne la Politique d\'accès sur vos directives manuelles. Aucune modification de votre fichier robots.txt.', 'rankit-agent-ready'); ?>
+                                        <?php esc_html_e('Aligns the Access policy with your manual directives. Your robots.txt file is not modified.', 'rankit-agent-ready'); ?>
                                     </span>
                                 </p>
                             </div>
@@ -4442,11 +4467,11 @@ Content-Signal: ai-train=<?php echo esc_html($cs_preview_ai_train); ?>, search=<
                 ">
                     <h3 style="margin:0 0 12px;font-size:15px;font-weight:600;color:#075985;display:flex;align-items:center;gap:8px">
                         <?php echo wp_kses(\RankitAgentReady\icon('layers', ['size' => 18]), \RankitAgentReady\kses_svg()); ?>
-                        <?php esc_html_e('Deux niveaux de contrôle d\'accès, complémentaires', 'rankit-agent-ready'); ?>
+                        <?php esc_html_e('Two complementary levels of access control', 'rankit-agent-ready'); ?>
                     </h3>
 
                     <p style="margin:0 0 14px;color:#0c4a6e">
-                        <?php esc_html_e('Les deux sections ci-dessous servent à « empêcher l\'accès », mais ne travaillent pas au même niveau :', 'rankit-agent-ready'); ?>
+                        <?php esc_html_e('Both sections below are used to “prevent access”, but they do not work at the same level:', 'rankit-agent-ready'); ?>
                     </p>
 
                     <!-- Tableau comparatif côte à côte (grid responsive) -->
@@ -4461,14 +4486,14 @@ Content-Signal: ai-train=<?php echo esc_html($cs_preview_ai_train); ?>, search=<
                             <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
                                 <span style="display:inline-flex;color:#0284c7"><?php echo wp_kses(\RankitAgentReady\icon('file-text', ['size' => 18]), \RankitAgentReady\kses_svg()); ?></span>
                                 <strong style="font-size:14px;color:#075985"><?php esc_html_e('robots.txt', 'rankit-agent-ready'); ?></strong>
-                                <span style="font-size:10px;font-weight:600;background:#e0f2fe;color:#075985;padding:2px 7px;border-radius:10px;letter-spacing:0.3px;text-transform:uppercase"><?php esc_html_e('Consigne polie', 'rankit-agent-ready'); ?></span>
+                                <span style="font-size:10px;font-weight:600;background:#e0f2fe;color:#075985;padding:2px 7px;border-radius:10px;letter-spacing:0.3px;text-transform:uppercase"><?php esc_html_e('Polite request', 'rankit-agent-ready'); ?></span>
                             </div>
                             <p style="margin:0 0 8px;font-size:12.5px;color:#334155">
-                                <?php esc_html_e('Un fichier texte que les bots lisent volontairement. On leur demande de ne pas crawler certaines zones.', 'rankit-agent-ready'); ?>
+                                <?php esc_html_e('A text file that bots read voluntarily. It asks them not to crawl certain areas.', 'rankit-agent-ready'); ?>
                             </p>
                             <ul style="margin:6px 0 0;padding-left:18px;font-size:12px;color:#475569;line-height:1.6">
-                                <li><strong style="color:#1a7e3f"><?php esc_html_e('Bot respectueux :', 'rankit-agent-ready'); ?></strong> <?php esc_html_e('respecte la consigne', 'rankit-agent-ready'); ?></li>
-                                <li><strong style="color:#b07900"><?php esc_html_e('Bot malveillant :', 'rankit-agent-ready'); ?></strong> <?php esc_html_e('ignore le fichier', 'rankit-agent-ready'); ?></li>
+                                <li><strong style="color:#1a7e3f"><?php esc_html_e('Well-behaved bot:', 'rankit-agent-ready'); ?></strong> <?php esc_html_e('follows the instruction', 'rankit-agent-ready'); ?></li>
+                                <li><strong style="color:#b07900"><?php esc_html_e('Malicious bot:', 'rankit-agent-ready'); ?></strong> <?php esc_html_e('ignores the file', 'rankit-agent-ready'); ?></li>
                             </ul>
                         </div>
 
@@ -4477,22 +4502,22 @@ Content-Signal: ai-train=<?php echo esc_html($cs_preview_ai_train); ?>, search=<
                             <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
                                 <span style="display:inline-flex;color:#0284c7"><?php echo wp_kses(\RankitAgentReady\icon('lock', ['size' => 18]), \RankitAgentReady\kses_svg()); ?></span>
                                 <strong style="font-size:14px;color:#075985"><?php esc_html_e('.htaccess', 'rankit-agent-ready'); ?></strong>
-                                <span style="font-size:10px;font-weight:600;background:#dbeafe;color:#1e40af;padding:2px 7px;border-radius:10px;letter-spacing:0.3px;text-transform:uppercase"><?php esc_html_e('Verrou serveur', 'rankit-agent-ready'); ?></span>
+                                <span style="font-size:10px;font-weight:600;background:#dbeafe;color:#1e40af;padding:2px 7px;border-radius:10px;letter-spacing:0.3px;text-transform:uppercase"><?php esc_html_e('Server lock', 'rankit-agent-ready'); ?></span>
                             </div>
                             <p style="margin:0 0 8px;font-size:12.5px;color:#334155">
-                                <?php esc_html_e('Une règle Apache/LiteSpeed qui renvoie HTTP 403 Forbidden avant que WordPress ne soit chargé.', 'rankit-agent-ready'); ?>
+                                <?php esc_html_e('An Apache/LiteSpeed rule that returns HTTP 403 Forbidden before WordPress is loaded.', 'rankit-agent-ready'); ?>
                             </p>
                             <ul style="margin:6px 0 0;padding-left:18px;font-size:12px;color:#475569;line-height:1.6">
-                                <li><strong style="color:#1a7e3f"><?php esc_html_e('Bot respectueux :', 'rankit-agent-ready'); ?></strong> <?php esc_html_e('bloqué', 'rankit-agent-ready'); ?></li>
-                                <li><strong style="color:#1a7e3f"><?php esc_html_e('Bot malveillant :', 'rankit-agent-ready'); ?></strong> <?php esc_html_e('bloqué aussi', 'rankit-agent-ready'); ?></li>
+                                <li><strong style="color:#1a7e3f"><?php esc_html_e('Well-behaved bot:', 'rankit-agent-ready'); ?></strong> <?php esc_html_e('blocked', 'rankit-agent-ready'); ?></li>
+                                <li><strong style="color:#1a7e3f"><?php esc_html_e('Malicious bot:', 'rankit-agent-ready'); ?></strong> <?php esc_html_e('blocked too', 'rankit-agent-ready'); ?></li>
                             </ul>
                         </div>
                     </div>
 
                     <!-- Mémo en bas -->
                     <p style="margin:14px 0 0;padding:10px 14px;background:rgba(255,255,255,0.6);border-radius:4px;font-size:12.5px;color:#0c4a6e">
-                        <strong><?php esc_html_e('À retenir :', 'rankit-agent-ready'); ?></strong>
-                        <?php esc_html_e('robots.txt demande poliment de ne pas entrer (utile pour signaler l\'intention, indispensable pour le SEO car Google le respecte). .htaccess ferme la porte à clé (efficace contre tous les bots, mais nécessite Apache/LiteSpeed). Les deux sont complémentaires et peuvent être utilisés ensemble.', 'rankit-agent-ready'); ?>
+                        <strong><?php esc_html_e('Key takeaway:', 'rankit-agent-ready'); ?></strong>
+                        <?php esc_html_e('robots.txt politely asks bots not to enter (useful to signal intent, essential for SEO since Google respects it). .htaccess locks the door (effective against all bots, but requires Apache/LiteSpeed). The two are complementary and can be used together.', 'rankit-agent-ready'); ?>
                     </p>
                 </div>
 
@@ -4510,40 +4535,40 @@ Content-Signal: ai-train=<?php echo esc_html($cs_preview_ai_train); ?>, search=<
                 <div class="rankagre-policy-section">
                     <h2 class="rankagre-cs-title">
                         <?php echo wp_kses(\RankitAgentReady\icon('file-text', ['size' => 18]), \RankitAgentReady\kses_svg()); ?>
-                        <?php esc_html_e('Consigne robots.txt — Politique d\'accès déclarative', 'rankit-agent-ready'); ?>
+                        <?php esc_html_e('robots.txt instruction — Declarative access policy', 'rankit-agent-ready'); ?>
                         <span class="rankagre-cs-badge rankagre-cs-badge-standard">
                             <?php echo wp_kses(\RankitAgentReady\icon('check', ['size' => 11]), \RankitAgentReady\kses_svg()); ?>
-                            <?php esc_html_e('standard RFC 9309', 'rankit-agent-ready'); ?>
+                            <?php esc_html_e('RFC 9309 standard', 'rankit-agent-ready'); ?>
                         </span>
                     </h2>
                     <p class="rankagre-cs-lead">
-                        <?php esc_html_e('Écrit des règles dans le fichier robots.txt de votre site — une consigne publique que les bots respectueux lisent volontairement avant de crawler.', 'rankit-agent-ready'); ?>
+                        <?php esc_html_e('Writes rules to your site\'s robots.txt file — a public instruction that well-behaved bots read voluntarily before crawling.', 'rankit-agent-ready'); ?>
                     </p>
                     <p class="rankagre-cs-lead" style="margin-top:8px;font-size:13px;color:#5a6068">
-                        <strong style="color:#1a7e3f"><?php esc_html_e('✓ Effet :', 'rankit-agent-ready'); ?></strong>
-                        <?php esc_html_e('les bots éthiques (ChatGPT-User, ClaudeBot, Googlebot, Bingbot, etc.) lisent ces règles et s\'y conforment. Standard RFC 9309 depuis 1994.', 'rankit-agent-ready'); ?>
+                        <strong style="color:#1a7e3f"><?php esc_html_e('✓ Effect:', 'rankit-agent-ready'); ?></strong>
+                        <?php esc_html_e('ethical bots (ChatGPT-User, ClaudeBot, Googlebot, Bingbot, etc.) read these rules and comply with them. RFC 9309 standard since 1994.', 'rankit-agent-ready'); ?>
                         <br>
-                        <strong style="color:#b07900"><?php esc_html_e('⚠ Limite :', 'rankit-agent-ready'); ?></strong>
-                        <?php esc_html_e('purement déclaratif. Un bot malveillant ou mal configuré peut ignorer le fichier. Pour empêcher l\'accès au niveau serveur, voir « Filtrage HTTP 403 (.htaccess) » plus bas.', 'rankit-agent-ready'); ?>
-                        <em><?php esc_html_e('Indépendant de Content-Signal ci-dessus.', 'rankit-agent-ready'); ?></em>
+                        <strong style="color:#b07900"><?php esc_html_e('⚠ Limitation:', 'rankit-agent-ready'); ?></strong>
+                        <?php esc_html_e('purely declarative. A malicious or misconfigured bot can ignore the file. To block access at the server level, see “HTTP 403 filtering (.htaccess)” below.', 'rankit-agent-ready'); ?>
+                        <em><?php esc_html_e('Independent of Content-Signal above.', 'rankit-agent-ready'); ?></em>
                     </p>
 
                     <div class="rankagre-policy-quick-actions">
                         <button type="button" class="rankagre-policy-quick" data-action="unblock-all">
                             <?php echo wp_kses(\RankitAgentReady\icon('lock-open', ['size' => 13]), \RankitAgentReady\kses_svg()); ?>
-                            <?php esc_html_e('Tout débloquer', 'rankit-agent-ready'); ?>
+                            <?php esc_html_e('Unblock all', 'rankit-agent-ready'); ?>
                         </button>
                         <button type="button" class="rankagre-policy-quick is-danger" data-action="block-training">
                             <?php echo wp_kses(\RankitAgentReady\icon('lock', ['size' => 13]), \RankitAgentReady\kses_svg()); ?>
-                            <?php esc_html_e('Bloquer tout l\'entraînement', 'rankit-agent-ready'); ?>
+                            <?php esc_html_e('Block all training', 'rankit-agent-ready'); ?>
                         </button>
                         <button type="button" class="rankagre-policy-quick is-danger" data-action="block-rag">
                             <?php echo wp_kses(\RankitAgentReady\icon('lock', ['size' => 13]), \RankitAgentReady\kses_svg()); ?>
-                            <?php esc_html_e('Bloquer toute la citation RAG', 'rankit-agent-ready'); ?>
+                            <?php esc_html_e('Block all RAG citation', 'rankit-agent-ready'); ?>
                         </button>
                         <button type="button" class="rankagre-policy-quick is-danger" data-action="block-all-ai">
                             <?php echo wp_kses(\RankitAgentReady\icon('lock', ['size' => 13]), \RankitAgentReady\kses_svg()); ?>
-                            <?php esc_html_e('Bloquer tous les bots IA', 'rankit-agent-ready'); ?>
+                            <?php esc_html_e('Block all AI bots', 'rankit-agent-ready'); ?>
                         </button>
                     </div>
 
@@ -4553,7 +4578,7 @@ Content-Signal: ai-train=<?php echo esc_html($cs_preview_ai_train); ?>, search=<
                         <span><?php
                             printf(
                                 /* translators: %d: total number of blockable bots */
-                                esc_html__('bots bloqués sur %d', 'rankit-agent-ready'),
+                                esc_html__('bots blocked out of %d', 'rankit-agent-ready'),
                                 (int) $count_total_blockable
                             );
                         ?></span>
@@ -4563,11 +4588,11 @@ Content-Signal: ai-train=<?php echo esc_html($cs_preview_ai_train); ?>, search=<
                     <div class="rankagre-collapsible-toolbar" data-rankagre-collapsible-toolbar="policy-cat">
                         <button type="button" data-rankagre-collapsible-action="expand-all">
                             <?php echo wp_kses(\RankitAgentReady\icon('chevrons-down', ['size' => 13, 'class' => 'rankagre-toolbar-icon']), \RankitAgentReady\kses_svg()); ?>
-                            <span><?php esc_html_e('Tout déplier', 'rankit-agent-ready'); ?></span>
+                            <span><?php esc_html_e('Expand all', 'rankit-agent-ready'); ?></span>
                         </button>
                         <button type="button" data-rankagre-collapsible-action="collapse-all">
                             <?php echo wp_kses(\RankitAgentReady\icon('chevrons-up', ['size' => 13, 'class' => 'rankagre-toolbar-icon']), \RankitAgentReady\kses_svg()); ?>
-                            <span><?php esc_html_e('Tout replier', 'rankit-agent-ready'); ?></span>
+                            <span><?php esc_html_e('Collapse all', 'rankit-agent-ready'); ?></span>
                         </button>
                     </div>
 
@@ -4614,13 +4639,13 @@ Content-Signal: ai-train=<?php echo esc_html($cs_preview_ai_train); ?>, search=<
                                 if ($is_search) {
                                     echo esc_html(sprintf(
                                         /* translators: %d: nombre de bots protégés */
-                                        _n('%d bot protégé', '%d bots protégés', $cat_count, 'rankit-agent-ready'),
+                                        _n('%d protected bot', '%d protected bots', $cat_count, 'rankit-agent-ready'),
                                         $cat_count
                                     ));
                                 } elseif ($cat_blocked_count > 0) {
                                     echo esc_html(sprintf(
                                         /* translators: %1$d: nombre bloqués, %2$d: total */
-                                        __('%1$d bloqué·s sur %2$d', 'rankit-agent-ready'),
+                                        __('%1$d blocked out of %2$d', 'rankit-agent-ready'),
                                         $cat_blocked_count,
                                         $cat_count
                                     ));
@@ -4640,7 +4665,7 @@ Content-Signal: ai-train=<?php echo esc_html($cs_preview_ai_train); ?>, search=<
                         <?php if ($cat === 'user-request') : ?>
                         <p class="rankagre-policy-category-hint">
                             <?php echo wp_kses(\RankitAgentReady\icon('info', ['size' => 12]), \RankitAgentReady\kses_svg()); ?>
-                            <span><?php esc_html_e('Ces bots accèdent à votre site uniquement quand un humain le demande explicitement (« lis cet article pour moi »). Les bloquer casse l\'expérience utilisateur côté Claude, ChatGPT, Gemini, Perplexity, Mistral. Recommandation : laisser autorisés.', 'rankit-agent-ready'); ?></span>
+                            <span><?php esc_html_e('These bots access your site only when a human explicitly asks them to (“read this article for me”). Blocking them breaks the user experience in Claude, ChatGPT, Gemini, Perplexity and Mistral. Recommendation: leave them allowed.', 'rankit-agent-ready'); ?></span>
                         </p>
                         <?php endif; ?>
 
@@ -4664,15 +4689,15 @@ Content-Signal: ai-train=<?php echo esc_html($cs_preview_ai_train); ?>, search=<
                                 <span class="lock-closed"><?php echo wp_kses(\RankitAgentReady\icon('lock', ['size' => 16]), \RankitAgentReady\kses_svg()); ?></span>
                             </span>
                             <span class="rankagre-bot-status">
-                                <span class="status-allowed"><?php esc_html_e('Autorisé', 'rankit-agent-ready'); ?></span>
-                                <span class="status-blocked"><?php esc_html_e('Bloqué', 'rankit-agent-ready'); ?></span>
-                                <span class="status-locked"><?php esc_html_e('Protégé', 'rankit-agent-ready'); ?></span>
+                                <span class="status-allowed"><?php esc_html_e('Allowed', 'rankit-agent-ready'); ?></span>
+                                <span class="status-blocked"><?php esc_html_e('Blocked', 'rankit-agent-ready'); ?></span>
+                                <span class="status-locked"><?php esc_html_e('Protected', 'rankit-agent-ready'); ?></span>
                             </span>
                             <span class="rankagre-bot-name"><?php echo esc_html($bot_name); ?></span>
                             <?php if ($is_aggregator) : ?>
-                            <span class="rankagre-bot-aggregator-badge" title="<?php esc_attr_e('Agrégateur multi-usages : épargné par les actions de blocage en masse', 'rankit-agent-ready'); ?>">
+                            <span class="rankagre-bot-aggregator-badge" title="<?php esc_attr_e('Multi-purpose aggregator: spared by bulk blocking actions', 'rankit-agent-ready'); ?>">
                                 <?php echo wp_kses(\RankitAgentReady\icon('database', ['size' => 11]), \RankitAgentReady\kses_svg()); ?>
-                                <?php esc_html_e('agrégateur', 'rankit-agent-ready'); ?>
+                                <?php esc_html_e('aggregator', 'rankit-agent-ready'); ?>
                             </span>
                             <?php endif; ?>
                             <span class="rankagre-bot-vendor"><?php echo esc_html($bot_meta['vendor'] ?? ''); ?></span>
@@ -4698,7 +4723,7 @@ Content-Signal: ai-train=<?php echo esc_html($cs_preview_ai_train); ?>, search=<
                              id="rankagre-disallow-preview">
                         <summary>
                             <span class="rankagre-collapsible-summary-icon"><?php echo wp_kses(icon('eye', ['size' => 18]), \RankitAgentReady\kses_svg()); ?></span>
-                            <span class="rankagre-collapsible-summary-title"><?php esc_html_e('Aperçu Disallow émis dans robots.txt', 'rankit-agent-ready'); ?></span>
+                            <span class="rankagre-collapsible-summary-title"><?php esc_html_e('Preview of the Disallow rules emitted in robots.txt', 'rankit-agent-ready'); ?></span>
                             <span class="rankagre-collapsible-summary-meta">
                                 <?php
                                 if ($disallow_count > 0) {
@@ -4708,7 +4733,7 @@ Content-Signal: ai-train=<?php echo esc_html($cs_preview_ai_train); ?>, search=<
                                         $disallow_count
                                     ));
                                 } else {
-                                    esc_html_e('aucun bot bloqué', 'rankit-agent-ready');
+                                    esc_html_e('no bots blocked', 'rankit-agent-ready');
                                 }
                                 ?>
                             </span>
@@ -4717,7 +4742,7 @@ Content-Signal: ai-train=<?php echo esc_html($cs_preview_ai_train); ?>, search=<
                         <div class="rankagre-collapsible-body">
                             <pre class="rankagre-cs-preview-content" style="margin:0"><?php
                             if (empty($current_blocked)) {
-                                esc_html_e('# Aucun bot bloqué actuellement', 'rankit-agent-ready');
+                                esc_html_e('# No bots currently blocked', 'rankit-agent-ready');
                             } else {
                                 foreach ($current_blocked as $b) {
                                     echo "User-agent: " . esc_html($b) . "\nDisallow: /\n\n";
@@ -4806,7 +4831,7 @@ Content-Signal: ai-train=<?php echo esc_html($cs_preview_ai_train); ?>, search=<
                         });
                         var content = '';
                         if (blockedBots.length === 0) {
-                            content = '# <?php echo esc_js(__('Aucun bot bloqué actuellement', 'rankit-agent-ready')); ?>';
+                            content = '# <?php echo esc_js(__('No bots currently blocked', 'rankit-agent-ready')); ?>';
                         } else {
                             blockedBots.forEach(function(b) {
                                 content += 'User-agent: ' + b + '\nDisallow: /\n\n';
@@ -4821,7 +4846,7 @@ Content-Signal: ai-train=<?php echo esc_html($cs_preview_ai_train); ?>, search=<
                         if (summaryMeta) {
                             var n = blockedBots.length;
                             if (n === 0) {
-                                summaryMeta.textContent = '<?php echo esc_js(__('aucun bot bloqué', 'rankit-agent-ready')); ?>';
+                                summaryMeta.textContent = '<?php echo esc_js(__('no bots blocked', 'rankit-agent-ready')); ?>';
                             } else if (n === 1) {
                                 summaryMeta.textContent = '1 <?php echo esc_js(__('directive', 'rankit-agent-ready')); ?>';
                             } else {
@@ -4854,9 +4879,9 @@ Content-Signal: ai-train=<?php echo esc_html($cs_preview_ai_train); ?>, search=<
                             if (isSearch) {
                                 // Pluriel/singulier (cas peu probable mais propre)
                                 if (total === 1) {
-                                    meta.textContent = '1 <?php echo esc_js(__('bot protégé', 'rankit-agent-ready')); ?>';
+                                    meta.textContent = '1 <?php echo esc_js(__('protected bot', 'rankit-agent-ready')); ?>';
                                 } else {
-                                    meta.textContent = total + ' <?php echo esc_js(__('bots protégés', 'rankit-agent-ready')); ?>';
+                                    meta.textContent = total + ' <?php echo esc_js(__('protected bots', 'rankit-agent-ready')); ?>';
                                 }
                                 return;
                             }
@@ -4866,7 +4891,7 @@ Content-Signal: ai-train=<?php echo esc_html($cs_preview_ai_train); ?>, search=<
                                 if (r.classList.contains('is-blocked') && !r.classList.contains('is-locked')) blocked++;
                             });
                             if (blocked > 0) {
-                                meta.textContent = blocked + ' <?php echo esc_js(__('bloqué·s sur', 'rankit-agent-ready')); ?> ' + total;
+                                meta.textContent = blocked + ' <?php echo esc_js(__('blocked out of', 'rankit-agent-ready')); ?> ' + total;
                             } else if (total === 1) {
                                 meta.textContent = '1 <?php echo esc_js(__('bot', 'rankit-agent-ready')); ?>';
                             } else {
@@ -4951,10 +4976,10 @@ Content-Signal: ai-train=<?php echo esc_html($cs_preview_ai_train); ?>, search=<
                 }
                 ?>
                 <tr>
-                    <th scope="row"><?php esc_html_e('Aperçu du robots.txt', 'rankit-agent-ready'); ?></th>
+                    <th scope="row"><?php esc_html_e('robots.txt preview', 'rankit-agent-ready'); ?></th>
                     <td>
                         <p class="description" style="margin:0 0 8px">
-                            <?php esc_html_e('Aperçu généré localement de ce que le plugin contribue au robots.txt, basé sur la configuration actuellement enregistrée. Si vous modifiez les options ci-dessus, cliquez sur « Enregistrer les modifications » avant de revoir cet aperçu.', 'rankit-agent-ready'); ?>
+                            <?php esc_html_e('Locally generated preview of what the plugin contributes to robots.txt, based on the currently saved configuration. If you change the options above, click “Save Changes” before reviewing this preview again.', 'rankit-agent-ready'); ?>
                         </p>
 
                         <?php
@@ -4966,17 +4991,17 @@ Content-Signal: ai-train=<?php echo esc_html($cs_preview_ai_train); ?>, search=<
                                  data-rankagre-collapsible-id="robots-preview-local">
                             <summary>
                                 <span class="rankagre-collapsible-summary-icon"><?php echo wp_kses(icon('eye', ['size' => 18]), \RankitAgentReady\kses_svg()); ?></span>
-                                <span class="rankagre-collapsible-summary-title"><?php esc_html_e('Aperçu du robots.txt', 'rankit-agent-ready'); ?></span>
+                                <span class="rankagre-collapsible-summary-title"><?php esc_html_e('robots.txt preview', 'rankit-agent-ready'); ?></span>
                                 <span class="rankagre-collapsible-summary-meta">
                                     <?php
                                     if ($preview_lines > 0) {
                                         echo esc_html(sprintf(
                                             /* translators: %d: nombre de lignes dans l'aperçu */
-                                            _n('%d ligne', '%d lignes', $preview_lines, 'rankit-agent-ready'),
+                                            _n('%d line', '%d lines', $preview_lines, 'rankit-agent-ready'),
                                             $preview_lines
                                         ));
                                     } else {
-                                        esc_html_e('vide', 'rankit-agent-ready');
+                                        esc_html_e('empty', 'rankit-agent-ready');
                                     }
                                     ?>
                                 </span>
@@ -4986,11 +5011,11 @@ Content-Signal: ai-train=<?php echo esc_html($cs_preview_ai_train); ?>, search=<
                                 <div class="rankagre-preview-card" style="margin-top:0">
                                     <div class="rankagre-preview-card-header">
                                         <?php echo wp_kses(\RankitAgentReady\icon('eye', ['size' => 16, 'class' => 'rankagre-preview-card-icon']), \RankitAgentReady\kses_svg()); ?>
-                                        <span class="rankagre-preview-card-title"><?php esc_html_e('Contenu généré', 'rankit-agent-ready'); ?></span>
+                                        <span class="rankagre-preview-card-title"><?php esc_html_e('Generated content', 'rankit-agent-ready'); ?></span>
                                         <span class="rankagre-preview-card-action">
                                             <button type="button" class="rankagre-robots-copy-btn" id="rankagre-robots-copy-btn" data-target="rankagre-robots-preview-local">
                                                 <?php echo wp_kses(\RankitAgentReady\icon('copy', ['size' => 12]), \RankitAgentReady\kses_svg()); ?>
-                                                <span class="rankagre-robots-copy-label"><?php esc_html_e('Copier', 'rankit-agent-ready'); ?></span>
+                                                <span class="rankagre-robots-copy-label"><?php esc_html_e('Copy', 'rankit-agent-ready'); ?></span>
                                             </button>
                                         </span>
                                     </div>
@@ -5009,17 +5034,17 @@ Content-Signal: ai-train=<?php echo esc_html($cs_preview_ai_train); ?>, search=<
                             <button type="button"
                                     class="button button-secondary"
                                     id="rankagre-fetch-live-robots-txt">
-                                <?php esc_html_e('Voir le robots.txt actuel (fetch HTTP)', 'rankit-agent-ready'); ?>
+                                <?php esc_html_e('View the current robots.txt (HTTP fetch)', 'rankit-agent-ready'); ?>
                             </button>
                             <span style="margin-left:8px;font-size:12px;color:#50575e">
-                                <?php esc_html_e('Récupère le robots.txt réel depuis votre serveur. Utile si Yoast, Rank Math ou un autre plugin SEO modifie aussi le fichier.', 'rankit-agent-ready'); ?>
+                                <?php esc_html_e('Fetches the actual robots.txt from your server. Useful if Yoast, Rank Math or another SEO plugin also modifies the file.', 'rankit-agent-ready'); ?>
                             </span>
                         </p>
 
                         <div class="rankagre-preview-card" id="rankagre-fetched-card" style="display:none;margin-top:12px">
                             <div class="rankagre-preview-card-header">
                                 <?php echo wp_kses(\RankitAgentReady\icon('eye', ['size' => 16, 'class' => 'rankagre-preview-card-icon']), \RankitAgentReady\kses_svg()); ?>
-                                <span class="rankagre-preview-card-title"><?php esc_html_e('robots.txt actuel (HTTP live)', 'rankit-agent-ready'); ?></span>
+                                <span class="rankagre-preview-card-title"><?php esc_html_e('Current robots.txt (live HTTP)', 'rankit-agent-ready'); ?></span>
                             </div>
                             <pre id="rankagre-fetched-robots-txt" class="rankagre-robots-preview"></pre>
                         </div>
@@ -5050,7 +5075,7 @@ Content-Signal: ai-train=<?php echo esc_html($cs_preview_ai_train); ?>, search=<
                                     e.preventDefault();
                                     fetchBtn.disabled = true;
                                     var originalText = fetchBtn.textContent;
-                                    fetchBtn.textContent = '<?php echo esc_js(__('Chargement...', 'rankit-agent-ready')); ?>';
+                                    fetchBtn.textContent = '<?php echo esc_js(__('Loading...', 'rankit-agent-ready')); ?>';
                                     if (fetchCard) fetchCard.style.display = 'block';
                                     output.textContent = '';
 
@@ -5073,11 +5098,11 @@ Content-Signal: ai-train=<?php echo esc_html($cs_preview_ai_train); ?>, search=<
                                         clearTimeout(timeoutId);
                                         var msg = '! ';
                                         if (err.name === 'AbortError') {
-                                            msg += '<?php echo esc_js(__('Timeout après 5 secondes. Vérifiez que /robots.txt est accessible publiquement.', 'rankit-agent-ready')); ?>';
+                                            msg += '<?php echo esc_js(__('Timed out after 5 seconds. Check that /robots.txt is publicly accessible.', 'rankit-agent-ready')); ?>';
                                         } else {
-                                            msg += '<?php echo esc_js(__('Erreur :', 'rankit-agent-ready')); ?> ' + err.message;
+                                            msg += '<?php echo esc_js(__('Error:', 'rankit-agent-ready')); ?> ' + err.message;
                                         }
-                                        msg += '\n\n<?php echo esc_js(__('L\'aperçu local ci-dessus reflète la sortie attendue du plugin.', 'rankit-agent-ready')); ?>';
+                                        msg += '\n\n<?php echo esc_js(__('The local preview above reflects the plugin\'s expected output.', 'rankit-agent-ready')); ?>';
                                         output.textContent = msg;
                                         fetchBtn.disabled = false;
                                         fetchBtn.textContent = originalText;
@@ -5114,13 +5139,13 @@ Content-Signal: ai-train=<?php echo esc_html($cs_preview_ai_train); ?>, search=<
 
                                     doCopy(raw).then(function () {
                                         copyBtn.classList.add('is-copied');
-                                        if (label) label.textContent = '<?php echo esc_js(__('Copié', 'rankit-agent-ready')); ?>';
+                                        if (label) label.textContent = '<?php echo esc_js(__('Copied', 'rankit-agent-ready')); ?>';
                                         setTimeout(function () {
                                             copyBtn.classList.remove('is-copied');
                                             if (label) label.textContent = originalLabel;
                                         }, 1800);
                                     }).catch(function () {
-                                        if (label) label.textContent = '<?php echo esc_js(__('Erreur', 'rankit-agent-ready')); ?>';
+                                        if (label) label.textContent = '<?php echo esc_js(__('Error', 'rankit-agent-ready')); ?>';
                                         setTimeout(function () {
                                             if (label) label.textContent = originalLabel;
                                         }, 1800);
@@ -5132,13 +5157,13 @@ Content-Signal: ai-train=<?php echo esc_html($cs_preview_ai_train); ?>, search=<
                     </td>
                 </tr>
                 <tr>
-                    <th scope="row"><?php esc_html_e('Mode strict (RFC 9110)', 'rankit-agent-ready'); ?></th>
+                    <th scope="row"><?php esc_html_e('Strict mode (RFC 9110)', 'rankit-agent-ready'); ?></th>
                     <td>
                         <label>
                             <input type="checkbox" name="<?php echo esc_attr(RANKAGRE_OPTION_KEY); ?>[strict_accept]" value="1" <?php checked($settings['strict_accept'], 1); ?>>
-                            <?php esc_html_e('Renvoyer 406 Not Acceptable quand le client refuse explicitement HTML et Markdown', 'rankit-agent-ready'); ?>
+                            <?php esc_html_e('Return 406 Not Acceptable when the client explicitly refuses both HTML and Markdown', 'rankit-agent-ready'); ?>
                         </label>
-                        <p class="description"><?php esc_html_e('Comportement conforme à la spec. Désactiver si vous préférez toujours servir du HTML par défaut.', 'rankit-agent-ready'); ?></p>
+                        <p class="description"><?php esc_html_e('Spec-compliant behavior. Disable if you prefer to always serve HTML by default.', 'rankit-agent-ready'); ?></p>
                     </td>
                 </tr>
             </table>
@@ -5156,27 +5181,27 @@ Content-Signal: ai-train=<?php echo esc_html($cs_preview_ai_train); ?>, search=<
                  style="margin-top:32px;padding:14px 18px;background:#fef9e7;border-left:4px solid #d97706;border-radius:3px;display:flex;align-items:flex-start;gap:12px;font-size:13px;line-height:1.55;color:#92400e">
                 <span style="flex-shrink:0;display:inline-flex;align-items:center"><?php echo wp_kses(icon('alert-triangle', ['size' => 18]), \RankitAgentReady\kses_svg()); ?></span>
                 <div style="flex:1 1 auto">
-                    <strong><?php esc_html_e('Bot pré-coché depuis le dashboard', 'rankit-agent-ready'); ?></strong>
+                    <strong><?php esc_html_e('Bot pre-checked from the dashboard', 'rankit-agent-ready'); ?></strong>
                     <p style="margin:4px 0 0">
                         <?php
                         printf(
                             /* translators: %s: nom du bot pré-coché (ex. Meta-ExternalAgent) */
-                            esc_html__('« %s » a été pré-coché dans la liste Crawlers IA ci-dessous. Cliquez sur « Enregistrer la configuration » en bas de page pour appliquer le blocage.', 'rankit-agent-ready'),
+                            esc_html__('“%s” has been pre-checked in the AI crawlers list below. Click “Save configuration” at the bottom of the page to apply the block.', 'rankit-agent-ready'),
                             '<code style="background:rgba(217,119,6,0.15);padding:1px 6px;border-radius:3px">' . esc_html($rankagre_precheck_bot) . '</code>'
                         );
                         ?>
                     </p>
                     <?php if (empty($settings['bot_filter_enabled'])): ?>
                     <p style="margin:6px 0 0;font-size:12px">
-                        <strong><?php esc_html_e('Note :', 'rankit-agent-ready'); ?></strong>
-                        <?php esc_html_e('le master switch « Activer le filtrage » est actuellement désactivé. Vous devrez aussi le cocher pour que le blocage soit effectif.', 'rankit-agent-ready'); ?>
+                        <strong><?php esc_html_e('Note:', 'rankit-agent-ready'); ?></strong>
+                        <?php esc_html_e('the “Enable filtering” master switch is currently off. You will also need to check it for the block to take effect.', 'rankit-agent-ready'); ?>
                     </p>
                     <?php endif; ?>
                 </div>
                 <button type="button"
                         class="rankagre-precheck-banner-close"
-                        title="<?php esc_attr_e('Fermer', 'rankit-agent-ready'); ?>"
-                        aria-label="<?php esc_attr_e('Fermer', 'rankit-agent-ready'); ?>"
+                        title="<?php esc_attr_e('Close', 'rankit-agent-ready'); ?>"
+                        aria-label="<?php esc_attr_e('Close', 'rankit-agent-ready'); ?>"
                         style="flex-shrink:0;background:transparent;border:none;cursor:pointer;color:#92400e;padding:0;display:inline-flex;align-items:center">
                     <?php echo wp_kses(icon('x', ['size' => 18]), \RankitAgentReady\kses_svg()); ?>
                 </button>
@@ -5193,20 +5218,20 @@ Content-Signal: ai-train=<?php echo esc_html($cs_preview_ai_train); ?>, search=<
                      que l'une est polie et l'autre est un verrou technique. -->
                 <h2 class="title" style="margin-top:0;display:flex;align-items:center;gap:8px;flex-wrap:wrap">
                     <?php echo wp_kses(icon('lock', ['size' => 18]), \RankitAgentReady\kses_svg()); ?>
-                    <?php esc_html_e('Filtrage HTTP 403 — Verrou serveur (.htaccess)', 'rankit-agent-ready'); ?>
+                    <?php esc_html_e('HTTP 403 filtering — Server lock (.htaccess)', 'rankit-agent-ready'); ?>
                     <span style="font-size:11px;font-weight:600;background:#dbeafe;color:#1e40af;padding:3px 9px;border-radius:12px;letter-spacing:0.3px;text-transform:uppercase">
                         <?php esc_html_e('Apache / LiteSpeed', 'rankit-agent-ready'); ?>
                     </span>
                 </h2>
                 <p class="description" style="max-width:760px">
-                    <?php esc_html_e('Écrit un bloc dans le fichier .htaccess de votre site Apache, qui renvoie une erreur HTTP 403 Forbidden dès qu\'un User-Agent ciblé tente d\'accéder. La requête est rejetée AVANT que WordPress ne soit chargé.', 'rankit-agent-ready'); ?>
+                    <?php esc_html_e('Writes a block to your Apache site\'s .htaccess file that returns an HTTP 403 Forbidden error as soon as a targeted User-Agent tries to access it. The request is rejected BEFORE WordPress is loaded.', 'rankit-agent-ready'); ?>
                 </p>
                 <p class="description" style="max-width:760px;margin-top:8px;font-size:13px">
-                    <strong style="color:#1a7e3f"><?php esc_html_e('✓ Effet :', 'rankit-agent-ready'); ?></strong>
-                    <?php esc_html_e('bloque physiquement l\'accès, qu\'il s\'agisse d\'un bot éthique ou non. Économie typique : 30 à 50 ms de CPU et la totalité du coût base de données par requête bloquée.', 'rankit-agent-ready'); ?>
+                    <strong style="color:#1a7e3f"><?php esc_html_e('✓ Effect:', 'rankit-agent-ready'); ?></strong>
+                    <?php esc_html_e('physically blocks access, whether the bot is ethical or not. Typical savings: 30 to 50 ms of CPU and the entire database cost per blocked request.', 'rankit-agent-ready'); ?>
                     <br>
-                    <strong style="color:#b07900"><?php esc_html_e('⚠ Limite :', 'rankit-agent-ready'); ?></strong>
-                    <?php esc_html_e('ne fonctionne que sur les serveurs Apache et LiteSpeed (~85% de l\'hébergement WordPress, dont o2switch). Sur Nginx pur, cette section n\'a aucun effet.', 'rankit-agent-ready'); ?>
+                    <strong style="color:#b07900"><?php esc_html_e('⚠ Limitation:', 'rankit-agent-ready'); ?></strong>
+                    <?php esc_html_e('only works on Apache and LiteSpeed servers (~85% of WordPress hosting, including o2switch). On pure Nginx, this section has no effect.', 'rankit-agent-ready'); ?>
                 </p>
                 <?php
                 /* v0.9.124 : note discrète remplaçant l'ancien encart ambre de 0.9.122
@@ -5221,19 +5246,19 @@ Content-Signal: ai-train=<?php echo esc_html($cs_preview_ai_train); ?>, search=<
                    mérite pas le poids visuel d'un encart : une ligne italique
                    discrète suffit. */ ?>
                 <p class="description" style="max-width:760px;margin-top:6px;font-size:12.5px;color:#646970;font-style:italic">
-                    <?php esc_html_e('Note : à ne pas confondre avec la « Détection des bots IA » en haut d\'onglet, qui identifie les crawlers IA pour leur servir du Markdown (comportement opposé).', 'rankit-agent-ready'); ?>
+                    <?php esc_html_e('Note: not to be confused with “AI bot detection” at the top of the tab, which identifies AI crawlers to serve them Markdown (the opposite behavior).', 'rankit-agent-ready'); ?>
                 </p>
 
                 <details style="margin-top:14px;background:#f6f7f7;border-radius:4px;padding:10px 14px">
-                    <summary style="cursor:pointer;font-weight:600"><?php esc_html_e('Qu\'est-ce qu\'un robot web ?', 'rankit-agent-ready'); ?></summary>
+                    <summary style="cursor:pointer;font-weight:600"><?php esc_html_e('What is a web robot?', 'rankit-agent-ready'); ?></summary>
                     <p style="margin:10px 0 0;font-size:13px;line-height:1.55">
-                        <?php esc_html_e('Sur le web, un robot (ou « bot », « crawler ») est un programme automatique qui visite votre site sans intervention humaine. Certains sont utiles (Googlebot qui indexe pour son moteur de recherche), d\'autres sont neutres (les outils SEO comme Ahrefs ou Semrush qui analysent le web), d\'autres sont gourmands ou indésirables (scrapers de contenu, bots qui ne respectent pas les standards). Cette section permet de bloquer ceux que vous ne souhaitez pas voir consommer vos ressources serveur.', 'rankit-agent-ready'); ?>
+                        <?php esc_html_e('On the web, a robot (or “bot”, “crawler”) is an automated program that visits your site without human intervention. Some are useful (Googlebot, which indexes for its search engine), others are neutral (SEO tools like Ahrefs or Semrush that analyze the web), and others are resource-hungry or unwanted (content scrapers, bots that ignore standards). This section lets you block the ones you do not want consuming your server resources.', 'rankit-agent-ready'); ?>
                     </p>
                 </details>
 
                 <table class="form-table" role="presentation" style="margin-top:24px">
                     <tr>
-                        <th scope="row"><?php esc_html_e('Activer le filtrage', 'rankit-agent-ready'); ?></th>
+                        <th scope="row"><?php esc_html_e('Enable filtering', 'rankit-agent-ready'); ?></th>
                         <td>
                             <label>
                                 <input type="checkbox"
@@ -5241,10 +5266,10 @@ Content-Signal: ai-train=<?php echo esc_html($cs_preview_ai_train); ?>, search=<
                                        class="rankagre-bot-filter-master"
                                        name="<?php echo esc_attr(RANKAGRE_OPTION_KEY); ?>[bot_filter_enabled]"
                                        value="1" <?php checked($settings['bot_filter_enabled'] ?? 0, 1); ?>>
-                                <strong><?php esc_html_e('Activer le bloc .htaccess de filtrage des robots', 'rankit-agent-ready'); ?></strong>
+                                <strong><?php esc_html_e('Enable the .htaccess bot filtering block', 'rankit-agent-ready'); ?></strong>
                             </label>
                             <p class="description">
-                                <?php esc_html_e('Master switch global. Si désactivé, le bloc .htaccess de filtrage est retiré, quel que soit le contenu des listes ci-dessous. Permet de désactiver toute la fonctionnalité en un clic sans perdre votre configuration.', 'rankit-agent-ready'); ?>
+                                <?php esc_html_e('Global master switch. When disabled, the .htaccess filtering block is removed, regardless of the lists below. Lets you turn off the whole feature in one click without losing your configuration.', 'rankit-agent-ready'); ?>
                             </p>
 
                             <!-- v0.9.98 : Aperçu inline du bloc .htaccess généré ============
@@ -5269,7 +5294,7 @@ Content-Signal: ai-train=<?php echo esc_html($cs_preview_ai_train); ?>, search=<
                                         aria-controls="rankagre-htaccess-preview-filter"
                                         style="display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:4px 10px;height:auto;line-height:1.4">
                                     <?php echo wp_kses(icon('eye', ['size' => 13]), \RankitAgentReady\kses_svg()); ?>
-                                    <span class="rankagre-htaccess-preview-label"><?php esc_html_e('Voir le contenu généré', 'rankit-agent-ready'); ?></span>
+                                    <span class="rankagre-htaccess-preview-label"><?php esc_html_e('View generated content', 'rankit-agent-ready'); ?></span>
                                     <?php echo wp_kses(icon('chevron-down', ['class' => 'rankagre-htaccess-preview-chevron', 'size' => 13]), \RankitAgentReady\kses_svg()); ?>
                                 </button>
                                 <span class="rankagre-htaccess-preview-meta" style="margin-left:10px;font-size:12px;color:#646970"></span>
@@ -5281,22 +5306,22 @@ Content-Signal: ai-train=<?php echo esc_html($cs_preview_ai_train); ?>, search=<
                                      style="margin-top:10px">
                                     <!-- État loading -->
                                     <div class="rankagre-htaccess-preview-loading" style="padding:14px 16px;background:#f6f7f7;border:1px dashed #c3c4c7;border-radius:4px;font-size:12px;color:#646970;font-style:italic">
-                                        <?php esc_html_e('Chargement…', 'rankit-agent-ready'); ?>
+                                        <?php esc_html_e('Loading…', 'rankit-agent-ready'); ?>
                                     </div>
                                     <!-- État content (rempli par JS) -->
                                     <div class="rankagre-htaccess-preview-content" hidden>
                                         <div class="rankagre-preview-card" style="margin:0">
                                             <div class="rankagre-preview-card-header">
                                                 <?php echo wp_kses(icon('eye', ['size' => 16, 'class' => 'rankagre-preview-card-icon']), \RankitAgentReady\kses_svg()); ?>
-                                                <span class="rankagre-preview-card-title"><?php esc_html_e('Bloc .htaccess de filtrage', 'rankit-agent-ready'); ?></span>
+                                                <span class="rankagre-preview-card-title"><?php esc_html_e('.htaccess filtering block', 'rankit-agent-ready'); ?></span>
                                                 <span class="rankagre-preview-card-action" style="display:flex;gap:6px">
-                                                    <button type="button" class="rankagre-htaccess-preview-refresh button-link" title="<?php esc_attr_e('Actualiser', 'rankit-agent-ready'); ?>">
+                                                    <button type="button" class="rankagre-htaccess-preview-refresh button-link" title="<?php esc_attr_e('Refresh', 'rankit-agent-ready'); ?>">
                                                         <?php echo wp_kses(icon('refresh-cw', ['size' => 12]), \RankitAgentReady\kses_svg()); ?>
-                                                        <span><?php esc_html_e('Actualiser', 'rankit-agent-ready'); ?></span>
+                                                        <span><?php esc_html_e('Refresh', 'rankit-agent-ready'); ?></span>
                                                     </button>
-                                                    <button type="button" class="rankagre-htaccess-preview-copy button-link" title="<?php esc_attr_e('Copier', 'rankit-agent-ready'); ?>">
+                                                    <button type="button" class="rankagre-htaccess-preview-copy button-link" title="<?php esc_attr_e('Copy', 'rankit-agent-ready'); ?>">
                                                         <?php echo wp_kses(icon('copy', ['size' => 12]), \RankitAgentReady\kses_svg()); ?>
-                                                        <span class="rankagre-htaccess-preview-copy-label"><?php esc_html_e('Copier', 'rankit-agent-ready'); ?></span>
+                                                        <span class="rankagre-htaccess-preview-copy-label"><?php esc_html_e('Copy', 'rankit-agent-ready'); ?></span>
                                                     </button>
                                                 </span>
                                             </div>
@@ -5306,17 +5331,17 @@ Content-Signal: ai-train=<?php echo esc_html($cs_preview_ai_train); ?>, search=<
                                     </div>
                                     <!-- État absent (pas de bloc dans le fichier) -->
                                     <div class="rankagre-htaccess-preview-absent" hidden style="padding:14px 16px;background:#f0f6fc;border-left:4px solid #2271b1;border-radius:3px;font-size:12px;color:#1d3557">
-                                        <strong><?php esc_html_e('Aucun bloc actuellement injecté', 'rankit-agent-ready'); ?></strong>
+                                        <strong><?php esc_html_e('No block currently injected', 'rankit-agent-ready'); ?></strong>
                                         <p class="rankagre-htaccess-preview-absent-msg" style="margin:4px 0 0"></p>
                                     </div>
                                     <!-- État no_file (pas de .htaccess du tout) -->
                                     <div class="rankagre-htaccess-preview-nofile" hidden style="padding:14px 16px;background:#f9f9f9;border:1px solid #dcdcde;border-radius:3px;font-size:12px;color:#50575e">
-                                        <strong><?php esc_html_e('Aucun fichier .htaccess à la racine', 'rankit-agent-ready'); ?></strong>
-                                        <p style="margin:4px 0 0"><?php esc_html_e('Votre serveur n\'utilise probablement pas Apache (Nginx, LiteSpeed natif), ou le fichier n\'a pas encore été créé. Le filtrage ne peut pas être appliqué dans cette configuration.', 'rankit-agent-ready'); ?></p>
+                                        <strong><?php esc_html_e('No .htaccess file at the root', 'rankit-agent-ready'); ?></strong>
+                                        <p style="margin:4px 0 0"><?php esc_html_e('Your server probably does not use Apache (Nginx, native LiteSpeed), or the file has not been created yet. Filtering cannot be applied in this configuration.', 'rankit-agent-ready'); ?></p>
                                     </div>
                                     <!-- État error -->
                                     <div class="rankagre-htaccess-preview-error" hidden style="padding:14px 16px;background:#fee2e2;border-left:4px solid #dc2626;border-radius:3px;font-size:12px;color:#991b1b">
-                                        <strong><?php esc_html_e('Erreur', 'rankit-agent-ready'); ?> : </strong>
+                                        <strong><?php esc_html_e('Error', 'rankit-agent-ready'); ?> : </strong>
                                         <span class="rankagre-htaccess-preview-error-msg"></span>
                                     </div>
                                 </div>
@@ -5334,9 +5359,9 @@ Content-Signal: ai-train=<?php echo esc_html($cs_preview_ai_train); ?>, search=<
                      data-rankagre-master-disabled-banner
                      style="<?php echo esc_attr(empty($settings['bot_filter_enabled']) ? '' : 'display:none;'); ?>margin:14px 0;padding:14px 18px;background:#fef9e7;border-left:4px solid #d97706;border-radius:3px;font-size:13px;line-height:1.55;color:#92400e">
                     <strong><?php echo wp_kses(icon('alert-triangle', ['class' => 'rankagre-bot-filter-banner-icon', 'size' => 14]), \RankitAgentReady\kses_svg()); ?>
-                        <?php esc_html_e('Filtrage désactivé', 'rankit-agent-ready'); ?></strong>
+                        <?php esc_html_e('Filtering disabled', 'rankit-agent-ready'); ?></strong>
                     <p style="margin:4px 0 0">
-                        <?php esc_html_e('Cochez « Activer le filtrage » ci-dessus pour pouvoir sélectionner des robots à bloquer. Les listes ci-dessous sont consultables mais leurs cases ne sont pas modifiables tant que le master switch est désactivé.', 'rankit-agent-ready'); ?>
+                        <?php esc_html_e('Check “Enable filtering” above to select bots to block. The lists below can be viewed, but their checkboxes cannot be changed while the master switch is off.', 'rankit-agent-ready'); ?>
                     </p>
                 </div>
 
@@ -5344,11 +5369,11 @@ Content-Signal: ai-train=<?php echo esc_html($cs_preview_ai_train); ?>, search=<
                 <div class="rankagre-collapsible-toolbar" data-rankagre-collapsible-toolbar="bot-filter">
                     <button type="button" data-rankagre-collapsible-action="expand-all">
                         <?php echo wp_kses(\RankitAgentReady\icon('chevrons-down', ['size' => 13, 'class' => 'rankagre-toolbar-icon']), \RankitAgentReady\kses_svg()); ?>
-                        <span><?php esc_html_e('Tout déplier', 'rankit-agent-ready'); ?></span>
+                        <span><?php esc_html_e('Expand all', 'rankit-agent-ready'); ?></span>
                     </button>
                     <button type="button" data-rankagre-collapsible-action="collapse-all">
                         <?php echo wp_kses(\RankitAgentReady\icon('chevrons-up', ['size' => 13, 'class' => 'rankagre-toolbar-icon']), \RankitAgentReady\kses_svg()); ?>
-                        <span><?php esc_html_e('Tout replier', 'rankit-agent-ready'); ?></span>
+                        <span><?php esc_html_e('Collapse all', 'rankit-agent-ready'); ?></span>
                     </button>
                 </div>
 
@@ -5372,13 +5397,13 @@ Content-Signal: ai-train=<?php echo esc_html($cs_preview_ai_train); ?>, search=<
                          data-rankagre-collapsible-id="bot-filter-ai">
                     <summary>
                         <span class="rankagre-collapsible-summary-icon"><?php echo wp_kses(icon('alert-triangle', ['class' => 'rankagre-collapsible-summary-svg', 'size' => 18]), \RankitAgentReady\kses_svg()); ?></span>
-                        <span class="rankagre-collapsible-summary-title"><?php esc_html_e('Crawlers IA', 'rankit-agent-ready'); ?></span>
+                        <span class="rankagre-collapsible-summary-title"><?php esc_html_e('AI crawlers', 'rankit-agent-ready'); ?></span>
                         <span class="rankagre-collapsible-summary-meta">
                             <?php
                             if ($ai_count_blocked > 0) {
                                 echo esc_html(sprintf(
                                     /* translators: %1$d: nombre bloqués, %2$d: total */
-                                    __('%1$d bloqué·s sur %2$d', 'rankit-agent-ready'),
+                                    __('%1$d blocked out of %2$d', 'rankit-agent-ready'),
                                     $ai_count_blocked,
                                     $ai_count_total
                                 ));
@@ -5395,8 +5420,8 @@ Content-Signal: ai-train=<?php echo esc_html($cs_preview_ai_train); ?>, search=<
                     </summary>
                     <div class="rankagre-collapsible-body">
                         <p style="margin:0 0 12px">
-                            <strong><?php esc_html_e('Bloquer un crawler IA empêche votre site d\'apparaître dans les réponses de l\'IA correspondante.', 'rankit-agent-ready'); ?></strong>
-                            <?php esc_html_e('Si votre stratégie est d\'être cité par les IA (Claude, ChatGPT, Perplexity, Mistral, Gemini), ne cochez aucune case ici. Activez le blocage uniquement pour les IA dont vous voulez explicitement refuser la consultation et l\'entraînement sur votre contenu.', 'rankit-agent-ready'); ?>
+                            <strong><?php esc_html_e('Blocking an AI crawler prevents your site from appearing in that AI\'s answers.', 'rankit-agent-ready'); ?></strong>
+                            <?php esc_html_e('If your strategy is to be cited by AI (Claude, ChatGPT, Perplexity, Mistral, Gemini), do not check any box here. Only enable blocking for the AIs you explicitly want to prevent from reading and training on your content.', 'rankit-agent-ready'); ?>
                         </p>
                         <?php if (!empty($ai_bots_filtered)) : ?>
                         <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:8px 14px;margin-top:8px">
@@ -5435,13 +5460,13 @@ Content-Signal: ai-train=<?php echo esc_html($cs_preview_ai_train); ?>, search=<
                          data-rankagre-collapsible-variant="info"
                          data-rankagre-collapsible-id="bot-filter-seo">
                     <summary>
-                        <span class="rankagre-collapsible-summary-title"><?php esc_html_e('Crawlers SEO commerciaux', 'rankit-agent-ready'); ?></span>
+                        <span class="rankagre-collapsible-summary-title"><?php esc_html_e('Commercial SEO crawlers', 'rankit-agent-ready'); ?></span>
                         <span class="rankagre-collapsible-summary-meta">
                             <?php
                             if ($seo_count_blocked > 0) {
                                 echo esc_html(sprintf(
                                     /* translators: %1$d: nombre bloqués, %2$d: total */
-                                    __('%1$d bloqué·s sur %2$d', 'rankit-agent-ready'),
+                                    __('%1$d blocked out of %2$d', 'rankit-agent-ready'),
                                     $seo_count_blocked,
                                     $seo_count_total
                                 ));
@@ -5458,7 +5483,7 @@ Content-Signal: ai-train=<?php echo esc_html($cs_preview_ai_train); ?>, search=<
                     </summary>
                     <div class="rankagre-collapsible-body">
                         <p style="margin:0 0 12px">
-                            <?php esc_html_e('Outils SEO commerciaux. Si vous n\'utilisez PAS leurs services payants (analyse de backlinks, audits SEO, monitoring concurrentiel), leur blocage économise de la bande passante et du CPU sans aucun impact sur votre business ou votre SEO.', 'rankit-agent-ready'); ?>
+                            <?php esc_html_e('Commercial SEO tools. If you do NOT use their paid services (backlink analysis, SEO audits, competitor monitoring), blocking them saves bandwidth and CPU with no impact on your business or your SEO.', 'rankit-agent-ready'); ?>
                         </p>
                         <?php if (!empty($seo_bots)) :
                             // v1.0.0-rc3 : refactor visuel + ajout du toggle .htaccess.
@@ -5475,9 +5500,9 @@ Content-Signal: ai-train=<?php echo esc_html($cs_preview_ai_train); ?>, search=<
                         <p class="rankagre-bot-row-htaccess-warn" style="margin:0 0 12px;padding:8px 12px;background:#fef3c7;border-left:3px solid #d97706;font-size:12px;color:#92400e">
                             <?php
                             if (!$htaccess_supported) {
-                                esc_html_e('Votre serveur ne semble pas supporter les directives .htaccess (Nginx ?). Le toggle .htaccess est désactivé.', 'rankit-agent-ready');
+                                esc_html_e('Your server does not seem to support .htaccess directives (Nginx?). The .htaccess toggle is disabled.', 'rankit-agent-ready');
                             } else {
-                                esc_html_e('Le fichier .htaccess n\'est pas inscriptible. Le toggle .htaccess est désactivé. Vérifiez les permissions du fichier ABSPATH/.htaccess.', 'rankit-agent-ready');
+                                esc_html_e('The .htaccess file is not writable. The .htaccess toggle is disabled. Check the permissions of the ABSPATH/.htaccess file.', 'rankit-agent-ready');
                             }
                             ?>
                         </p>
@@ -5498,9 +5523,9 @@ Content-Signal: ai-train=<?php echo esc_html($cs_preview_ai_train); ?>, search=<
                                         data-target="robots"
                                         data-state="<?php echo esc_attr($is_robots_blocked ? '1' : '0'); ?>"
                                         aria-label="<?php echo esc_attr($is_robots_blocked
-                                            ? esc_attr__('Débloquer via robots.txt', 'rankit-agent-ready')
-                                            : esc_attr__('Bloquer via robots.txt', 'rankit-agent-ready')); ?>"
-                                        title="<?php esc_attr_e('robots.txt — demande polie au bot de ne pas crawler', 'rankit-agent-ready'); ?>">
+                                            ? esc_attr__('Unblock via robots.txt', 'rankit-agent-ready')
+                                            : esc_attr__('Block via robots.txt', 'rankit-agent-ready')); ?>"
+                                        title="<?php esc_attr_e('robots.txt — politely asks the bot not to crawl', 'rankit-agent-ready'); ?>">
                                     <span class="lock-icon-open"><?php echo wp_kses(icon('lock-open', ['size' => 16]), \RankitAgentReady\kses_svg()); ?></span>
                                     <span class="lock-icon-closed"><?php echo wp_kses(icon('lock', ['size' => 16]), \RankitAgentReady\kses_svg()); ?></span>
                                     <span class="lock-target-label">robots.txt</span>
@@ -5515,9 +5540,9 @@ Content-Signal: ai-train=<?php echo esc_html($cs_preview_ai_train); ?>, search=<
                                         data-state="<?php echo esc_attr($is_htaccess_blocked ? '1' : '0'); ?>"
                                         <?php disabled(!$htaccess_supported || !$htaccess_writable, true); ?>
                                         aria-label="<?php echo esc_attr($is_htaccess_blocked
-                                            ? esc_attr__('Débloquer via .htaccess', 'rankit-agent-ready')
-                                            : esc_attr__('Bloquer via .htaccess', 'rankit-agent-ready')); ?>"
-                                        title="<?php esc_attr_e('.htaccess — blocage hard HTTP 403, inarrêtable côté bot', 'rankit-agent-ready'); ?>">
+                                            ? esc_attr__('Unblock via .htaccess', 'rankit-agent-ready')
+                                            : esc_attr__('Block via .htaccess', 'rankit-agent-ready')); ?>"
+                                        title="<?php esc_attr_e('.htaccess — hard HTTP 403 block, cannot be bypassed by the bot', 'rankit-agent-ready'); ?>">
                                     <span class="lock-icon-open"><?php echo wp_kses(icon('lock-open', ['size' => 16]), \RankitAgentReady\kses_svg()); ?></span>
                                     <span class="lock-icon-closed"><?php echo wp_kses(icon('lock', ['size' => 16]), \RankitAgentReady\kses_svg()); ?></span>
                                     <span class="lock-target-label">.htaccess</span>
@@ -5544,13 +5569,13 @@ Content-Signal: ai-train=<?php echo esc_html($cs_preview_ai_train); ?>, search=<
                          data-rankagre-collapsible-variant="info"
                          data-rankagre-collapsible-id="bot-filter-commercial">
                     <summary>
-                        <span class="rankagre-collapsible-summary-title"><?php esc_html_e('Scrapers commerciaux et bots gourmands', 'rankit-agent-ready'); ?></span>
+                        <span class="rankagre-collapsible-summary-title"><?php esc_html_e('Commercial scrapers and resource-hungry bots', 'rankit-agent-ready'); ?></span>
                         <span class="rankagre-collapsible-summary-meta">
                             <?php
                             if ($commercial_count_blocked > 0) {
                                 echo esc_html(sprintf(
                                     /* translators: %1$d: nombre bloqués, %2$d: total */
-                                    __('%1$d bloqué·s sur %2$d', 'rankit-agent-ready'),
+                                    __('%1$d blocked out of %2$d', 'rankit-agent-ready'),
                                     $commercial_count_blocked,
                                     $commercial_count_total
                                 ));
@@ -5567,7 +5592,7 @@ Content-Signal: ai-train=<?php echo esc_html($cs_preview_ai_train); ?>, search=<
                     </summary>
                     <div class="rankagre-collapsible-body">
                         <p style="margin:0 0 12px">
-                            <?php esc_html_e('Bots qui consomment des ressources sans apporter de valeur (pas de visibilité SEO, pas d\'IA, juste de l\'extraction de contenu pour des bases de données commerciales tierces).', 'rankit-agent-ready'); ?>
+                            <?php esc_html_e('Bots that consume resources without providing any value (no SEO visibility, no AI, just content extraction for third-party commercial databases).', 'rankit-agent-ready'); ?>
                         </p>
                         <?php if (!empty($commercial_bots)) :
                             // v1.0.0-rc3 : refactor visuel + ajout du toggle .htaccess.
@@ -5603,9 +5628,9 @@ Content-Signal: ai-train=<?php echo esc_html($cs_preview_ai_train); ?>, search=<
                                         data-target="robots"
                                         data-state="<?php echo esc_attr($is_robots_blocked ? '1' : '0'); ?>"
                                         aria-label="<?php echo esc_attr($is_robots_blocked
-                                            ? esc_attr__('Débloquer via robots.txt', 'rankit-agent-ready')
-                                            : esc_attr__('Bloquer via robots.txt', 'rankit-agent-ready')); ?>"
-                                        title="<?php esc_attr_e('robots.txt — demande polie au bot de ne pas crawler', 'rankit-agent-ready'); ?>">
+                                            ? esc_attr__('Unblock via robots.txt', 'rankit-agent-ready')
+                                            : esc_attr__('Block via robots.txt', 'rankit-agent-ready')); ?>"
+                                        title="<?php esc_attr_e('robots.txt — politely asks the bot not to crawl', 'rankit-agent-ready'); ?>">
                                     <span class="lock-icon-open"><?php echo wp_kses(icon('lock-open', ['size' => 16]), \RankitAgentReady\kses_svg()); ?></span>
                                     <span class="lock-icon-closed"><?php echo wp_kses(icon('lock', ['size' => 16]), \RankitAgentReady\kses_svg()); ?></span>
                                     <span class="lock-target-label">robots.txt</span>
@@ -5620,9 +5645,9 @@ Content-Signal: ai-train=<?php echo esc_html($cs_preview_ai_train); ?>, search=<
                                         data-state="<?php echo esc_attr($is_htaccess_blocked ? '1' : '0'); ?>"
                                         <?php disabled(!$htaccess_supported || !$htaccess_writable, true); ?>
                                         aria-label="<?php echo esc_attr($is_htaccess_blocked
-                                            ? esc_attr__('Débloquer via .htaccess', 'rankit-agent-ready')
-                                            : esc_attr__('Bloquer via .htaccess', 'rankit-agent-ready')); ?>"
-                                        title="<?php esc_attr_e('.htaccess — blocage hard HTTP 403, inarrêtable côté bot', 'rankit-agent-ready'); ?>">
+                                            ? esc_attr__('Unblock via .htaccess', 'rankit-agent-ready')
+                                            : esc_attr__('Block via .htaccess', 'rankit-agent-ready')); ?>"
+                                        title="<?php esc_attr_e('.htaccess — hard HTTP 403 block, cannot be bypassed by the bot', 'rankit-agent-ready'); ?>">
                                     <span class="lock-icon-open"><?php echo wp_kses(icon('lock-open', ['size' => 16]), \RankitAgentReady\kses_svg()); ?></span>
                                     <span class="lock-icon-closed"><?php echo wp_kses(icon('lock', ['size' => 16]), \RankitAgentReady\kses_svg()); ?></span>
                                     <span class="lock-target-label">.htaccess</span>
@@ -5649,17 +5674,17 @@ Content-Signal: ai-train=<?php echo esc_html($cs_preview_ai_train); ?>, search=<
                          data-rankagre-collapsible-variant="neutral"
                          data-rankagre-collapsible-id="bot-filter-custom">
                     <summary>
-                        <span class="rankagre-collapsible-summary-title"><?php esc_html_e('Patterns custom', 'rankit-agent-ready'); ?></span>
+                        <span class="rankagre-collapsible-summary-title"><?php esc_html_e('Custom patterns', 'rankit-agent-ready'); ?></span>
                         <span class="rankagre-collapsible-summary-meta">
                             <?php
                             if ($custom_count > 0) {
                                 echo esc_html(sprintf(
                                     /* translators: %d: nombre de patterns custom définis */
-                                    _n('%d pattern défini', '%d patterns définis', $custom_count, 'rankit-agent-ready'),
+                                    _n('%d pattern defined', '%d patterns defined', $custom_count, 'rankit-agent-ready'),
                                     $custom_count
                                 ));
                             } else {
-                                esc_html_e('aucun pattern', 'rankit-agent-ready');
+                                esc_html_e('no patterns', 'rankit-agent-ready');
                             }
                             ?>
                         </span>
@@ -5667,7 +5692,7 @@ Content-Signal: ai-train=<?php echo esc_html($cs_preview_ai_train); ?>, search=<
                     </summary>
                     <div class="rankagre-collapsible-body">
                         <p style="margin:0 0 10px">
-                            <?php esc_html_e('Ajoutez vos propres patterns de User-Agent à bloquer (un par ligne). Match case-insensitive et partiel : « botlapeste » bloquera « botlapeste/1.0 », « EvilBotLaPeste », etc.', 'rankit-agent-ready'); ?>
+                            <?php esc_html_e('Add your own User-Agent patterns to block (one per line). Case-insensitive partial match: “botlapeste” will block “botlapeste/1.0”, “EvilBotLaPeste”, etc.', 'rankit-agent-ready'); ?>
                         </p>
                         <textarea name="<?php echo esc_attr(RANKAGRE_OPTION_KEY); ?>[bot_filter_custom_patterns]"
                                   class="large-text code rankagre-bot-filter-input"
@@ -5675,16 +5700,16 @@ Content-Signal: ai-train=<?php echo esc_html($cs_preview_ai_train); ?>, search=<
                                   cols="60"
                                   placeholder="botlapeste&#10;SuperScrap/&#10;EvilCrawler"><?php echo esc_textarea($settings['bot_filter_custom_patterns'] ?? ''); ?></textarea>
                         <p class="description" style="margin-top:6px;font-size:12px">
-                            <?php esc_html_e('Limites : 50 patterns max, 100 caractères par ligne, alphanumérique + . _ - + / espace uniquement. Les robots de la liste blanche permanente (Googlebot, Bingbot, Brave, etc.) sont automatiquement filtrés et ne peuvent pas être ajoutés ici par sécurité.', 'rankit-agent-ready'); ?>
+                            <?php esc_html_e('Limits: 50 patterns max, 100 characters per line, alphanumeric + . _ - + / space only. Bots on the permanent allowlist (Googlebot, Bingbot, Brave, etc.) are filtered out automatically and cannot be added here, for safety.', 'rankit-agent-ready'); ?>
                         </p>
                         <details style="margin-top:10px">
-                            <summary style="cursor:pointer;font-size:12px;color:#2271b1"><?php esc_html_e('Comment identifier les robots qui hammerent votre site ?', 'rankit-agent-ready'); ?></summary>
+                            <summary style="cursor:pointer;font-size:12px;color:#2271b1"><?php esc_html_e('How do you identify the bots hammering your site?', 'rankit-agent-ready'); ?></summary>
                             <p style="margin:8px 0 0;font-size:12px;color:#50575e">
-                                <?php esc_html_e('Si vous avez un accès SSH à votre serveur, exécutez cette commande pour voir les User-Agents les plus actifs dans vos logs Apache des dernières 24h :', 'rankit-agent-ready'); ?>
+                                <?php esc_html_e('If you have SSH access to your server, run this command to see the most active User-Agents in your Apache logs over the last 24 hours:', 'rankit-agent-ready'); ?>
                             </p>
                             <pre style="margin:6px 0 0;padding:8px 10px;background:#23282d;color:#c9d1d9;border-radius:3px;font-size:11px;overflow-x:auto"><code>tail -10000 /var/log/apache2/access.log | awk -F\" '{print $6}' | sort | uniq -c | sort -rn | head -20</code></pre>
                             <p style="margin:6px 0 0;font-size:12px;color:#50575e">
-                                <?php esc_html_e('Le chemin exact des logs varie selon l\'hébergeur (cPanel, OVH, o2switch, etc.). Consultez votre panneau d\'administration pour le retrouver.', 'rankit-agent-ready'); ?>
+                                <?php esc_html_e('The exact log path varies by host (cPanel, OVH, o2switch, etc.). Check your hosting control panel to find it.', 'rankit-agent-ready'); ?>
                             </p>
                         </details>
                     </div>
@@ -5700,12 +5725,12 @@ Content-Signal: ai-train=<?php echo esc_html($cs_preview_ai_train); ?>, search=<
                          data-rankagre-collapsible-id="bot-filter-whitelist">
                     <summary>
                         <span class="rankagre-collapsible-summary-icon"><?php echo wp_kses(icon('shield', ['class' => 'rankagre-collapsible-summary-svg', 'size' => 18]), \RankitAgentReady\kses_svg()); ?></span>
-                        <span class="rankagre-collapsible-summary-title"><?php esc_html_e('Liste blanche permanente (robots protégés)', 'rankit-agent-ready'); ?></span>
+                        <span class="rankagre-collapsible-summary-title"><?php esc_html_e('Permanent allowlist (protected bots)', 'rankit-agent-ready'); ?></span>
                         <span class="rankagre-collapsible-summary-meta">
                             <?php
                             echo esc_html(sprintf(
                                 /* translators: %d: nombre de robots protégés */
-                                _n('%d robot protégé', '%d robots protégés', $whitelist_count, 'rankit-agent-ready'),
+                                _n('%d protected bot', '%d protected bots', $whitelist_count, 'rankit-agent-ready'),
                                 $whitelist_count
                             ));
                             ?>
@@ -5714,15 +5739,15 @@ Content-Signal: ai-train=<?php echo esc_html($cs_preview_ai_train); ?>, search=<
                     </summary>
                     <div class="rankagre-collapsible-body">
                         <p style="margin:0 0 12px">
-                            <?php esc_html_e('Les robots suivants ne peuvent PAS être bloqués via cette interface, par sécurité. Un mauvais clic sur Googlebot peut coûter des milliers d\'euros en revenu publicitaire ; bloquer Brave coupe simultanément la visibilité dans Mistral, Perplexity et Claude.', 'rankit-agent-ready'); ?>
+                            <?php esc_html_e('The following bots CANNOT be blocked through this interface, for safety. One wrong click on Googlebot can cost thousands of euros in ad revenue; blocking Brave simultaneously cuts visibility in Mistral, Perplexity and Claude.', 'rankit-agent-ready'); ?>
                         </p>
                         <?php if (!empty($whitelist)) : ?>
                         <table class="widefat striped" style="background:#fff;font-size:12px">
                             <thead>
                                 <tr>
-                                    <th style="width:25%"><?php esc_html_e('Robot', 'rankit-agent-ready'); ?></th>
-                                    <th style="width:35%"><?php esc_html_e('Raison de protection', 'rankit-agent-ready'); ?></th>
-                                    <th><?php esc_html_e('Impact si bloqué', 'rankit-agent-ready'); ?></th>
+                                    <th style="width:25%"><?php esc_html_e('Bot', 'rankit-agent-ready'); ?></th>
+                                    <th style="width:35%"><?php esc_html_e('Protection reason', 'rankit-agent-ready'); ?></th>
+                                    <th><?php esc_html_e('Impact if blocked', 'rankit-agent-ready'); ?></th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -5737,7 +5762,7 @@ Content-Signal: ai-train=<?php echo esc_html($cs_preview_ai_train); ?>, search=<
                         </table>
                         <?php endif; ?>
                         <p style="margin:10px 0 0;font-size:12px;color:#50575e">
-                            <?php esc_html_e('Pour bloquer un de ces robots malgré tout, vous devez modifier votre fichier .htaccess manuellement. Soyez sûr de votre stratégie avant.', 'rankit-agent-ready'); ?>
+                            <?php esc_html_e('To block one of these bots anyway, you must edit your .htaccess file manually. Be sure of your strategy first.', 'rankit-agent-ready'); ?>
                         </p>
                     </div>
                 </details>
@@ -5994,14 +6019,14 @@ Content-Signal: ai-train=<?php echo esc_html($cs_preview_ai_train); ?>, search=<
                     function formatRelativeTime(unixTimestamp) {
                         if (!unixTimestamp) return '';
                         var diff = Math.floor((Date.now() / 1000) - unixTimestamp);
-                        if (diff < 60) return '<?php echo esc_js(__('à l\'instant', 'rankit-agent-ready')); ?>';
+                        if (diff < 60) return '<?php echo esc_js(__('just now', 'rankit-agent-ready')); ?>';
                         if (diff < 3600) {
                             var min = Math.floor(diff / 60);
-                            return '<?php echo esc_js(__('il y a', 'rankit-agent-ready')); ?> ' + min + ' min';
+                            return '<?php echo esc_js(__('ago', 'rankit-agent-ready')); ?> ' + min + ' min';
                         }
                         if (diff < 86400) {
                             var h = Math.floor(diff / 3600);
-                            return '<?php echo esc_js(__('il y a', 'rankit-agent-ready')); ?> ' + h + ' h';
+                            return '<?php echo esc_js(__('ago', 'rankit-agent-ready')); ?> ' + h + ' h';
                         }
                         var d = new Date(unixTimestamp * 1000);
                         return d.toLocaleString();
@@ -6010,7 +6035,7 @@ Content-Signal: ai-train=<?php echo esc_html($cs_preview_ai_train); ?>, search=<
                     function renderResponse(data) {
                         if (!data) {
                             showState('error');
-                            if (errorMsg) errorMsg.textContent = '<?php echo esc_js(__('Réponse invalide.', 'rankit-agent-ready')); ?>';
+                            if (errorMsg) errorMsg.textContent = '<?php echo esc_js(__('Invalid response.', 'rankit-agent-ready')); ?>';
                             return;
                         }
                         var state = data.state || '';
@@ -6021,21 +6046,21 @@ Content-Signal: ai-train=<?php echo esc_html($cs_preview_ai_train); ?>, search=<
                             if (footer) {
                                 var lines = data.lines || 0;
                                 var when = data.mtime ? formatRelativeTime(data.mtime) : '';
-                                var msg = lines + ' <?php echo esc_js(__('lignes', 'rankit-agent-ready')); ?>';
-                                if (when) msg += ' · <?php echo esc_js(__('dernière modification :', 'rankit-agent-ready')); ?> ' + when;
+                                var msg = lines + ' <?php echo esc_js(__('lines', 'rankit-agent-ready')); ?>';
+                                if (when) msg += ' · <?php echo esc_js(__('last modified:', 'rankit-agent-ready')); ?> ' + when;
                                 footer.textContent = msg;
                             }
-                            if (metaEl) metaEl.textContent = (data.lines || 0) + ' <?php echo esc_js(__('lignes', 'rankit-agent-ready')); ?>';
+                            if (metaEl) metaEl.textContent = (data.lines || 0) + ' <?php echo esc_js(__('lines', 'rankit-agent-ready')); ?>';
                         } else if (state === 'absent') {
                             showState('absent');
                             if (absentMsg) absentMsg.textContent = data.message || '';
-                            if (metaEl) metaEl.textContent = '<?php echo esc_js(__('non injecté', 'rankit-agent-ready')); ?>';
+                            if (metaEl) metaEl.textContent = '<?php echo esc_js(__('not injected', 'rankit-agent-ready')); ?>';
                         } else if (state === 'no_file') {
                             showState('nofile');
-                            if (metaEl) metaEl.textContent = '<?php echo esc_js(__('pas de .htaccess', 'rankit-agent-ready')); ?>';
+                            if (metaEl) metaEl.textContent = '<?php echo esc_js(__('no .htaccess', 'rankit-agent-ready')); ?>';
                         } else {
                             showState('error');
-                            if (errorMsg) errorMsg.textContent = '<?php echo esc_js(__('État inconnu.', 'rankit-agent-ready')); ?>';
+                            if (errorMsg) errorMsg.textContent = '<?php echo esc_js(__('Unknown status.', 'rankit-agent-ready')); ?>';
                         }
                     }
 
@@ -6063,15 +6088,15 @@ Content-Signal: ai-train=<?php echo esc_html($cs_preview_ai_train); ?>, search=<
                                 renderResponse(json.data);
                             } else if (json && !json.success && json.data) {
                                 showState('error');
-                                if (errorMsg) errorMsg.textContent = json.data.message || '<?php echo esc_js(__('Erreur inconnue.', 'rankit-agent-ready')); ?>';
+                                if (errorMsg) errorMsg.textContent = json.data.message || '<?php echo esc_js(__('Unknown error.', 'rankit-agent-ready')); ?>';
                             } else {
                                 showState('error');
-                                if (errorMsg) errorMsg.textContent = '<?php echo esc_js(__('Réponse inattendue.', 'rankit-agent-ready')); ?>';
+                                if (errorMsg) errorMsg.textContent = '<?php echo esc_js(__('Unexpected response.', 'rankit-agent-ready')); ?>';
                             }
                         })
                         .catch(function() {
                             showState('error');
-                            if (errorMsg) errorMsg.textContent = '<?php echo esc_js(__('Échec de la requête réseau.', 'rankit-agent-ready')); ?>';
+                            if (errorMsg) errorMsg.textContent = '<?php echo esc_js(__('Network request failed.', 'rankit-agent-ready')); ?>';
                         });
                     }
 
@@ -6083,13 +6108,13 @@ Content-Signal: ai-train=<?php echo esc_html($cs_preview_ai_train); ?>, search=<
                             body.hidden = true;
                             toggle.setAttribute('aria-expanded', 'false');
                             if (chevron) chevron.style.transform = '';
-                            if (labelEl) labelEl.textContent = '<?php echo esc_js(__('Voir le contenu généré', 'rankit-agent-ready')); ?>';
+                            if (labelEl) labelEl.textContent = '<?php echo esc_js(__('View generated content', 'rankit-agent-ready')); ?>';
                             if (metaEl) metaEl.textContent = '';
                         } else {
                             body.hidden = false;
                             toggle.setAttribute('aria-expanded', 'true');
                             if (chevron) chevron.style.transform = 'rotate(180deg)';
-                            if (labelEl) labelEl.textContent = '<?php echo esc_js(__('Masquer', 'rankit-agent-ready')); ?>';
+                            if (labelEl) labelEl.textContent = '<?php echo esc_js(__('Hide', 'rankit-agent-ready')); ?>';
                             fetchBlock();
                         }
                     });
@@ -6113,7 +6138,7 @@ Content-Signal: ai-train=<?php echo esc_html($cs_preview_ai_train); ?>, search=<
                                 navigator.clipboard.writeText(text).then(function() {
                                     if (copyLabel) {
                                         var original = copyLabel.textContent;
-                                        copyLabel.textContent = '<?php echo esc_js(__('Copié !', 'rankit-agent-ready')); ?>';
+                                        copyLabel.textContent = '<?php echo esc_js(__('Copied!', 'rankit-agent-ready')); ?>';
                                         setTimeout(function() {
                                             copyLabel.textContent = original;
                                         }, 1500);
@@ -6138,7 +6163,7 @@ Content-Signal: ai-train=<?php echo esc_html($cs_preview_ai_train); ?>, search=<
                         document.body.removeChild(ta);
                         if (copyLabel) {
                             var original = copyLabel.textContent;
-                            copyLabel.textContent = '<?php echo esc_js(__('Copié !', 'rankit-agent-ready')); ?>';
+                            copyLabel.textContent = '<?php echo esc_js(__('Copied!', 'rankit-agent-ready')); ?>';
                             setTimeout(function() { copyLabel.textContent = original; }, 1500);
                         }
                     }
@@ -6156,11 +6181,11 @@ Content-Signal: ai-train=<?php echo esc_html($cs_preview_ai_train); ?>, search=<
                             if (!e.target.checked) return;
                             var botName = e.target.getAttribute('data-bot-name') || '';
                             var vendor = e.target.getAttribute('data-bot-vendor') || '';
-                            var msg = '\u26a0 ' + <?php echo wp_json_encode(__('Confirmation requise', 'rankit-agent-ready')); ?> + '\n\n'
-                                    + <?php echo wp_json_encode(__('Vous êtes sur le point de bloquer :', 'rankit-agent-ready')); ?> + ' ' + botName + ' (' + vendor + ')\n\n'
-                                    + <?php echo wp_json_encode(__('Ce blocage empêchera votre site d\'apparaître dans les réponses de cette IA.', 'rankit-agent-ready')); ?> + '\n'
-                                    + <?php echo wp_json_encode(__('Cette action est réversible (décochez la case pour rétablir).', 'rankit-agent-ready')); ?> + '\n\n'
-                                    + <?php echo wp_json_encode(__('Confirmer le blocage ?', 'rankit-agent-ready')); ?>;
+                            var msg = '\u26a0 ' + <?php echo wp_json_encode(__('Confirmation required', 'rankit-agent-ready')); ?> + '\n\n'
+                                    + <?php echo wp_json_encode(__('You are about to block:', 'rankit-agent-ready')); ?> + ' ' + botName + ' (' + vendor + ')\n\n'
+                                    + <?php echo wp_json_encode(__('This block will prevent your site from appearing in this AI\'s answers.', 'rankit-agent-ready')); ?> + '\n'
+                                    + <?php echo wp_json_encode(__('This action can be undone (uncheck the box to restore access).', 'rankit-agent-ready')); ?> + '\n\n'
+                                    + <?php echo wp_json_encode(__('Confirm the block?', 'rankit-agent-ready')); ?>;
                             if (!window.confirm(msg)) {
                                 e.target.checked = false;
                             }
@@ -6200,36 +6225,36 @@ Content-Signal: ai-train=<?php echo esc_html($cs_preview_ai_train); ?>, search=<
                     <?php echo wp_kses(\RankitAgentReady\icon('info', ['size' => 22]), \RankitAgentReady\kses_svg()); ?>
                 </div>
                 <div class="rankagre-callout-body">
-                    <span class="rankagre-callout-title"><?php esc_html_e('Comment Rankit Agent Ready sert le Markdown', 'rankit-agent-ready'); ?></span>
+                    <span class="rankagre-callout-title"><?php esc_html_e('How Rankit Agent Ready serves Markdown', 'rankit-agent-ready'); ?></span>
                     <p>
-                        <?php esc_html_e('Pour chaque type de contenu coché ci-dessous (article, page, catégorie, tag, auteur), Rankit Agent Ready :', 'rankit-agent-ready'); ?>
+                        <?php esc_html_e('For each content type checked below (post, page, category, tag, author), WP Agent Ready:', 'rankit-agent-ready'); ?>
                     </p>
                     <ol style="margin:8px 0 12px 20px;padding:0;font-size:13px;line-height:1.7">
                         <li>
-                            <strong><?php esc_html_e('Annonce la version Markdown aux IA', 'rankit-agent-ready'); ?></strong> —
-                            <?php esc_html_e('une balise', 'rankit-agent-ready'); ?>
+                            <strong><?php esc_html_e('Announces the Markdown version to AI', 'rankit-agent-ready'); ?></strong> —
+                            <?php esc_html_e('a', 'rankit-agent-ready'); ?>
                             <code>&lt;link rel="alternate" type="text/markdown"&gt;</code>
-                            <?php esc_html_e('est ajoutée dans le <head> HTML de chaque page concernée.', 'rankit-agent-ready'); ?>
+                            <?php esc_html_e('tag is added to the HTML <head> of each relevant page.', 'rankit-agent-ready'); ?>
                         </li>
                         <li>
-                            <strong><?php esc_html_e('Active le fallback dynamique', 'rankit-agent-ready'); ?></strong> —
-                            <?php esc_html_e('si le fichier .md physique n\'existe pas sur disque, le Markdown est généré à la volée via PHP. Toujours à jour, mais consomme du CPU à chaque requête.', 'rankit-agent-ready'); ?>
+                            <strong><?php esc_html_e('Enables the dynamic fallback', 'rankit-agent-ready'); ?></strong> —
+                            <?php esc_html_e('if the physical .md file does not exist on disk, the Markdown is generated on the fly via PHP. Always up to date, but uses CPU on every request.', 'rankit-agent-ready'); ?>
                         </li>
                     </ol>
                     <p style="margin-top:0">
-                        <strong><?php esc_html_e('Pour décharger le serveur', 'rankit-agent-ready'); ?></strong> —
-                        <?php esc_html_e('vous pouvez pré-générer les fichiers .md physiques via les boutons « Régénérer » de l\'onglet « Cache & Statique ». Apache les sert ensuite directement, sans démarrer PHP — réponse en quelques millisecondes, charge serveur quasi nulle. Recommandé sur les sites à fort trafic ou avec beaucoup de catégories / tags.', 'rankit-agent-ready'); ?>
+                        <strong><?php esc_html_e('To reduce server load', 'rankit-agent-ready'); ?></strong> —
+                        <?php esc_html_e('you can pre-generate physical .md files using the “Regenerate” buttons in the “Cache & Static” tab. Apache then serves them directly without starting PHP — responses in a few milliseconds, near-zero server load. Recommended for high-traffic sites or sites with many categories / tags.', 'rankit-agent-ready'); ?>
                     </p>
                 </div>
             </div>
 
             <!-- Section : Types de contenus -->
-            <h2 class="title"><?php esc_html_e('Types de contenus servis en Markdown', 'rankit-agent-ready'); ?></h2>
-            <p class="description"><?php esc_html_e('Quels types de publications proposent un jumeau Markdown aux crawlers IA. Pour la majorité des sites WordPress éditoriaux, articles et pages suffisent.', 'rankit-agent-ready'); ?></p>
+            <h2 class="title"><?php esc_html_e('Content types served as Markdown', 'rankit-agent-ready'); ?></h2>
+            <p class="description"><?php esc_html_e('Which post types offer a Markdown twin to AI crawlers. For most editorial WordPress sites, posts and pages are enough.', 'rankit-agent-ready'); ?></p>
 
             <table class="form-table" role="presentation">
                 <tr>
-                    <th scope="row"><?php esc_html_e('Post types autorisés', 'rankit-agent-ready'); ?></th>
+                    <th scope="row"><?php esc_html_e('Allowed post types', 'rankit-agent-ready'); ?></th>
                     <td>
                         <fieldset>
                             <?php foreach ($public_post_types as $type) : ?>
@@ -6240,7 +6265,7 @@ Content-Signal: ai-train=<?php echo esc_html($cs_preview_ai_train); ?>, search=<
                                 </label><br>
                             <?php endforeach; ?>
                         </fieldset>
-                        <p class="description"><?php esc_html_e('Cocher les types de contenu que le plugin doit servir aussi en Markdown. Inclut WooCommerce (« product ») si le plugin est actif.', 'rankit-agent-ready'); ?></p>
+                        <p class="description"><?php esc_html_e('Check the content types the plugin should also serve as Markdown. Includes WooCommerce (“product”) if that plugin is active.', 'rankit-agent-ready'); ?></p>
                     </td>
                 </tr>
             </table>
@@ -6253,12 +6278,12 @@ Content-Signal: ai-train=<?php echo esc_html($cs_preview_ai_train); ?>, search=<
             <!--   être trompeurs (404 si pas de fichier physique généré).        -->
             <!--   La génération physique se fait depuis Cache & Statique.        -->
             <!-- =========================================================== -->
-            <h2 class="title"><?php esc_html_e('Archives WordPress servies en Markdown', 'rankit-agent-ready'); ?></h2>
-            <p class="description"><?php esc_html_e('Génère des versions Markdown des pages d\'archive WordPress (catégories, tags, auteurs) pour aider les IA à indexer la structure éditoriale de votre site. Toutes désactivées par défaut, à activer selon vos besoins.', 'rankit-agent-ready'); ?></p>
+            <h2 class="title"><?php esc_html_e('WordPress archives served as Markdown', 'rankit-agent-ready'); ?></h2>
+            <p class="description"><?php esc_html_e('Generates Markdown versions of WordPress archive pages (categories, tags, authors) to help AI understand your site\'s editorial structure. All disabled by default; enable as needed.', 'rankit-agent-ready'); ?></p>
 
             <table class="form-table" role="presentation">
                 <tr>
-                    <th scope="row"><?php esc_html_e('Archives à exposer', 'rankit-agent-ready'); ?></th>
+                    <th scope="row"><?php esc_html_e('Archives to expose', 'rankit-agent-ready'); ?></th>
                     <td>
                         <fieldset>
                             <label style="display:block;margin-bottom:8px">
@@ -6266,7 +6291,7 @@ Content-Signal: ai-train=<?php echo esc_html($cs_preview_ai_train); ?>, search=<
                                        name="<?php echo esc_attr(RANKAGRE_OPTION_KEY); ?>[md_archives_category_enabled]"
                                        value="1"
                                        <?php checked($settings['md_archives_category_enabled'] ?? 0, 1); ?>>
-                                <strong><?php esc_html_e('Catégories', 'rankit-agent-ready'); ?></strong>
+                                <strong><?php esc_html_e('Categories', 'rankit-agent-ready'); ?></strong>
                             </label>
 
                             <label style="display:block;margin-bottom:8px">
@@ -6282,7 +6307,7 @@ Content-Signal: ai-train=<?php echo esc_html($cs_preview_ai_train); ?>, search=<
                                        name="<?php echo esc_attr(RANKAGRE_OPTION_KEY); ?>[md_archives_author_enabled]"
                                        value="1"
                                        <?php checked($settings['md_archives_author_enabled'] ?? 0, 1); ?>>
-                                <strong><?php esc_html_e('Auteurs', 'rankit-agent-ready'); ?></strong>
+                                <strong><?php esc_html_e('Authors', 'rankit-agent-ready'); ?></strong>
                             </label>
                         </fieldset>
                     </td>
@@ -6313,12 +6338,12 @@ Content-Signal: ai-train=<?php echo esc_html($cs_preview_ai_train); ?>, search=<
             ?>
             <details class="rankagre-collapsible-section" <?php echo esc_attr($rankagre_excl_open ? 'open' : ''); ?>>
                 <summary class="rankagre-collapsible-summary">
-                    <span class="rankagre-collapsible-title"><?php esc_html_e('Contrôle d\'accès Markdown', 'rankit-agent-ready'); ?></span>
+                    <span class="rankagre-collapsible-title"><?php esc_html_e('Markdown access control', 'rankit-agent-ready'); ?></span>
                     <span class="rankagre-collapsible-meta">
                         <?php
                         echo esc_html(sprintf(
                             /* translators: %d = nombre d'exclusions actives (categories+tags+auteurs+roles+CPTs cumulés) */
-                            _n('%d exclusion active', '%d exclusions actives', $rankagre_exclusions_count, 'rankit-agent-ready'),
+                            _n('%d active exclusion', '%d active exclusions', $rankagre_exclusions_count, 'rankit-agent-ready'),
                             $rankagre_exclusions_count
                         ));
                         ?>
@@ -6326,10 +6351,10 @@ Content-Signal: ai-train=<?php echo esc_html($cs_preview_ai_train); ?>, search=<
                 </summary>
                 <div class="rankagre-collapsible-body">
             <p class="description">
-                <?php esc_html_e('Par défaut, le plugin expose en Markdown TOUS vos articles publiés. Si vous avez du contenu payant, réservé aux membres, ou écrit par un freelance dont les contenus ne doivent pas sortir, utilisez ces filtres pour exclure des catégories, tags, auteurs, rôles ou Custom Post Types spécifiques.', 'rankit-agent-ready'); ?>
+                <?php esc_html_e('By default, the plugin exposes ALL your published posts as Markdown. If you have paid content, members-only content, or content written by a freelancer that must not leave the site, use these filters to exclude specific categories, tags, authors, roles or Custom Post Types.', 'rankit-agent-ready'); ?>
             </p>
             <p class="description">
-                <em><?php esc_html_e('Note : la protection par mot de passe WordPress (post_password) est déjà gérée automatiquement — ces réglages s\'ajoutent par-dessus.', 'rankit-agent-ready'); ?></em>
+                <em><?php esc_html_e('Note: WordPress password protection (post_password) is already handled automatically — these settings apply on top of it.', 'rankit-agent-ready'); ?></em>
             </p>
 
             <table class="form-table" role="presentation">
@@ -6348,10 +6373,10 @@ Content-Signal: ai-train=<?php echo esc_html($cs_preview_ai_train); ?>, search=<
                     : [];
                 ?>
                 <tr>
-                    <th scope="row"><?php esc_html_e('Catégories exclues', 'rankit-agent-ready'); ?></th>
+                    <th scope="row"><?php esc_html_e('Excluded categories', 'rankit-agent-ready'); ?></th>
                     <td>
                         <?php if (empty($all_categories)) : ?>
-                            <p><em><?php esc_html_e('Aucune catégorie sur ce site.', 'rankit-agent-ready'); ?></em></p>
+                            <p><em><?php esc_html_e('No categories on this site.', 'rankit-agent-ready'); ?></em></p>
                         <?php else : ?>
                             <fieldset style="max-height:200px;overflow-y:auto;border:1px solid #dcdcde;padding:10px 14px;background:#fff;max-width:600px">
                                 <?php foreach ($all_categories as $cat) : ?>
@@ -6365,7 +6390,7 @@ Content-Signal: ai-train=<?php echo esc_html($cs_preview_ai_train); ?>, search=<
                                     </label>
                                 <?php endforeach; ?>
                             </fieldset>
-                            <p class="description"><?php esc_html_e('Les articles dans ces catégories ne seront pas servis en Markdown aux agents IA. Chiffres entre parenthèses : nombre d\'articles dans la catégorie.', 'rankit-agent-ready'); ?></p>
+                            <p class="description"><?php esc_html_e('Posts in these categories will not be served as Markdown to AI agents. Numbers in parentheses: number of posts in the category.', 'rankit-agent-ready'); ?></p>
                         <?php endif; ?>
                     </td>
                 </tr>
@@ -6382,10 +6407,10 @@ Content-Signal: ai-train=<?php echo esc_html($cs_preview_ai_train); ?>, search=<
                     : [];
                 ?>
                 <tr>
-                    <th scope="row"><?php esc_html_e('Tags exclus', 'rankit-agent-ready'); ?></th>
+                    <th scope="row"><?php esc_html_e('Excluded tags', 'rankit-agent-ready'); ?></th>
                     <td>
                         <?php if (empty($all_tags)) : ?>
-                            <p><em><?php esc_html_e('Aucun tag sur ce site.', 'rankit-agent-ready'); ?></em></p>
+                            <p><em><?php esc_html_e('No tags on this site.', 'rankit-agent-ready'); ?></em></p>
                         <?php else : ?>
                             <fieldset style="max-height:200px;overflow-y:auto;border:1px solid #dcdcde;padding:10px 14px;background:#fff;max-width:600px">
                                 <?php foreach ($all_tags as $tag) : ?>
@@ -6399,7 +6424,7 @@ Content-Signal: ai-train=<?php echo esc_html($cs_preview_ai_train); ?>, search=<
                                     </label>
                                 <?php endforeach; ?>
                             </fieldset>
-                            <p class="description"><?php esc_html_e('Les articles avec ces tags ne seront pas servis en Markdown.', 'rankit-agent-ready'); ?></p>
+                            <p class="description"><?php esc_html_e('Posts with these tags will not be served as Markdown.', 'rankit-agent-ready'); ?></p>
                         <?php endif; ?>
                     </td>
                 </tr>
@@ -6420,10 +6445,10 @@ Content-Signal: ai-train=<?php echo esc_html($cs_preview_ai_train); ?>, search=<
                     : [];
                 ?>
                 <tr>
-                    <th scope="row"><?php esc_html_e('Auteurs exclus (par identifiant)', 'rankit-agent-ready'); ?></th>
+                    <th scope="row"><?php esc_html_e('Excluded authors (by ID)', 'rankit-agent-ready'); ?></th>
                     <td>
                         <?php if (empty($all_authors)) : ?>
-                            <p><em><?php esc_html_e('Aucun auteur n\'a publié sur ce site.', 'rankit-agent-ready'); ?></em></p>
+                            <p><em><?php esc_html_e('No author has published on this site.', 'rankit-agent-ready'); ?></em></p>
                         <?php else : ?>
                             <fieldset style="max-height:200px;overflow-y:auto;border:1px solid #dcdcde;padding:10px 14px;background:#fff;max-width:600px">
                                 <?php foreach ($all_authors as $author) : ?>
@@ -6437,7 +6462,7 @@ Content-Signal: ai-train=<?php echo esc_html($cs_preview_ai_train); ?>, search=<
                                     </label>
                                 <?php endforeach; ?>
                             </fieldset>
-                            <p class="description"><?php esc_html_e('Les articles de ces auteurs ne seront pas servis en Markdown. Utile pour un freelance dont les contenus sont sous embargo.', 'rankit-agent-ready'); ?></p>
+                            <p class="description"><?php esc_html_e('Posts by these authors will not be served as Markdown. Useful for a freelancer whose content is under embargo.', 'rankit-agent-ready'); ?></p>
                         <?php endif; ?>
                     </td>
                 </tr>
@@ -6452,7 +6477,7 @@ Content-Signal: ai-train=<?php echo esc_html($cs_preview_ai_train); ?>, search=<
                     : [];
                 ?>
                 <tr>
-                    <th scope="row"><?php esc_html_e('Rôles exclus (en bloc)', 'rankit-agent-ready'); ?></th>
+                    <th scope="row"><?php esc_html_e('Excluded roles (in bulk)', 'rankit-agent-ready'); ?></th>
                     <td>
                         <fieldset>
                             <?php foreach ($all_roles as $role_slug => $role_data) : ?>
@@ -6466,7 +6491,7 @@ Content-Signal: ai-train=<?php echo esc_html($cs_preview_ai_train); ?>, search=<
                                 </label>
                             <?php endforeach; ?>
                         </fieldset>
-                        <p class="description"><?php esc_html_e('Exclut TOUS les articles dont l\'auteur a un de ces rôles. Plus large que la liste auteur par identifiant. Typique : exclure "Subscriber" ou "Customer" (WooCommerce).', 'rankit-agent-ready'); ?></p>
+                        <p class="description"><?php esc_html_e('Excludes ALL posts whose author has one of these roles. Broader than the per-author ID list. Typical use: exclude "Subscriber" or "Customer" (WooCommerce).', 'rankit-agent-ready'); ?></p>
                     </td>
                 </tr>
 
@@ -6481,7 +6506,7 @@ Content-Signal: ai-train=<?php echo esc_html($cs_preview_ai_train); ?>, search=<
                 ?>
                 <?php if (!empty($excludable_cpts)) : ?>
                 <tr>
-                    <th scope="row"><?php esc_html_e('Custom Post Types exclus', 'rankit-agent-ready'); ?></th>
+                    <th scope="row"><?php esc_html_e('Excluded Custom Post Types', 'rankit-agent-ready'); ?></th>
                     <td>
                         <fieldset>
                             <?php foreach ($excludable_cpts as $cpt_slug) : ?>
@@ -6496,7 +6521,7 @@ Content-Signal: ai-train=<?php echo esc_html($cs_preview_ai_train); ?>, search=<
                                 </label>
                             <?php endforeach; ?>
                         </fieldset>
-                        <p class="description"><?php esc_html_e('Cocher pour empêcher l\'exposition Markdown de ce Custom Post Type. Les CPTs cochés ne génèrent aucun .md jumeau et leurs URLs .md retournent le comportement choisi ci-dessous.', 'rankit-agent-ready'); ?></p>
+                        <p class="description"><?php esc_html_e('Check to prevent Markdown exposure for this Custom Post Type. Checked CPTs generate no .md twin, and their .md URLs return the behavior selected below.', 'rankit-agent-ready'); ?></p>
                     </td>
                 </tr>
                 <?php endif; ?>
@@ -6507,7 +6532,7 @@ Content-Signal: ai-train=<?php echo esc_html($cs_preview_ai_train); ?>, search=<
                     : '404';
                 ?>
                 <tr>
-                    <th scope="row"><?php esc_html_e('Comportement quand un article est exclu', 'rankit-agent-ready'); ?></th>
+                    <th scope="row"><?php esc_html_e('Behavior when a post is excluded', 'rankit-agent-ready'); ?></th>
                     <td>
                         <fieldset>
                             <label style="display:block;margin-bottom:6px">
@@ -6515,28 +6540,28 @@ Content-Signal: ai-train=<?php echo esc_html($cs_preview_ai_train); ?>, search=<
                                        name="<?php echo esc_attr(RANKAGRE_OPTION_KEY); ?>[excluded_behavior]"
                                        value="404"
                                        <?php checked($current_behavior, '404'); ?>>
-                                <strong>404 Not Found</strong> — <?php esc_html_e('Sobre, ne révèle pas l\'existence de l\'article. Recommandé.', 'rankit-agent-ready'); ?>
+                                <strong>404 Not Found</strong> — <?php esc_html_e('Minimal; does not reveal that the post exists. Recommended.', 'rankit-agent-ready'); ?>
                             </label>
                             <label style="display:block;margin-bottom:6px">
                                 <input type="radio"
                                        name="<?php echo esc_attr(RANKAGRE_OPTION_KEY); ?>[excluded_behavior]"
                                        value="410"
                                        <?php checked($current_behavior, '410'); ?>>
-                                <strong>410 Gone</strong> — <?php esc_html_e('Signale clairement aux IA "cette ressource ne sera jamais en Markdown".', 'rankit-agent-ready'); ?>
+                                <strong>410 Gone</strong> — <?php esc_html_e('Clearly tells AI "this resource will never be available as Markdown".', 'rankit-agent-ready'); ?>
                             </label>
                             <label style="display:block;margin-bottom:6px">
                                 <input type="radio"
                                        name="<?php echo esc_attr(RANKAGRE_OPTION_KEY); ?>[excluded_behavior]"
                                        value="redirect"
                                        <?php checked($current_behavior, 'redirect'); ?>>
-                                <strong><?php esc_html_e('301 Redirect vers HTML', 'rankit-agent-ready'); ?></strong> — <?php esc_html_e('Pointe l\'IA vers la page HTML publique (l\'IA décide quoi faire).', 'rankit-agent-ready'); ?>
+                                <strong><?php esc_html_e('301 redirect to HTML', 'rankit-agent-ready'); ?></strong> — <?php esc_html_e('Points the AI to the public HTML page (the AI decides what to do).', 'rankit-agent-ready'); ?>
                             </label>
                             <label style="display:block">
                                 <input type="radio"
                                        name="<?php echo esc_attr(RANKAGRE_OPTION_KEY); ?>[excluded_behavior]"
                                        value="md_short"
                                        <?php checked($current_behavior, 'md_short'); ?>>
-                                <strong><?php esc_html_e('Markdown court', 'rankit-agent-ready'); ?></strong> — <?php esc_html_e('Frontmatter + titre + URL canonique, pas de body. Similaire au comportement des articles protégés par mot de passe.', 'rankit-agent-ready'); ?>
+                                <strong><?php esc_html_e('Short Markdown', 'rankit-agent-ready'); ?></strong> — <?php esc_html_e('Frontmatter + title + canonical URL, no body. Similar to the behavior for password-protected posts.', 'rankit-agent-ready'); ?>
                             </label>
                         </fieldset>
                     </td>
@@ -6546,113 +6571,113 @@ Content-Signal: ai-train=<?php echo esc_html($cs_preview_ai_train); ?>, search=<
             </details>
 
             <!-- Section : URLs et headers -->
-            <h2 class="title"><?php esc_html_e('URLs .md et headers HTTP', 'rankit-agent-ready'); ?></h2>
-            <p class="description"><?php esc_html_e('Comment les jumeaux Markdown sont exposés aux crawlers : URLs propres /article.md, headers Link RFC 8288, et négociation de contenu via l\'en-tête Accept.', 'rankit-agent-ready'); ?></p>
+            <h2 class="title"><?php esc_html_e('.md URLs and HTTP headers', 'rankit-agent-ready'); ?></h2>
+            <p class="description"><?php esc_html_e('How Markdown twins are exposed to crawlers: clean /post.md URLs, RFC 8288 Link headers, and content negotiation via the Accept header.', 'rankit-agent-ready'); ?></p>
 
             <table class="form-table" role="presentation">
                 <tr>
-                    <th scope="row"><?php esc_html_e('URLs .md propres', 'rankit-agent-ready'); ?></th>
+                    <th scope="row"><?php esc_html_e('Clean .md URLs', 'rankit-agent-ready'); ?></th>
                     <td>
                         <label>
                             <input type="checkbox" name="<?php echo esc_attr(RANKAGRE_OPTION_KEY); ?>[md_url_enabled]" value="1" <?php checked($settings['md_url_enabled'], 1); ?>>
-                            <?php esc_html_e('Activer les URLs', 'rankit-agent-ready'); ?> <code>/your-post.md</code>
+                            <?php esc_html_e('Enable URLs', 'rankit-agent-ready'); ?> <code>/your-post.md</code>
                         </label>
-                        <p class="description"><?php esc_html_e('Format standard pour les agents IA et le partage. Recommandé pour atteindre le score 100/100 Cloudflare.', 'rankit-agent-ready'); ?></p>
+                        <p class="description"><?php esc_html_e('Standard format for AI agents and sharing. Recommended to reach the Cloudflare 100/100 score.', 'rankit-agent-ready'); ?></p>
                     </td>
                 </tr>
                 <tr>
-                    <th scope="row"><?php esc_html_e('Header Vary', 'rankit-agent-ready'); ?></th>
+                    <th scope="row"><?php esc_html_e('Vary header', 'rankit-agent-ready'); ?></th>
                     <td>
                         <label>
                             <input type="checkbox" name="<?php echo esc_attr(RANKAGRE_OPTION_KEY); ?>[emit_vary]" value="1" <?php checked($settings['emit_vary'], 1); ?>>
-                            <?php esc_html_e('Émettre', 'rankit-agent-ready'); ?> <code>Vary: Accept, User-Agent</code> <?php esc_html_e('sur toutes les réponses', 'rankit-agent-ready'); ?>
+                            <?php esc_html_e('Send', 'rankit-agent-ready'); ?> <code>Vary: Accept, User-Agent</code> <?php esc_html_e('on all responses', 'rankit-agent-ready'); ?>
                         </label>
-                        <p class="description"><?php esc_html_e('Empêche les caches CDN de cross-server HTML/Markdown. Recommandé sauf cas particulier.', 'rankit-agent-ready'); ?></p>
+                        <p class="description"><?php esc_html_e('Prevents CDN caches from serving HTML and Markdown interchangeably. Recommended unless you have a specific reason.', 'rankit-agent-ready'); ?></p>
                     </td>
                 </tr>
                 <tr>
-                    <th scope="row"><?php esc_html_e('Cache plugin compatible MD', 'rankit-agent-ready'); ?></th>
+                    <th scope="row"><?php esc_html_e('MD-compatible cache plugin', 'rankit-agent-ready'); ?></th>
                     <td>
                         <label>
                             <input type="checkbox" name="<?php echo esc_attr(RANKAGRE_OPTION_KEY); ?>[cache_md_urls]" value="1" <?php checked($settings['cache_md_urls'], 1); ?>>
-                            <?php esc_html_e('Autoriser les plugins de cache (WP Super Cache, etc.) à mettre en cache les URLs .md', 'rankit-agent-ready'); ?>
+                            <?php esc_html_e('Allow cache plugins (WP Super Cache, etc.) to cache .md URLs', 'rankit-agent-ready'); ?>
                         </label>
-                        <p class="description"><?php esc_html_e('À activer uniquement si votre plugin de cache n\'injecte pas de footer ni de gzip dans les réponses non-HTML. Par défaut désactivé pour sécurité.', 'rankit-agent-ready'); ?></p>
+                        <p class="description"><?php esc_html_e('Enable only if your cache plugin does not inject a footer or gzip into non-HTML responses. Disabled by default for safety.', 'rankit-agent-ready'); ?></p>
                     </td>
                 </tr>
                 <tr>
-                    <th scope="row"><?php esc_html_e('Indexation Google des .md', 'rankit-agent-ready'); ?></th>
+                    <th scope="row"><?php esc_html_e('Google indexing of .md files', 'rankit-agent-ready'); ?></th>
                     <td>
                         <fieldset>
                             <label>
                                 <input type="radio" name="<?php echo esc_attr(RANKAGRE_OPTION_KEY); ?>[index_md_files]" value="0" <?php checked((int) ($settings['index_md_files'] ?? 0), 0); ?>>
-                                <?php esc_html_e('Bloquer l\'indexation Google (recommandé)', 'rankit-agent-ready'); ?>
-                                <span class="description" style="color:#646970"> <?php esc_html_e('(émet X-Robots-Tag: noindex, nofollow sur les .md)', 'rankit-agent-ready'); ?></span>
+                                <?php esc_html_e('Block Google indexing (recommended)', 'rankit-agent-ready'); ?>
+                                <span class="description" style="color:#646970"> <?php esc_html_e('(sends X-Robots-Tag: noindex, nofollow on .md files)', 'rankit-agent-ready'); ?></span>
                             </label><br>
                             <label>
                                 <input type="radio" name="<?php echo esc_attr(RANKAGRE_OPTION_KEY); ?>[index_md_files]" value="1" <?php checked((int) ($settings['index_md_files'] ?? 0), 1); ?>>
-                                <?php esc_html_e('Autoriser l\'indexation Google', 'rankit-agent-ready'); ?>
-                                <span class="description" style="color:#646970"> <?php esc_html_e('(pas de X-Robots-Tag, Google peut référencer les .md)', 'rankit-agent-ready'); ?></span>
+                                <?php esc_html_e('Allow Google indexing', 'rankit-agent-ready'); ?>
+                                <span class="description" style="color:#646970"> <?php esc_html_e('(no X-Robots-Tag; Google may index .md files)', 'rankit-agent-ready'); ?></span>
                             </label>
                         </fieldset>
                         <p class="description">
-                            <?php esc_html_e('Par défaut bloqué pour éviter le contenu dupliqué entre la version HTML et la version Markdown du même article. Les crawlers IA (ClaudeBot, GPTBot, PerplexityBot) ignorent X-Robots-Tag par design, donc ils continuent de lire les .md même quand Google est bloqué. Le bloc .htaccess (s\'il est actif) est régénéré automatiquement quand vous modifiez ce réglage.', 'rankit-agent-ready'); ?>
+                            <?php esc_html_e('Blocked by default to avoid duplicate content between the HTML and Markdown versions of the same post. AI crawlers (ClaudeBot, GPTBot, PerplexityBot) ignore X-Robots-Tag by design, so they keep reading .md files even when Google is blocked. The .htaccess block (if active) is regenerated automatically when you change this setting.', 'rankit-agent-ready'); ?>
                         </p>
 
                         <!-- Note pédagogique : pourquoi X-Robots-Tag plutôt que robots.txt Disallow -->
                         <div style="margin-top:14px;padding:12px 14px;background:#f0f6fc;border-left:4px solid #2271b1;border-radius:3px;font-size:13px;line-height:1.55;color:#1d2327">
                             <p style="margin:0 0 6px;font-weight:600;color:#2271b1">
                                 <span aria-hidden="true">ⓘ</span>
-                                <?php esc_html_e('Pourquoi X-Robots-Tag (header HTTP) et non robots.txt ?', 'rankit-agent-ready'); ?>
+                                <?php esc_html_e('Why X-Robots-Tag (HTTP header) and not robots.txt?', 'rankit-agent-ready'); ?>
                             </p>
                             <p style="margin:0 0 6px">
-                                <?php esc_html_e('Le contrôle d\'indexation des .md se fait via le header HTTP X-Robots-Tag plutôt qu\'une directive Disallow dans robots.txt. C\'est plus efficace :', 'rankit-agent-ready'); ?>
+                                <?php esc_html_e('Indexing of .md files is controlled through the X-Robots-Tag HTTP header rather than a Disallow directive in robots.txt. It is more effective:', 'rankit-agent-ready'); ?>
                             </p>
                             <ul style="margin:6px 0 6px 22px;padding:0;list-style:disc">
                                 <li style="margin-bottom:4px">
-                                    <strong><?php esc_html_e('Disallow empêche le crawl, pas l\'indexation.', 'rankit-agent-ready'); ?></strong>
-                                    <?php esc_html_e('Si Google découvre l\'URL via un lien externe ou un sitemap, il peut l\'indexer SANS la crawler — l\'URL apparaît alors dans les SERPs avec le message « Aucune description disponible en raison du fichier robots.txt ». C\'est précisément le pire des mondes : pollution des SERPs sans contrôle du contenu.', 'rankit-agent-ready'); ?>
+                                    <strong><?php esc_html_e('Disallow prevents crawling, not indexing.', 'rankit-agent-ready'); ?></strong>
+                                    <?php esc_html_e('If Google discovers the URL through an external link or a sitemap, it can index it WITHOUT crawling it — the URL then shows up in the SERPs with the message “No information is available for this page”. That is the worst of both worlds: polluted SERPs with no control over the content.', 'rankit-agent-ready'); ?>
                                 </li>
                                 <li>
-                                    <strong><?php esc_html_e('X-Robots-Tag: noindex empêche réellement l\'apparition dans les SERPs.', 'rankit-agent-ready'); ?></strong>
-                                    <?php esc_html_e('Google reçoit le header HTTP, sait que la ressource ne doit jamais apparaître dans son index, peu importe comment il l\'a découverte.', 'rankit-agent-ready'); ?>
+                                    <strong><?php esc_html_e('X-Robots-Tag: noindex actually prevents the URL from appearing in the SERPs.', 'rankit-agent-ready'); ?></strong>
+                                    <?php esc_html_e('Google receives the HTTP header and knows the resource must never appear in its index, however it discovered it.', 'rankit-agent-ready'); ?>
                                 </li>
                             </ul>
                             <p style="margin:0;color:#50575e;font-size:12px">
-                                <?php esc_html_e('Cohérent avec les recommandations Google depuis 2018 : utiliser robots.txt Disallow uniquement pour économiser le budget de crawl sur des chemins inutiles (admin, paniers, recherches internes), et X-Robots-Tag (ou meta robots noindex) pour le contrôle d\'indexation réel.', 'rankit-agent-ready'); ?>
+                                <?php esc_html_e('Consistent with Google\'s recommendations since 2018: use robots.txt Disallow only to save crawl budget on useless paths (admin, carts, internal search), and X-Robots-Tag (or meta robots noindex) for actual indexing control.', 'rankit-agent-ready'); ?>
                             </p>
                         </div>
                     </td>
                 </tr>
             </table>
 
-            <h2 class="title" style="margin-top:32px"><?php esc_html_e('Mode Reader (lecture allégée pour humains)', 'rankit-agent-ready'); ?></h2>
+            <h2 class="title" style="margin-top:32px"><?php esc_html_e('Reader mode (lightweight reading for humans)', 'rankit-agent-ready'); ?></h2>
             <p class="description" style="margin-bottom:14px;max-width:760px">
-                <?php esc_html_e('Permet aux humains de lire vos articles dans une vue épurée style Medium/Substack, en chargeant le Markdown côté client. Pages ultra-légères (~30 Ko au lieu de ~200-800 Ko) sans WordPress côté serveur. Optionnel : par défaut désactivé.', 'rankit-agent-ready'); ?>
+                <?php esc_html_e('Lets humans read your posts in a clean Medium/Substack-style view, with the Markdown loaded client-side. Ultra-light pages (~30 KB instead of ~200-800 KB) with no WordPress on the server side. Optional: disabled by default.', 'rankit-agent-ready'); ?>
             </p>
 
             <table class="form-table" role="presentation">
                 <tr>
                     <th scope="row">
-                        <?php esc_html_e('Activer le mode Reader', 'rankit-agent-ready'); ?>
+                        <?php esc_html_e('Enable Reader mode', 'rankit-agent-ready'); ?>
                         <span class="rankagre-help" data-rankagre-help="reader-mode">
-                            <button type="button" class="rankagre-help-trigger" aria-label="<?php esc_attr_e('En savoir plus sur le mode Reader', 'rankit-agent-ready'); ?>" aria-expanded="false">
+                            <button type="button" class="rankagre-help-trigger" aria-label="<?php esc_attr_e('Learn more about Reader mode', 'rankit-agent-ready'); ?>" aria-expanded="false">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                     <circle cx="12" cy="12" r="10"></circle>
                                     <path d="M12 16v-4"></path>
                                     <path d="M12 8h.01"></path>
                                 </svg>
                             </button>
-                            <span class="rankagre-help-popover" role="dialog" aria-label="<?php esc_attr_e('Mode Reader : informations détaillées', 'rankit-agent-ready'); ?>">
+                            <span class="rankagre-help-popover" role="dialog" aria-label="<?php esc_attr_e('Reader mode: details', 'rankit-agent-ready'); ?>">
                                 <span class="rankagre-help-popover-header">
                                     <span class="rankagre-help-popover-title">
                                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                             <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
                                             <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
                                         </svg>
-                                        <?php esc_html_e('Une vue lecture épurée pour vos articles', 'rankit-agent-ready'); ?>
+                                        <?php esc_html_e('A clean reading view for your posts', 'rankit-agent-ready'); ?>
                                     </span>
-                                    <button type="button" class="rankagre-help-close" aria-label="<?php esc_attr_e('Fermer', 'rankit-agent-ready'); ?>">
+                                    <button type="button" class="rankagre-help-close" aria-label="<?php esc_attr_e('Close', 'rankit-agent-ready'); ?>">
                                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                             <line x1="18" y1="6" x2="6" y2="18"></line>
                                             <line x1="6" y1="6" x2="18" y2="18"></line>
@@ -6660,13 +6685,13 @@ Content-Signal: ai-train=<?php echo esc_html($cs_preview_ai_train); ?>, search=<
                                     </button>
                                 </span>
                                 <p class="rankagre-help-popover-intro">
-                                    <?php esc_html_e('Quand un humain ajoute ?reader=1 à l\'URL .md d\'un article, le plugin sert un mini shell HTML qui charge le Markdown côté client et le rend dans une typographie de lecture (style Medium/Substack). Page ultra-légère, dark mode auto, lecture confortable sur mobile.', 'rankit-agent-ready'); ?>
+                                    <?php esc_html_e('When a human adds ?reader=1 to a post\'s .md URL, the plugin serves a tiny HTML shell that loads the Markdown client-side and renders it with reading-friendly typography (Medium/Substack style). Ultra-light page, automatic dark mode, comfortable reading on mobile.', 'rankit-agent-ready'); ?>
                                 </p>
                                 <p class="rankagre-help-more-hint">
                                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                         <path d="M9 5l7 7-7 7"></path>
                                     </svg>
-                                    <?php esc_html_e('Cliquer pour plus de détails', 'rankit-agent-ready'); ?>
+                                    <?php esc_html_e('Click for more details', 'rankit-agent-ready'); ?>
                                 </p>
 
                                 <span class="rankagre-help-perf-grid">
@@ -6675,13 +6700,13 @@ Content-Signal: ai-train=<?php echo esc_html($cs_preview_ai_train); ?>, search=<
                                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                                 <path d="M20 6 9 17l-5-5"></path>
                                             </svg>
-                                            <?php esc_html_e('Page Reader', 'rankit-agent-ready'); ?>
+                                            <?php esc_html_e('Reader page', 'rankit-agent-ready'); ?>
                                         </span>
                                         <span class="rankagre-help-perf-value-row">
                                             <span class="rankagre-help-perf-value">~30 Ko</span>
                                             <span class="rankagre-help-perf-time"><?php esc_html_e('shell + libs + .md', 'rankit-agent-ready'); ?></span>
                                         </span>
-                                        <p class="rankagre-help-perf-desc"><?php esc_html_e('Apache sert le shell HTML statique. WordPress n\'est jamais chargé.', 'rankit-agent-ready'); ?></p>
+                                        <p class="rankagre-help-perf-desc"><?php esc_html_e('Apache serves the static HTML shell. WordPress is never loaded.', 'rankit-agent-ready'); ?></p>
                                     </span>
                                     <span class="rankagre-help-perf-card is-warn">
                                         <span class="rankagre-help-perf-label">
@@ -6689,17 +6714,17 @@ Content-Signal: ai-train=<?php echo esc_html($cs_preview_ai_train); ?>, search=<
                                                 <line x1="12" y1="5" x2="12" y2="19"></line>
                                                 <line x1="5" y1="12" x2="19" y2="12"></line>
                                             </svg>
-                                            <?php esc_html_e('Page WordPress normale', 'rankit-agent-ready'); ?>
+                                            <?php esc_html_e('Regular WordPress page', 'rankit-agent-ready'); ?>
                                         </span>
                                         <span class="rankagre-help-perf-value-row">
                                             <span class="rankagre-help-perf-value">~200-800 Ko</span>
-                                            <span class="rankagre-help-perf-time"><?php esc_html_e('thème complet', 'rankit-agent-ready'); ?></span>
+                                            <span class="rankagre-help-perf-time"><?php esc_html_e('full theme', 'rankit-agent-ready'); ?></span>
                                         </span>
-                                        <p class="rankagre-help-perf-desc"><?php esc_html_e('Thème + scripts + CSS + images + tout WordPress.', 'rankit-agent-ready'); ?></p>
+                                        <p class="rankagre-help-perf-desc"><?php esc_html_e('Theme + scripts + CSS + images + all of WordPress.', 'rankit-agent-ready'); ?></p>
                                     </span>
                                 </span>
 
-                                <p class="rankagre-help-paths-title"><?php esc_html_e('Quand est-ce utile ?', 'rankit-agent-ready'); ?></p>
+                                <p class="rankagre-help-paths-title"><?php esc_html_e('When is it useful?', 'rankit-agent-ready'); ?></p>
 
                                 <span class="rankagre-help-path">
                                     <span class="rankagre-help-path-icon">
@@ -6709,8 +6734,8 @@ Content-Signal: ai-train=<?php echo esc_html($cs_preview_ai_train); ?>, search=<
                                         </svg>
                                     </span>
                                     <span class="rankagre-help-path-text">
-                                        <p class="rankagre-help-path-title"><?php esc_html_e('Lecture sur mobile, tablette, vieux ordinateur', 'rankit-agent-ready'); ?></p>
-                                        <p class="rankagre-help-path-desc"><?php esc_html_e('Connexion 3G, métro, tunnel : la version Reader charge presque instantanément même quand le réseau est mauvais.', 'rankit-agent-ready'); ?></p>
+                                        <p class="rankagre-help-path-title"><?php esc_html_e('Reading on a phone, tablet or old computer', 'rankit-agent-ready'); ?></p>
+                                        <p class="rankagre-help-path-desc"><?php esc_html_e('3G connection, subway, tunnel: the Reader version loads almost instantly even on a poor network.', 'rankit-agent-ready'); ?></p>
                                     </span>
                                 </span>
 
@@ -6723,8 +6748,8 @@ Content-Signal: ai-train=<?php echo esc_html($cs_preview_ai_train); ?>, search=<
                                         </svg>
                                     </span>
                                     <span class="rankagre-help-path-text">
-                                        <p class="rankagre-help-path-title"><?php esc_html_e('Confort de lecture longue', 'rankit-agent-ready'); ?></p>
-                                        <p class="rankagre-help-path-desc"><?php esc_html_e('Typographie soignée (Charter/Georgia), largeur lecture optimale, dark mode automatique selon les préférences système.', 'rankit-agent-ready'); ?></p>
+                                        <p class="rankagre-help-path-title"><?php esc_html_e('Comfortable long-form reading', 'rankit-agent-ready'); ?></p>
+                                        <p class="rankagre-help-path-desc"><?php esc_html_e('Polished typography (Charter/Georgia), optimal reading width, automatic dark mode based on system preferences.', 'rankit-agent-ready'); ?></p>
                                     </span>
                                 </span>
 
@@ -6735,8 +6760,8 @@ Content-Signal: ai-train=<?php echo esc_html($cs_preview_ai_train); ?>, search=<
                                         </svg>
                                     </span>
                                     <span class="rankagre-help-path-text">
-                                        <p class="rankagre-help-path-title"><?php esc_html_e('Partage rapide d\'un brouillon ou d\'une note', 'rankit-agent-ready'); ?></p>
-                                        <p class="rankagre-help-path-desc"><?php esc_html_e('Une URL Reader est plus jolie qu\'un .md brut quand on partage à un collègue ou sur les réseaux.', 'rankit-agent-ready'); ?></p>
+                                        <p class="rankagre-help-path-title"><?php esc_html_e('Quickly sharing a draft or a note', 'rankit-agent-ready'); ?></p>
+                                        <p class="rankagre-help-path-desc"><?php esc_html_e('A Reader URL looks nicer than a raw .md file when sharing with a colleague or on social media.', 'rankit-agent-ready'); ?></p>
                                     </span>
                                 </span>
 
@@ -6746,7 +6771,7 @@ Content-Signal: ai-train=<?php echo esc_html($cs_preview_ai_train); ?>, search=<
                                         <path d="M12 16v-4"></path>
                                         <path d="M12 8h.01"></path>
                                     </svg>
-                                    <span><?php esc_html_e('Le mode Reader ne remplace pas votre site WordPress : c\'est une URL alternative pour qui veut lire en mode allégé. Les bots IA continuent à recevoir le .md brut. La version HTML normale reste la version canonique pour le SEO.', 'rankit-agent-ready'); ?></span>
+                                    <span><?php esc_html_e('Reader mode does not replace your WordPress site: it is an alternative URL for anyone who wants a lightweight reading experience. AI bots still receive the raw .md file. The regular HTML version remains the canonical version for SEO.', 'rankit-agent-ready'); ?></span>
                                 </span>
                             </span>
                         </span>
@@ -6754,14 +6779,14 @@ Content-Signal: ai-train=<?php echo esc_html($cs_preview_ai_train); ?>, search=<
                     <td>
                         <label>
                             <input type="checkbox" name="<?php echo esc_attr(RANKAGRE_OPTION_KEY); ?>[reader_mode_enabled]" value="1" <?php checked($settings['reader_mode_enabled'] ?? 0, 1); ?>>
-                            <?php esc_html_e('Permettre l\'accès au mode Reader sur les URLs .md via ?reader=1', 'rankit-agent-ready'); ?>
+                            <?php esc_html_e('Allow Reader mode on .md URLs via ?reader=1', 'rankit-agent-ready'); ?>
                         </label>
                         <p class="description">
                             <?php
                             echo wp_kses(
                                 sprintf(
                                     /* translators: %s: balise <code> contenant l'URL exemple */
-                                    __('Une fois activé, vos lecteurs peuvent ajouter %s à n\'importe quelle URL .md pour obtenir une vue de lecture épurée. Un bouton « Voir en mode Reader » apparaît aussi dans l\'éditeur d\'article pour vous permettre de tester ou partager rapidement.', 'rankit-agent-ready'),
+                                    __('Once enabled, your readers can add %s to any .md URL to get a clean reading view. A “View in Reader mode” button also appears in the post editor so you can quickly test or share it.', 'rankit-agent-ready'),
                                     '<code>?reader=1</code>'
                                 ),
                                 ['code' => []]
@@ -6772,21 +6797,21 @@ Content-Signal: ai-train=<?php echo esc_html($cs_preview_ai_train); ?>, search=<
                 </tr>
             </table>
 
-            <h2 class="title" style="margin-top:32px"><?php esc_html_e('Activité IA (analytics)', 'rankit-agent-ready'); ?></h2>
+            <h2 class="title" style="margin-top:32px"><?php esc_html_e('AI activity (analytics)', 'rankit-agent-ready'); ?></h2>
             <p class="description" style="margin-bottom:14px;max-width:760px">
-                <?php esc_html_e('Suivez combien de fois les bots IA visitent votre site, sur quels articles, et avec quelle fréquence. Les données sont logguées de manière asynchrone (aucun ralentissement) et sans information personnelle (pas d\'IP, pas de User-Agent complet, pas de tracking visiteur). Conforme RGPD.', 'rankit-agent-ready'); ?>
+                <?php esc_html_e('Track how often AI bots visit your site, which posts they read, and how frequently. Data is logged asynchronously (no slowdown) and without personal data (no IP, no full User-Agent, no visitor tracking). GDPR compliant.', 'rankit-agent-ready'); ?>
             </p>
 
             <table class="form-table" role="presentation">
                 <tr>
-                    <th scope="row"><?php esc_html_e('Activer le suivi', 'rankit-agent-ready'); ?></th>
+                    <th scope="row"><?php esc_html_e('Enable tracking', 'rankit-agent-ready'); ?></th>
                     <td>
                         <label>
                             <input type="checkbox" id="rankagre-analytics-checkbox" name="<?php echo esc_attr(RANKAGRE_OPTION_KEY); ?>[analytics_enabled]" value="1" <?php checked($settings['analytics_enabled'] ?? 0, 1); ?>>
-                            <?php esc_html_e('Logger les visites des bots IA reconnus', 'rankit-agent-ready'); ?>
+                            <?php esc_html_e('Log visits from recognized AI bots', 'rankit-agent-ready'); ?>
                         </label>
                         <p class="description">
-                            <?php esc_html_e('Quand un User-Agent identifié comme bot IA visite votre site (ClaudeBot, GPTBot, PerplexityBot et 20 autres), un compteur est incrémenté de manière asynchrone. Les graphiques apparaîtront dans le Tableau de bord.', 'rankit-agent-ready'); ?>
+                            <?php esc_html_e('When a User-Agent identified as an AI bot visits your site (ClaudeBot, GPTBot, PerplexityBot and 20 others), a counter is incremented asynchronously. Charts will appear in the Dashboard.', 'rankit-agent-ready'); ?>
                         </p>
 
                         <?php
@@ -6805,7 +6830,7 @@ Content-Signal: ai-train=<?php echo esc_html($cs_preview_ai_train); ?>, search=<
                         $suboption_class  = $tracking_active ? '' : ' rankagre-suboption-disabled';
                         ?>
                         <div class="rankagre-share-suboption<?php echo esc_attr($suboption_class); ?>" id="rankagre-share-suboption">
-                            <span class="rankagre-share-flag"><?php echo $tracking_active ? esc_html__('Extension communautaire', 'rankit-agent-ready') : esc_html__('Indisponible', 'rankit-agent-ready'); ?></span>
+                            <span class="rankagre-share-flag"><?php echo $tracking_active ? esc_html__('Community extension', 'rankit-agent-ready') : esc_html__('Unavailable', 'rankit-agent-ready'); ?></span>
 
                             <label class="rankagre-share-label">
                                 <input type="checkbox"
@@ -6814,13 +6839,13 @@ Content-Signal: ai-train=<?php echo esc_html($cs_preview_ai_train); ?>, search=<
                                        value="1"
                                        <?php checked($share_active, true); ?>
                                        <?php disabled(!$tracking_active); ?>>
-                                <span class="rankagre-share-label-text"><?php esc_html_e('Et partager anonymement avec l\'observatoire', 'rankit-agent-ready'); ?></span>
+                                <span class="rankagre-share-label-text"><?php esc_html_e('And share anonymously with the Observatory', 'rankit-agent-ready'); ?></span>
                             </label>
 
                             <p class="rankagre-share-desc">
                                 <?php
                                 echo wp_kses(
-                                    __('Vos compteurs (sans URL, sans contenu, juste les <strong>totaux par bot et par ressource</strong>) rejoindront la communauté. En échange, vous accédez à des comparaisons impossibles autrement : où vous situez-vous par rapport aux autres sites de votre catégorie ? Quels bots émergent ?', 'rankit-agent-ready'),
+                                    __('Your counters (no URLs, no content, just the <strong>totals per bot and per resource</strong>) will join the community. In return, you get comparisons that are otherwise impossible: how do you compare with other sites in your category? Which bots are emerging?', 'rankit-agent-ready'),
                                     ['strong' => []]
                                 );
                                 ?>
@@ -6843,8 +6868,8 @@ Content-Signal: ai-train=<?php echo esc_html($cs_preview_ai_train); ?>, search=<
                                     echo esc_html(sprintf(
                                         /* translators: %d: dynamic number of community contributors */
                                         _n(
-                                            '%d site contributeur déjà actif cette semaine',
-                                            '%d sites contributeurs déjà actifs cette semaine',
+                                            '%d contributing site already active this week',
+                                            '%d contributing sites already active this week',
                                             $contributors_count,
                                             'rankit-agent-ready'
                                         ),
@@ -6855,13 +6880,13 @@ Content-Signal: ai-train=<?php echo esc_html($cs_preview_ai_train); ?>, search=<
                             <?php else : ?>
                                 <div class="rankagre-share-locked">
                                     <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-                                    <span><?php esc_html_e('Activez d\'abord le suivi des bots IA ci-dessus pour pouvoir contribuer : sans données loggées, votre partage serait vide.', 'rankit-agent-ready'); ?></span>
+                                    <span><?php esc_html_e('First enable AI bot tracking above to be able to contribute: without logged data, your contribution would be empty.', 'rankit-agent-ready'); ?></span>
                                 </div>
                             <?php endif; ?>
 
                             <?php if ($tracking_active) : ?>
                                 <a href="#observatory" class="rankagre-share-link" data-rankagre-goto-tab="observatory">
-                                    <?php esc_html_e('Découvrir l\'observatoire', 'rankit-agent-ready'); ?>
+                                    <?php esc_html_e('Discover the Observatory', 'rankit-agent-ready'); ?>
                                     <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
                                 </a>
                             <?php endif; ?>
@@ -6870,36 +6895,36 @@ Content-Signal: ai-train=<?php echo esc_html($cs_preview_ai_train); ?>, search=<
                 </tr>
 
                 <tr>
-                    <th scope="row"><?php esc_html_e('Crawlers non-IA', 'rankit-agent-ready'); ?></th>
+                    <th scope="row"><?php esc_html_e('Non-AI crawlers', 'rankit-agent-ready'); ?></th>
                     <td>
                         <p class="description" style="margin:0 0 12px;font-size:13px;color:#1d2327">
                             <?php
                             /* v0.9.912 : intro qui contextualise les 3 catégories trackables
                                et pourquoi c'est opt-in granulaire (perfs + utilité variable). */
-                            esc_html_e('Le plugin peut aussi suivre les crawlers non-IA. Chaque catégorie est opt-in séparément pour préserver les performances : activez uniquement celles qui vous intéressent. L\'observatoire communautaire ne reçoit JAMAIS ces données — uniquement les stats IA (et seulement si vous avez activé l\'opt-in observatoire).', 'rankit-agent-ready'); ?>
+                            esc_html_e('The plugin can also track non-AI crawlers. Each category is opt-in separately to preserve performance: enable only the ones you care about. The community Observatory NEVER receives this data — only AI stats (and only if you have enabled the Observatory opt-in).', 'rankit-agent-ready'); ?>
                         </p>
 
                         <label style="display:block;margin-bottom:10px">
                             <input type="checkbox" name="<?php echo esc_attr(RANKAGRE_OPTION_KEY); ?>[track_seo_bots]" value="1" <?php checked($settings['track_seo_bots'] ?? 0, 1); ?>>
-                            <strong><?php esc_html_e('Crawlers SEO commerciaux', 'rankit-agent-ready'); ?></strong>
+                            <strong><?php esc_html_e('Commercial SEO crawlers', 'rankit-agent-ready'); ?></strong>
                             <span style="color:#787c82">— <?php esc_html_e('AhrefsBot, SemrushBot, BLEXBot, MJ12bot, DotBot, DataForSEO, Screaming Frog, etc. (13 bots)', 'rankit-agent-ready'); ?></span>
                         </label>
 
                         <label style="display:block;margin-bottom:10px">
                             <input type="checkbox" name="<?php echo esc_attr(RANKAGRE_OPTION_KEY); ?>[track_scraper_bots]" value="1" <?php checked($settings['track_scraper_bots'] ?? 0, 1); ?>>
-                            <strong><?php esc_html_e('Scrapers commerciaux et bots gourmands', 'rankit-agent-ready'); ?></strong>
+                            <strong><?php esc_html_e('Commercial scrapers and resource-hungry bots', 'rankit-agent-ready'); ?></strong>
                             <span style="color:#787c82">— <?php esc_html_e('PetalBot, Sogou, Linguee, Zoominfo, ZyteBot, SeznamBot, etc. (9 bots)', 'rankit-agent-ready'); ?></span>
                         </label>
 
                         <label style="display:block;margin-bottom:6px">
                             <input type="checkbox" name="<?php echo esc_attr(RANKAGRE_OPTION_KEY); ?>[track_search_bots]" value="1" <?php checked($settings['track_search_bots'] ?? 0, 1); ?>>
-                            <strong><?php esc_html_e('Search engines (lecture seule)', 'rankit-agent-ready'); ?></strong>
+                            <strong><?php esc_html_e('Search engines (read-only)', 'rankit-agent-ready'); ?></strong>
                             <span style="color:#787c82">— <?php esc_html_e('Googlebot, Bingbot, Yandex, Baidu, Applebot, BraveSearch, Mojeek, DuckDuckBot, etc. (15 bots)', 'rankit-agent-ready'); ?></span>
                         </label>
                         <p class="description" style="font-size:12px;color:#787c82;margin:6px 0 0 22px">
                             <?php
                             /* Avertissement volume + clarté sur le statut "lecture seule" */
-                            esc_html_e('⚠ Volume potentiellement élevé (Googlebot peut représenter 30-50% des hits totaux). Ces bots ne peuvent PAS être bloqués via l\'interface (whitelist permanente), juste visualisés.', 'rankit-agent-ready'); ?>
+                            esc_html_e('⚠ Potentially high volume (Googlebot can account for 30-50% of total hits). These bots CANNOT be blocked from the interface (permanent allowlist), only viewed.', 'rankit-agent-ready'); ?>
                         </p>
                         <?php
                         /* v0.9.940 : note conditionnelle si plugin de cache HTML détecté.
@@ -6913,7 +6938,7 @@ Content-Signal: ai-train=<?php echo esc_html($cs_preview_ai_train); ?>, search=<
                                     <?php
                                     printf(
                                         /* translators: %s: comma-separated list of detected HTML cache plugin names */
-                                        esc_html__('Note : avec un cache HTML actif (%s), les hits Googlebot/Bingbot passent souvent sous notre radar car servis directement depuis le cache statique sans charger PHP. Utilisez Google Search Console et Bing Webmaster Tools pour ces métriques.', 'rankit-agent-ready'),
+                                        esc_html__('Note: with an active HTML cache (%s), Googlebot/Bingbot hits often go under our radar because they are served directly from the static cache without loading PHP. Use Google Search Console and Bing Webmaster Tools for these metrics.', 'rankit-agent-ready'),
                                         esc_html(implode(', ', $rankagre_html_caches))
                                     );
                                     ?>
@@ -6925,32 +6950,32 @@ Content-Signal: ai-train=<?php echo esc_html($cs_preview_ai_train); ?>, search=<
                     </td>
                 </tr>
                 <tr>
-                    <th scope="row"><?php esc_html_e('Rétention des données', 'rankit-agent-ready'); ?></th>
+                    <th scope="row"><?php esc_html_e('Data retention', 'rankit-agent-ready'); ?></th>
                     <td>
                         <select name="<?php echo esc_attr(RANKAGRE_OPTION_KEY); ?>[analytics_retention_days]">
-                            <option value="7" <?php selected($settings['analytics_retention_days'] ?? 30, 7); ?>><?php esc_html_e('7 jours', 'rankit-agent-ready'); ?></option>
-                            <option value="30" <?php selected($settings['analytics_retention_days'] ?? 30, 30); ?>><?php esc_html_e('30 jours (recommandé)', 'rankit-agent-ready'); ?></option>
-                            <option value="90" <?php selected($settings['analytics_retention_days'] ?? 30, 90); ?>><?php esc_html_e('90 jours', 'rankit-agent-ready'); ?></option>
-                            <option value="365" <?php selected($settings['analytics_retention_days'] ?? 30, 365); ?>><?php esc_html_e('1 an', 'rankit-agent-ready'); ?></option>
-                            <option value="0" <?php selected($settings['analytics_retention_days'] ?? 30, 0); ?>><?php esc_html_e('Jamais (conserver indéfiniment)', 'rankit-agent-ready'); ?></option>
+                            <option value="7" <?php selected($settings['analytics_retention_days'] ?? 30, 7); ?>><?php esc_html_e('7 days', 'rankit-agent-ready'); ?></option>
+                            <option value="30" <?php selected($settings['analytics_retention_days'] ?? 30, 30); ?>><?php esc_html_e('30 days (recommended)', 'rankit-agent-ready'); ?></option>
+                            <option value="90" <?php selected($settings['analytics_retention_days'] ?? 30, 90); ?>><?php esc_html_e('90 days', 'rankit-agent-ready'); ?></option>
+                            <option value="365" <?php selected($settings['analytics_retention_days'] ?? 30, 365); ?>><?php esc_html_e('1 year', 'rankit-agent-ready'); ?></option>
+                            <option value="0" <?php selected($settings['analytics_retention_days'] ?? 30, 0); ?>><?php esc_html_e('Never (keep indefinitely)', 'rankit-agent-ready'); ?></option>
                         </select>
                         <p class="description">
-                            <?php esc_html_e('Les données plus anciennes que la durée choisie sont automatiquement supprimées chaque jour. Plus la rétention est longue, plus la base de données grossit.', 'rankit-agent-ready'); ?>
+                            <?php esc_html_e('Data older than the selected period is automatically deleted every day. The longer the retention, the larger the database grows.', 'rankit-agent-ready'); ?>
                         </p>
                     </td>
                 </tr>
                 <tr>
                     <th scope="row">
-                        <?php esc_html_e('Échantillonnage', 'rankit-agent-ready'); ?>
+                        <?php esc_html_e('Sampling', 'rankit-agent-ready'); ?>
                         <span class="rankagre-help" data-rankagre-help="sampling-rate">
-                            <button type="button" class="rankagre-help-trigger" aria-label="<?php esc_attr_e('En savoir plus sur l\'échantillonnage des analytics', 'rankit-agent-ready'); ?>" aria-expanded="false">
+                            <button type="button" class="rankagre-help-trigger" aria-label="<?php esc_attr_e('Learn more about analytics sampling', 'rankit-agent-ready'); ?>" aria-expanded="false">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                     <circle cx="12" cy="12" r="10"></circle>
                                     <path d="M12 16v-4"></path>
                                     <path d="M12 8h.01"></path>
                                 </svg>
                             </button>
-                            <span class="rankagre-help-popover" role="dialog" aria-label="<?php esc_attr_e('Échantillonnage : informations détaillées', 'rankit-agent-ready'); ?>">
+                            <span class="rankagre-help-popover" role="dialog" aria-label="<?php esc_attr_e('Sampling: details', 'rankit-agent-ready'); ?>">
                                 <span class="rankagre-help-popover-header">
                                     <span class="rankagre-help-popover-title">
                                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -6958,9 +6983,9 @@ Content-Signal: ai-train=<?php echo esc_html($cs_preview_ai_train); ?>, search=<
                                             <line x1="12" y1="20" x2="12" y2="4"></line>
                                             <line x1="6" y1="20" x2="6" y2="14"></line>
                                         </svg>
-                                        <?php esc_html_e('Réduire la charge sans perdre les tendances', 'rankit-agent-ready'); ?>
+                                        <?php esc_html_e('Reduce load without losing trends', 'rankit-agent-ready'); ?>
                                     </span>
-                                    <button type="button" class="rankagre-help-close" aria-label="<?php esc_attr_e('Fermer', 'rankit-agent-ready'); ?>">
+                                    <button type="button" class="rankagre-help-close" aria-label="<?php esc_attr_e('Close', 'rankit-agent-ready'); ?>">
                                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                             <line x1="18" y1="6" x2="6" y2="18"></line>
                                             <line x1="6" y1="6" x2="18" y2="18"></line>
@@ -6968,16 +6993,16 @@ Content-Signal: ai-train=<?php echo esc_html($cs_preview_ai_train); ?>, search=<
                                     </button>
                                 </span>
                                 <p class="rankagre-help-popover-intro">
-                                    <?php esc_html_e('Sur les sites avec un trafic IA très élevé (plus de 10 000 hits/jour), enregistrer chaque hit individuel devient coûteux pour la base de données. L\'échantillonnage permet de ne loguer qu\'une fraction des hits, tout en préservant les statistiques globales.', 'rankit-agent-ready'); ?>
+                                    <?php esc_html_e('On sites with very high AI traffic (more than 10,000 hits/day), recording every single hit becomes costly for the database. Sampling logs only a fraction of hits while preserving overall statistics.', 'rankit-agent-ready'); ?>
                                 </p>
                                 <p class="rankagre-help-more-hint">
                                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                         <path d="M9 5l7 7-7 7"></path>
                                     </svg>
-                                    <?php esc_html_e('Cliquer pour plus de détails', 'rankit-agent-ready'); ?>
+                                    <?php esc_html_e('Click for more details', 'rankit-agent-ready'); ?>
                                 </p>
 
-                                <p class="rankagre-help-paths-title"><?php esc_html_e('Comment choisir', 'rankit-agent-ready'); ?></p>
+                                <p class="rankagre-help-paths-title"><?php esc_html_e('How to choose', 'rankit-agent-ready'); ?></p>
 
                                 <span class="rankagre-help-path is-current">
                                     <span class="rankagre-help-path-icon">
@@ -6986,8 +7011,8 @@ Content-Signal: ai-train=<?php echo esc_html($cs_preview_ai_train); ?>, search=<
                                         </svg>
                                     </span>
                                     <span class="rankagre-help-path-text">
-                                        <p class="rankagre-help-path-title"><?php esc_html_e('100 % — Tous les hits (défaut, recommandé)', 'rankit-agent-ready'); ?></p>
-                                        <p class="rankagre-help-path-desc"><?php esc_html_e('Comptage exact. Bon choix pour la majorité des sites (jusqu\'à ~5 000 hits IA/jour).', 'rankit-agent-ready'); ?></p>
+                                        <p class="rankagre-help-path-title"><?php esc_html_e('100% — All hits (default, recommended)', 'rankit-agent-ready'); ?></p>
+                                        <p class="rankagre-help-path-desc"><?php esc_html_e('Exact count. A good choice for most sites (up to ~5,000 AI hits/day).', 'rankit-agent-ready'); ?></p>
                                     </span>
                                 </span>
 
@@ -7000,8 +7025,8 @@ Content-Signal: ai-train=<?php echo esc_html($cs_preview_ai_train); ?>, search=<
                                         </svg>
                                     </span>
                                     <span class="rankagre-help-path-text">
-                                        <p class="rankagre-help-path-title"><?php esc_html_e('50 % — 1 hit sur 2', 'rankit-agent-ready'); ?></p>
-                                        <p class="rankagre-help-path-desc"><?php esc_html_e('Allègement modéré. Pour sites avec ~5 000-15 000 hits IA/jour.', 'rankit-agent-ready'); ?></p>
+                                        <p class="rankagre-help-path-title"><?php esc_html_e('50% — 1 hit in 2', 'rankit-agent-ready'); ?></p>
+                                        <p class="rankagre-help-path-desc"><?php esc_html_e('Moderate reduction. For sites with ~5,000-15,000 AI hits/day.', 'rankit-agent-ready'); ?></p>
                                     </span>
                                 </span>
 
@@ -7014,8 +7039,8 @@ Content-Signal: ai-train=<?php echo esc_html($cs_preview_ai_train); ?>, search=<
                                         </svg>
                                     </span>
                                     <span class="rankagre-help-path-text">
-                                        <p class="rankagre-help-path-title"><?php esc_html_e('10 % — 1 hit sur 10', 'rankit-agent-ready'); ?></p>
-                                        <p class="rankagre-help-path-desc"><?php esc_html_e('Allègement fort. Pour sites avec 15 000+ hits IA/jour.', 'rankit-agent-ready'); ?></p>
+                                        <p class="rankagre-help-path-title"><?php esc_html_e('10% — 1 hit in 10', 'rankit-agent-ready'); ?></p>
+                                        <p class="rankagre-help-path-desc"><?php esc_html_e('Strong reduction. For sites with 15,000+ AI hits/day.', 'rankit-agent-ready'); ?></p>
                                     </span>
                                 </span>
 
@@ -7028,8 +7053,8 @@ Content-Signal: ai-train=<?php echo esc_html($cs_preview_ai_train); ?>, search=<
                                         </svg>
                                     </span>
                                     <span class="rankagre-help-path-text">
-                                        <p class="rankagre-help-path-title"><?php esc_html_e('1 % — 1 hit sur 100 (extrême)', 'rankit-agent-ready'); ?></p>
-                                        <p class="rankagre-help-path-desc"><?php esc_html_e('Tendances seulement, comptages très approximatifs. Réservé aux sites avec un crawl industriel.', 'rankit-agent-ready'); ?></p>
+                                        <p class="rankagre-help-path-title"><?php esc_html_e('1% — 1 hit in 100 (extreme)', 'rankit-agent-ready'); ?></p>
+                                        <p class="rankagre-help-path-desc"><?php esc_html_e('Trends only, very approximate counts. Intended for sites with industrial-scale crawling.', 'rankit-agent-ready'); ?></p>
                                     </span>
                                 </span>
 
@@ -7039,36 +7064,36 @@ Content-Signal: ai-train=<?php echo esc_html($cs_preview_ai_train); ?>, search=<
                                         <path d="M12 16v-4"></path>
                                         <path d="M12 8h.01"></path>
                                     </svg>
-                                    <span><?php esc_html_e('Les protections rate-limit (5 hits/min/IP, 1000 hits/h global) restent toujours actives. L\'échantillonnage agit en amont pour réduire la charge serveur sur les sites à très fort trafic, tout en préservant la forme des distributions (ratios par bot, pics horaires, top articles).', 'rankit-agent-ready'); ?></span>
+                                    <span><?php esc_html_e('Rate-limit protections (5 hits/min/IP, 1000 hits/h globally) always remain active. Sampling acts upstream to reduce server load on very high-traffic sites, while preserving the shape of the distributions (per-bot ratios, hourly peaks, top posts).', 'rankit-agent-ready'); ?></span>
                                 </span>
                             </span>
                         </span>
                     </th>
                     <td>
                         <select name="<?php echo esc_attr(RANKAGRE_OPTION_KEY); ?>[analytics_sampling_rate]">
-                            <option value="100" <?php selected($settings['analytics_sampling_rate'] ?? 100, 100); ?>><?php esc_html_e('100 % — Tous les hits (recommandé)', 'rankit-agent-ready'); ?></option>
-                            <option value="50" <?php selected($settings['analytics_sampling_rate'] ?? 100, 50); ?>><?php esc_html_e('50 % — 1 hit sur 2', 'rankit-agent-ready'); ?></option>
-                            <option value="10" <?php selected($settings['analytics_sampling_rate'] ?? 100, 10); ?>><?php esc_html_e('10 % — 1 hit sur 10', 'rankit-agent-ready'); ?></option>
-                            <option value="1" <?php selected($settings['analytics_sampling_rate'] ?? 100, 1); ?>><?php esc_html_e('1 % — 1 hit sur 100 (extrême)', 'rankit-agent-ready'); ?></option>
+                            <option value="100" <?php selected($settings['analytics_sampling_rate'] ?? 100, 100); ?>><?php esc_html_e('100% — All hits (recommended)', 'rankit-agent-ready'); ?></option>
+                            <option value="50" <?php selected($settings['analytics_sampling_rate'] ?? 100, 50); ?>><?php esc_html_e('50% — 1 hit in 2', 'rankit-agent-ready'); ?></option>
+                            <option value="10" <?php selected($settings['analytics_sampling_rate'] ?? 100, 10); ?>><?php esc_html_e('10% — 1 hit in 10', 'rankit-agent-ready'); ?></option>
+                            <option value="1" <?php selected($settings['analytics_sampling_rate'] ?? 100, 1); ?>><?php esc_html_e('1% — 1 hit in 100 (extreme)', 'rankit-agent-ready'); ?></option>
                         </select>
                         <p class="description">
-                            <?php esc_html_e('Sur les sites à très fort trafic IA, ne logger qu\'une fraction des hits réduit la charge BDD tout en préservant les tendances statistiques. Laissez à 100% si votre site reçoit moins de ~5 000 hits IA/jour.', 'rankit-agent-ready'); ?>
+                            <?php esc_html_e('On sites with very high AI traffic, logging only a fraction of hits reduces database load while preserving statistical trends. Keep 100% sampling if your site receives fewer than ~5,000 AI hits/day.', 'rankit-agent-ready'); ?>
                         </p>
                     </td>
                 </tr>
                 <tr>
-                    <th scope="row"><?php esc_html_e('Détection IP via proxy', 'rankit-agent-ready'); ?></th>
+                    <th scope="row"><?php esc_html_e('IP detection behind a proxy', 'rankit-agent-ready'); ?></th>
                     <td>
                         <label>
                             <input type="checkbox" name="<?php echo esc_attr(RANKAGRE_OPTION_KEY); ?>[trust_proxy_ip]" value="1" <?php checked($settings['trust_proxy_ip'] ?? 0, 1); ?>>
-                            <?php esc_html_e('Mon site est derrière Cloudflare ou un reverse proxy', 'rankit-agent-ready'); ?>
+                            <?php esc_html_e('My site is behind Cloudflare or a reverse proxy', 'rankit-agent-ready'); ?>
                         </label>
                         <p class="description">
-                            <?php esc_html_e('Cochez si votre site passe par Cloudflare, nginx, Varnish ou tout autre reverse proxy. Le plugin lira alors l\'IP réelle du visiteur via les headers CF-Connecting-IP ou X-Forwarded-For pour appliquer le rate limiting correctement (60 hits/min par IP réelle, et non par IP du proxy).', 'rankit-agent-ready'); ?>
+                            <?php esc_html_e('Check this if your site goes through Cloudflare, nginx, Varnish or any other reverse proxy. The plugin will then read the visitor\'s real IP from the CF-Connecting-IP or X-Forwarded-For headers to apply rate limiting correctly (60 hits/min per real IP, not per proxy IP).', 'rankit-agent-ready'); ?>
                         </p>
                         <p class="description" style="margin-top:8px;color:#92400e">
-                            <strong><?php esc_html_e('Important :', 'rankit-agent-ready'); ?></strong>
-                            <?php esc_html_e('Activer cette option si vous n\'êtes PAS derrière un proxy permettrait à un attaquant de falsifier son IP via le header X-Forwarded-For pour contourner le rate limiting. Si en doute, laissez décoché.', 'rankit-agent-ready'); ?>
+                            <strong><?php esc_html_e('Important:', 'rankit-agent-ready'); ?></strong>
+                            <?php esc_html_e('Enabling this option if you are NOT behind a proxy would let an attacker spoof their IP via the X-Forwarded-For header to bypass rate limiting. If in doubt, leave it unchecked.', 'rankit-agent-ready'); ?>
                         </p>
                     </td>
                 </tr>
@@ -7077,7 +7102,7 @@ Content-Signal: ai-train=<?php echo esc_html($cs_preview_ai_train); ?>, search=<
             <?php /* v0.9.142 : Observatoire communautaire (squelette, opt-in)
                     v0.9.150 : Activation réelle (envoi HTTP fonctionnel) */ ?>
             <h2 class="title" style="margin-top:32px">
-                <?php esc_html_e('Observatoire communautaire', 'rankit-agent-ready'); ?>
+                <?php esc_html_e('Community Observatory', 'rankit-agent-ready'); ?>
                 <?php
                 // v0.9.150 : badge dynamique selon le statut de la dernière transmission
                 $last_send = get_option('rankagre_community_last_send', null);
@@ -7085,21 +7110,21 @@ Content-Signal: ai-train=<?php echo esc_html($cs_preview_ai_train); ?>, search=<
                 if ($community_active && is_array($last_send) && ($last_send['status'] ?? 0) === 204) :
                     ?>
                     <span style="display:inline-block;margin-left:8px;padding:2px 8px;background:#dcfce7;color:#166534;border-radius:4px;font-size:11px;font-weight:600;vertical-align:middle">
-                        <?php esc_html_e('Actif', 'rankit-agent-ready'); ?>
+                        <?php esc_html_e('Active', 'rankit-agent-ready'); ?>
                     </span>
                 <?php elseif ($community_active) : ?>
                     <span style="display:inline-block;margin-left:8px;padding:2px 8px;background:#dbeafe;color:#1e40af;border-radius:4px;font-size:11px;font-weight:600;vertical-align:middle">
-                        <?php esc_html_e('Opt-in activé', 'rankit-agent-ready'); ?>
+                        <?php esc_html_e('Opt-in enabled', 'rankit-agent-ready'); ?>
                     </span>
                 <?php else : ?>
                     <span style="display:inline-block;margin-left:8px;padding:2px 8px;background:#e5e7eb;color:#374151;border-radius:4px;font-size:11px;font-weight:600;vertical-align:middle">
-                        <?php esc_html_e('Désactivé', 'rankit-agent-ready'); ?>
+                        <?php esc_html_e('Disabled', 'rankit-agent-ready'); ?>
                     </span>
                 <?php endif; ?>
             </h2>
             <div class="rankagre-callout" style="background:#eff6ff;border-left:3px solid #3b82f6;padding:12px 16px;margin:12px 0 18px;max-width:760px">
                 <p style="margin:0 0 8px;font-size:13px">
-                    <?php esc_html_e('Aidez à construire le premier observatoire indépendant de l\'adoption agent-ready par les bots IA. En activant cette option, votre site enverra une fois par semaine des statistiques 100 % anonymes vers wp-agent-ready.com, qui agrège les données de toute la communauté et publie un dashboard public.', 'rankit-agent-ready'); ?>
+                    <?php esc_html_e('Help build the first independent observatory of agent-ready adoption by AI bots. When you enable this option, your site will send 100% anonymous statistics once a week to wp-agent-ready.com, which aggregates data from the whole community and publishes a public dashboard.', 'rankit-agent-ready'); ?>
                 </p>
                 <?php
                 /* v0.9.150 : statut du dernier envoi (si déjà eu lieu) */
@@ -7110,28 +7135,28 @@ Content-Signal: ai-train=<?php echo esc_html($cs_preview_ai_train); ?>, search=<
                     $error     = (string) ($last_send['error'] ?? '');
                     $time_ago  = human_time_diff($ts, current_time('U', true));
                     if ($status === 204) {
-                        $status_label = '✓ ' . esc_html__('Dernier envoi réussi', 'rankit-agent-ready');
+                        $status_label = '✓ ' . esc_html__('Last successful send', 'rankit-agent-ready');
                         $color = '#16a34a';
                     } elseif ($status === 429) {
-                        $status_label = '⏱ ' . esc_html__('Rate-limit (1 envoi/6 jours, normal)', 'rankit-agent-ready');
+                        $status_label = '⏱ ' . esc_html__('Rate-limited (1 send every 6 days, normal)', 'rankit-agent-ready');
                         $color = '#0284c7';
                     } elseif ($status === 0) {
-                        $status_label = '✗ ' . esc_html__('Erreur réseau', 'rankit-agent-ready');
+                        $status_label = '✗ ' . esc_html__('Network error', 'rankit-agent-ready');
                         $color = '#dc2626';
                     } else {
                         /* translators: %d: HTTP status code (4xx, 5xx) */
-                        $status_label = '✗ ' . esc_html(sprintf(__('Erreur HTTP %d', 'rankit-agent-ready'), $status));
+                        $status_label = '✗ ' . esc_html(sprintf(__('HTTP error %d', 'rankit-agent-ready'), $status));
                         $color = '#dc2626';
                     }
                     ?>
                     <p style="margin:0;font-size:12px;color:#475569">
-                        <strong><?php esc_html_e('Statut :', 'rankit-agent-ready'); ?></strong>
+                        <strong><?php esc_html_e('Status:', 'rankit-agent-ready'); ?></strong>
                         <span style="color:<?php echo esc_attr($color); ?>"><?php echo wp_kses_post($status_label); ?></span>
                         ·
                         <?php /* translators: %s: time elapsed since last send (e.g. "2 hours") */
-                        echo esc_html(sprintf(__('il y a %s', 'rankit-agent-ready'), $time_ago)); ?>
+                        echo esc_html(sprintf(__('%s ago', 'rankit-agent-ready'), $time_ago)); ?>
                         <?php if ($bytes > 0) : ?>
-                            · <?php /* translators: %d: dynamic value injected at runtime */ echo esc_html(sprintf(__('%d octets envoyés', 'rankit-agent-ready'), $bytes)); ?>
+                            · <?php /* translators: %d: dynamic value injected at runtime */ echo esc_html(sprintf(__('%d bytes sent', 'rankit-agent-ready'), $bytes)); ?>
                         <?php endif; ?>
                         <?php if ($error !== '' && $status !== 204 && $status !== 429) : ?>
                             <br><span style="font-size:11px;color:#7c2d12;font-family:monospace"><?php echo esc_html($error); ?></span>
@@ -7139,15 +7164,15 @@ Content-Signal: ai-train=<?php echo esc_html($cs_preview_ai_train); ?>, search=<
                     </p>
                 <?php else : ?>
                     <p style="margin:0;font-size:12px;color:#475569">
-                        <strong><?php esc_html_e('Statut :', 'rankit-agent-ready'); ?></strong>
-                        <?php esc_html_e('Aucun envoi pour l\'instant. Le cron hebdomadaire transmettra les données chaque dimanche à 03h UTC. Vous pouvez tester l\'envoi manuellement ci-dessous.', 'rankit-agent-ready'); ?>
+                        <strong><?php esc_html_e('Status:', 'rankit-agent-ready'); ?></strong>
+                        <?php esc_html_e('Nothing sent yet. The weekly cron will send the data every Sunday at 3:00 UTC. You can test sending manually below.', 'rankit-agent-ready'); ?>
                     </p>
                 <?php endif; ?>
             </div>
 
             <table class="form-table" role="presentation">
                 <tr>
-                    <th scope="row"><?php esc_html_e('Partager des statistiques anonymes', 'rankit-agent-ready'); ?></th>
+                    <th scope="row"><?php esc_html_e('Share anonymous statistics', 'rankit-agent-ready'); ?></th>
                     <td>
                         <?php
                         /* v0.9.986 : la checkbox de contribution est maintenant rendue
@@ -7161,16 +7186,16 @@ Content-Signal: ai-train=<?php echo esc_html($cs_preview_ai_train); ?>, search=<
                         <?php if ($community_on) : ?>
                             <p style="margin:0 0 8px;font-size:13px;color:#16a34a;font-weight:500">
                                 <span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#16a34a;vertical-align:middle;margin-right:6px"></span>
-                                <?php esc_html_e('Partage actif. Votre site contribue à l\'observatoire.', 'rankit-agent-ready'); ?>
+                                <?php esc_html_e('Sharing active. Your site contributes to the Observatory.', 'rankit-agent-ready'); ?>
                             </p>
                             <p class="description" style="margin:0 0 12px;max-width:680px">
                                 <?php
                                 /* Lien hash vers l'onglet Observatoire (le JS data-rankagre-tab gère le switch) */
                                 printf(
                                     /* translators: %s: link to observatory tab */
-                                    esc_html__('Découvrez les comparaisons avec la communauté : %s', 'rankit-agent-ready'),
+                                    esc_html__('See how you compare with the community: %s', 'rankit-agent-ready'),
                                     '<a href="#observatory" data-rankagre-goto-tab="observatory">' .
-                                    esc_html__('ouvrir l\'onglet Observatoire', 'rankit-agent-ready') .
+                                    esc_html__('open the Observatory tab', 'rankit-agent-ready') .
                                     ' →</a>'
                                 );
                                 ?>
@@ -7178,22 +7203,22 @@ Content-Signal: ai-train=<?php echo esc_html($cs_preview_ai_train); ?>, search=<
                         <?php elseif (!$tracking_active) : ?>
                             <p style="margin:0 0 8px;font-size:13px;color:#b26200;font-weight:500">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-                                <?php esc_html_e('Partage indisponible : activez d\'abord le suivi local des bots IA.', 'rankit-agent-ready'); ?>
+                                <?php esc_html_e('Sharing unavailable: first enable local AI bot tracking.', 'rankit-agent-ready'); ?>
                             </p>
                             <p class="description" style="margin:0 0 12px;max-width:680px">
-                                <?php esc_html_e('Le suivi local est ce qui compte les visites des bots IA sur votre site. Sans lui, votre contribution serait vide. Activez-le dans la section « Activité IA » ci-dessus.', 'rankit-agent-ready'); ?>
+                                <?php esc_html_e('Local tracking is what counts AI bot visits on your site. Without it, your contribution would be empty. Enable it in the “AI activity” section above.', 'rankit-agent-ready'); ?>
                             </p>
                         <?php else : ?>
                             <p style="margin:0 0 8px;font-size:13px;color:#50575e">
-                                <?php esc_html_e('Partage inactif. Vous loggez les bots localement mais vous ne contribuez pas (encore) à l\'observatoire communautaire.', 'rankit-agent-ready'); ?>
+                                <?php esc_html_e('Sharing inactive. You log bots locally but you do not (yet) contribute to the community Observatory.', 'rankit-agent-ready'); ?>
                             </p>
                             <p class="description" style="margin:0 0 12px;max-width:680px">
                                 <?php
                                 printf(
                                     /* translators: %s: link to enable in observatory tab */
-                                    esc_html__('Pour contribuer : cochez « Et partager anonymement » dans la section Activité IA ci-dessus, ou %s.', 'rankit-agent-ready'),
+                                    esc_html__('To contribute: check “And share anonymously” in the AI activity section above, or %s.', 'rankit-agent-ready'),
                                     '<a href="#observatory" data-rankagre-goto-tab="observatory">' .
-                                    esc_html__('découvrez d\'abord l\'observatoire', 'rankit-agent-ready') .
+                                    esc_html__('discover the Observatory first', 'rankit-agent-ready') .
                                     ' →</a>'
                                 );
                                 ?>
@@ -7201,34 +7226,34 @@ Content-Signal: ai-train=<?php echo esc_html($cs_preview_ai_train); ?>, search=<
                         <?php endif; ?>
 
                         <p class="description" style="margin:6px 0 4px;max-width:680px">
-                            <?php esc_html_e('Données envoyées : nombre de hits par bot IA (ChatGPT, Claude, Perplexity, etc.) sur chaque type de ressource (llms.txt, .md, api-catalog.json, homepage). Agrégées par semaine.', 'rankit-agent-ready'); ?>
+                            <?php esc_html_e('Data sent: number of hits per AI bot (ChatGPT, Claude, Perplexity, etc.) for each resource type (llms.txt, .md, api-catalog.json, homepage). Aggregated weekly.', 'rankit-agent-ready'); ?>
                         </p>
                         <p class="description" style="margin-top:6px;max-width:680px;color:#16a34a;font-weight:500">
-                            <?php esc_html_e('Données JAMAIS envoyées : URLs, chemins de page, titres, contenu, IPs, données utilisateurs, identifiants du site.', 'rankit-agent-ready'); ?>
+                            <?php esc_html_e('Data NEVER sent: URLs, page paths, titles, content, IPs, user data, site identifiers.', 'rankit-agent-ready'); ?>
                         </p>
                         <p class="description" style="margin-top:6px;max-width:680px;font-size:11px">
-                            <?php esc_html_e('Identifiant site : code aléatoire généré une fois, sans lien avec l\'adresse ni les clés du site. Il sert uniquement à éviter les doublons côté observatoire, pas à identifier le site.', 'rankit-agent-ready'); ?>
+                            <?php esc_html_e('Site identifier: a random code generated once, unrelated to the site\'s address or keys. It is only used to avoid duplicates on the observatory side, not to identify the site.', 'rankit-agent-ready'); ?>
                         </p>
                     </td>
                 </tr>
                 <tr>
-                    <th scope="row"><?php esc_html_e('Catégorie du site (optionnel)', 'rankit-agent-ready'); ?></th>
+                    <th scope="row"><?php esc_html_e('Site category (optional)', 'rankit-agent-ready'); ?></th>
                     <td>
                         <select name="<?php echo esc_attr(RANKAGRE_OPTION_KEY); ?>[community_category_hint]" style="max-width:280px">
                             <?php
                             $cat_current = (string) ($settings['community_category_hint'] ?? '');
                             $cat_options = [
-                                ''            => __('— Ne pas préciser —', 'rankit-agent-ready'),
-                                'restaurant'  => __('Restaurant / Hôtellerie', 'rankit-agent-ready'),
-                                'blog'        => __('Blog personnel / éditorial', 'rankit-agent-ready'),
-                                'ecommerce'   => __('E-commerce / Boutique', 'rankit-agent-ready'),
-                                'corporate'   => __('Site corporate / entreprise', 'rankit-agent-ready'),
-                                'media'       => __('Média / Presse', 'rankit-agent-ready'),
+                                ''            => __('— Do not specify —', 'rankit-agent-ready'),
+                                'restaurant'  => __('Restaurant / Hospitality', 'rankit-agent-ready'),
+                                'blog'        => __('Personal / editorial blog', 'rankit-agent-ready'),
+                                'ecommerce'   => __('E-commerce / Shop', 'rankit-agent-ready'),
+                                'corporate'   => __('Corporate / business site', 'rankit-agent-ready'),
+                                'media'       => __('Media / Press', 'rankit-agent-ready'),
                                 'portfolio'   => __('Portfolio / Freelance', 'rankit-agent-ready'),
-                                'association' => __('Association / ONG', 'rankit-agent-ready'),
-                                'gov'         => __('Gouvernement / Public', 'rankit-agent-ready'),
-                                'edu'         => __('Éducation / Recherche', 'rankit-agent-ready'),
-                                'other'       => __('Autre', 'rankit-agent-ready'),
+                                'association' => __('Nonprofit / NGO', 'rankit-agent-ready'),
+                                'gov'         => __('Government / Public sector', 'rankit-agent-ready'),
+                                'edu'         => __('Education / Research', 'rankit-agent-ready'),
+                                'other'       => __('Other', 'rankit-agent-ready'),
                             ];
                             foreach ($cat_options as $val => $label) :
                                 ?>
@@ -7236,13 +7261,13 @@ Content-Signal: ai-train=<?php echo esc_html($cs_preview_ai_train); ?>, search=<
                             <?php endforeach; ?>
                         </select>
                         <p class="description" style="margin-top:8px;max-width:680px">
-                            <?php esc_html_e('Permet à l\'observatoire d\'agréger les statistiques par type de site (les restaurants vs les blogs vs les e-commerce n\'ont pas les mêmes patterns de crawl). Aucune donnée nominative.', 'rankit-agent-ready'); ?>
+                            <?php esc_html_e('Lets the Observatory aggregate statistics by site type (restaurants, blogs and e-commerce sites do not have the same crawl patterns). No personal data.', 'rankit-agent-ready'); ?>
                         </p>
                     </td>
                 </tr>
                 <?php if ($community_active) : ?>
                 <tr>
-                    <th scope="row"><?php esc_html_e('Test d\'envoi', 'rankit-agent-ready'); ?></th>
+                    <th scope="row"><?php esc_html_e('Test send', 'rankit-agent-ready'); ?></th>
                     <td>
                         <?php /* v0.9.150 : bouton de test manuel pour déclencher
                                 un envoi immédiat (utile pour debug et premier
@@ -7250,62 +7275,62 @@ Content-Signal: ai-train=<?php echo esc_html($cs_preview_ai_train); ?>, search=<
                                 hebdomadaire qui ne s'exécute que le dimanche). */ ?>
                         <a href="<?php echo esc_url(wp_nonce_url(admin_url('admin.php?page=rankit-agent-ready&action=rankagre_community_test_send'), 'rankagre_community_test_send')); ?>"
                            class="button button-secondary">
-                            <?php esc_html_e('Envoyer maintenant (test)', 'rankit-agent-ready'); ?>
+                            <?php esc_html_e('Send now (test)', 'rankit-agent-ready'); ?>
                         </a>
                         <p class="description" style="margin-top:8px;max-width:680px">
-                            <?php esc_html_e('Force un envoi immédiat sans attendre le cron hebdomadaire. Le statut s\'affichera dans le bandeau bleu ci-dessus après le clic. Attention : le serveur applique un rate-limit de 6 jours entre 2 envois du même site. Un 2e clic dans la journée retournera HTTP 429 (normal).', 'rankit-agent-ready'); ?>
+                            <?php esc_html_e('Forces an immediate send without waiting for the weekly cron. The status will appear in the blue banner above after you click. Note: the server enforces a 6-day rate limit between 2 sends from the same site. A second click on the same day will return HTTP 429 (normal).', 'rankit-agent-ready'); ?>
                         </p>
                     </td>
                 </tr>
                 <?php endif; ?>
             </table>
 
-            <h2 class="title" style="margin-top:32px"><?php esc_html_e('Crédits du plugin', 'rankit-agent-ready'); ?></h2>
+            <h2 class="title" style="margin-top:32px"><?php esc_html_e('Plugin credits', 'rankit-agent-ready'); ?></h2>
             <p class="description" style="margin-bottom:14px;max-width:760px">
-                <?php esc_html_e('Options optionnelles pour ajouter une mention discrète signalant que votre site utilise Rankit Agent Ready. Conformes aux guidelines WordPress.org : décochées par défaut, à activer manuellement si vous souhaitez soutenir le plugin.', 'rankit-agent-ready'); ?>
+                <?php esc_html_e('Optional settings to add a discreet mention that your site uses WP Agent Ready. Compliant with WordPress.org guidelines: unchecked by default; enable them manually if you want to support the plugin.', 'rankit-agent-ready'); ?>
             </p>
 
             <table class="form-table" role="presentation">
                 <?php $rankagre_branding_now = get_option(\RankitAgentReady\RANKAGRE_SUMMARIZE_OPTION_KEY, []); $rankagre_branding_now = is_array($rankagre_branding_now) ? !empty($rankagre_branding_now['show_branding']) : false; ?>
                 <tr>
-                    <th scope="row"><?php esc_html_e('Mention du widget de partage', 'rankit-agent-ready'); ?></th>
+                    <th scope="row"><?php esc_html_e('Share widget credit', 'rankit-agent-ready'); ?></th>
                     <td>
                         <input type="hidden" name="<?php echo esc_attr(RANKAGRE_OPTION_KEY); ?>[branding_link]" value="0">
                         <label>
                             <input type="checkbox" name="<?php echo esc_attr(RANKAGRE_OPTION_KEY); ?>[branding_link]" value="1" <?php checked($rankagre_branding_now); ?>>
-                            <?php esc_html_e('Afficher la mention « Propulsé par Rankit Agent Ready » sous le widget de partage', 'rankit-agent-ready'); ?>
+                            <?php esc_html_e('Show the "Powered by Rankit Agent Ready" credit under the sharing widget', 'rankit-agent-ready'); ?>
                         </label>
-                        <p class="description"><?php esc_html_e('Décochée par défaut : rien n\'est ajouté à votre site sans votre accord. Cochée, une mention discrète avec un lien vers wp-agent-ready.com s\'affiche à côté du widget « Résumer avec une IA ».', 'rankit-agent-ready'); ?></p>
+                        <p class="description"><?php esc_html_e('Unchecked by default: nothing is added to your site without your consent. When checked, a discreet credit with a link to wp-agent-ready.com appears next to the "Summarize with AI" widget.', 'rankit-agent-ready'); ?></p>
                     </td>
                 </tr>
                 <tr>
-                    <th scope="row"><?php esc_html_e('Commentaire HTML invisible', 'rankit-agent-ready'); ?></th>
+                    <th scope="row"><?php esc_html_e('Invisible HTML comment', 'rankit-agent-ready'); ?></th>
                     <td>
                         <label>
                             <input type="checkbox" name="<?php echo esc_attr(RANKAGRE_OPTION_KEY); ?>[credit_html_comment]" value="1" <?php checked($settings['credit_html_comment'] ?? 0, 1); ?>>
-                            <?php esc_html_e('Ajouter un commentaire HTML invisible dans le <head> du site', 'rankit-agent-ready'); ?>
+                            <?php esc_html_e('Add an invisible HTML comment in the site\'s <head>', 'rankit-agent-ready'); ?>
                         </label>
                         <p class="description">
-                            <?php esc_html_e('Un simple commentaire HTML, totalement invisible pour les visiteurs humains. Aucun impact visuel, aucun changement de design.', 'rankit-agent-ready'); ?>
+                            <?php esc_html_e('A simple HTML comment, completely invisible to human visitors. No visual impact, no design change.', 'rankit-agent-ready'); ?>
                         </p>
                         <p class="description" style="margin-top:8px">
-                            <?php esc_html_e('Aperçu de ce qui sera ajouté :', 'rankit-agent-ready'); ?>
+                            <?php esc_html_e('Preview of what will be added:', 'rankit-agent-ready'); ?>
                         </p>
                         <pre style="background:#f6f7f7;border:1px solid #dcdcde;border-radius:4px;padding:8px 10px;font-size:11px;color:#50575e;margin:4px 0 0;display:inline-block"><code>&lt;!-- Markdown negotiated by Rankit Agent Ready · https://wp-agent-ready.com --&gt;</code></pre>
                     </td>
                 </tr>
                 <tr>
-                    <th scope="row"><?php esc_html_e('Mention dans les .md servis aux IA', 'rankit-agent-ready'); ?></th>
+                    <th scope="row"><?php esc_html_e('Mention in .md files served to AI', 'rankit-agent-ready'); ?></th>
                     <td>
                         <label>
                             <input type="checkbox" name="<?php echo esc_attr(RANKAGRE_OPTION_KEY); ?>[credit_md_footer]" value="1" <?php checked($settings['credit_md_footer'] ?? 0, 1); ?>>
-                            <?php esc_html_e('Ajouter un crédit en bas du Markdown servi aux agents IA', 'rankit-agent-ready'); ?>
+                            <?php esc_html_e('Add a credit at the bottom of the Markdown served to AI agents', 'rankit-agent-ready'); ?>
                         </label>
                         <p class="description">
-                            <?php esc_html_e('Une ligne de signature en fin de fichier Markdown, séparée par un trait horizontal. Visible uniquement par les crawlers IA qui parsent le Markdown (ClaudeBot, GPTBot, PerplexityBot). Aucun impact pour les visiteurs humains qui reçoivent du HTML.', 'rankit-agent-ready'); ?>
+                            <?php esc_html_e('A signature line at the end of the Markdown file, separated by a horizontal rule. Visible only to AI crawlers that parse the Markdown (ClaudeBot, GPTBot, PerplexityBot). No impact on human visitors, who receive HTML.', 'rankit-agent-ready'); ?>
                         </p>
                         <p class="description" style="margin-top:8px">
-                            <?php esc_html_e('Aperçu de ce qui sera ajouté en bas du .md :', 'rankit-agent-ready'); ?>
+                            <?php esc_html_e('Preview of what will be added at the bottom of the .md file:', 'rankit-agent-ready'); ?>
                         </p>
                         <pre style="background:#f6f7f7;border:1px solid #dcdcde;border-radius:4px;padding:8px 10px;font-size:11px;color:#50575e;margin:4px 0 0;display:inline-block"><code>---
 Servi par Rankit Agent Ready (https://wp-agent-ready.com)</code></pre>
@@ -7325,34 +7350,34 @@ Servi par Rankit Agent Ready (https://wp-agent-ready.com)</code></pre>
                      du plugin) plutôt que Découverte IA (qui concerne les
                      formats d'exposition aux moteurs IA). -->
                 <tr id="rankagre-uninstall-section">
-                    <th scope="row" style="border-top:2px solid #dcdcde;padding-top:24px"><?php esc_html_e('Désinstallation', 'rankit-agent-ready'); ?></th>
+                    <th scope="row" style="border-top:2px solid #dcdcde;padding-top:24px"><?php esc_html_e('Uninstall', 'rankit-agent-ready'); ?></th>
                     <td style="border-top:2px solid #dcdcde;padding-top:24px">
                         <label>
                             <input type="checkbox" name="<?php echo esc_attr(RANKAGRE_OPTION_KEY); ?>[delete_data_on_uninstall]" value="1" <?php checked($settings['delete_data_on_uninstall'] ?? 0, 1); ?>>
-                            <strong><?php esc_html_e('Supprimer toutes les données du plugin lors de la désinstallation', 'rankit-agent-ready'); ?></strong>
+                            <strong><?php esc_html_e('Delete all plugin data on uninstall', 'rankit-agent-ready'); ?></strong>
                         </label>
                         <p class="description" style="margin-top:8px">
-                            <?php esc_html_e('Si activé, la suppression du plugin via la page Extensions effacera définitivement :', 'rankit-agent-ready'); ?>
+                            <?php esc_html_e('If enabled, deleting the plugin from the Plugins page will permanently erase:', 'rankit-agent-ready'); ?>
                         </p>
                         <ul style="margin:6px 0 0 24px;font-size:13px;color:#50575e;list-style:disc">
-                            <li><?php esc_html_e('La table analytics (hits IA loggés) et tous les compteurs', 'rankit-agent-ready'); ?></li>
-                            <li><?php esc_html_e('Toutes les options du plugin (configuration, état du wizard, marqueurs de migration)', 'rankit-agent-ready'); ?></li>
-                            <li><?php esc_html_e('Tous les fichiers .md générés dans wp-content/uploads/rankit-agent-ready/ (jumeaux Markdown des articles dans le sous-dossier posts/, archives auteurs/catégories/tags, homepage, feed)', 'rankit-agent-ready'); ?></li>
-                            <li><?php esc_html_e('Le bloc .htaccess injecté', 'rankit-agent-ready'); ?></li>
-                            <li><?php esc_html_e('Le cron quotidien de purge des données analytics', 'rankit-agent-ready'); ?></li>
+                            <li><?php esc_html_e('The analytics table (logged AI hits) and all counters', 'rankit-agent-ready'); ?></li>
+                            <li><?php esc_html_e('All plugin options (configuration, wizard state, migration markers)', 'rankit-agent-ready'); ?></li>
+                            <li><?php esc_html_e('All .md files generated in wp-content/uploads/rankit-agent-ready/ (Markdown twins of posts in the posts/ subfolder, author/category/tag archives, homepage, feed)', 'rankit-agent-ready'); ?></li>
+                            <li><?php esc_html_e('The injected .htaccess block', 'rankit-agent-ready'); ?></li>
+                            <li><?php esc_html_e('The daily analytics data purge cron', 'rankit-agent-ready'); ?></li>
                         </ul>
                         <p class="description" style="margin-top:10px">
-                            <?php esc_html_e('Désactivé par défaut (recommandé) : la désinstallation préserve les données pour permettre une réinstallation sans perte de configuration. Cohérent avec le comportement WordPress standard. À activer pour conformité RGPD (droit à l\'effacement) ou désinstallation définitive.', 'rankit-agent-ready'); ?>
+                            <?php esc_html_e('Disabled by default (recommended): uninstalling keeps the data so you can reinstall without losing your configuration. Consistent with standard WordPress behavior. Enable it for GDPR compliance (right to erasure) or a permanent uninstall.', 'rankit-agent-ready'); ?>
                         </p>
                         <p class="description" style="margin-top:6px;color:#996800">
-                            <strong><?php esc_html_e('Note :', 'rankit-agent-ready'); ?></strong>
-                            <?php esc_html_e('cette option ne déclenche RIEN tant que vous gardez le plugin installé. Elle n\'est lue que par uninstall.php au moment précis où vous cliquez « Supprimer » sur la page Extensions de WordPress.', 'rankit-agent-ready'); ?>
+                            <strong><?php esc_html_e('Note:', 'rankit-agent-ready'); ?></strong>
+                            <?php esc_html_e('this option does NOTHING as long as the plugin stays installed. It is only read by uninstall.php at the exact moment you click “Delete” on the WordPress Plugins page.', 'rankit-agent-ready'); ?>
                         </p>
                     </td>
                 </tr>
             </table>
 
-            <?php submit_button(__('Enregistrer la configuration', 'rankit-agent-ready')); ?>
+            <?php submit_button(__('Save configuration', 'rankit-agent-ready')); ?>
 
             </div><!-- /panel config -->
 
@@ -7362,18 +7387,18 @@ Servi par Rankit Agent Ready (https://wp-agent-ready.com)</code></pre>
             <div class="rankagre-tab-panel" data-rankagre-panel="cache" style="display:none;padding-top:20px">
 
             <!-- Section : Génération statique -->
-            <h2 class="title"><?php esc_html_e('Génération statique des fichiers .md', 'rankit-agent-ready'); ?></h2>
-            <p class="description"><?php esc_html_e('Pré-génération des jumeaux Markdown sur disque pour court-circuiter les plugins de cache HTML. Indispensable avec WP Fastest Cache, WP Rocket ou LiteSpeed.', 'rankit-agent-ready'); ?></p>
+            <h2 class="title"><?php esc_html_e('Static generation of .md files', 'rankit-agent-ready'); ?></h2>
+            <p class="description"><?php esc_html_e('Pre-generates Markdown twins on disk to bypass HTML cache plugins. Essential with WP Fastest Cache, WP Rocket or LiteSpeed.', 'rankit-agent-ready'); ?></p>
 
             <table class="form-table" role="presentation">
                 <tr>
-                    <th scope="row"><?php esc_html_e('Stratégie 3 (hybride)', 'rankit-agent-ready'); ?></th>
+                    <th scope="row"><?php esc_html_e('Strategy 3 (hybrid)', 'rankit-agent-ready'); ?></th>
                     <td>
                         <label>
                             <input type="checkbox" name="<?php echo esc_attr(RANKAGRE_OPTION_KEY); ?>[static_generation]" value="1" <?php checked($settings['static_generation'], 1); ?>>
-                            <?php esc_html_e('Générer un fichier .md jumeau à chaque enregistrement d\'article', 'rankit-agent-ready'); ?>
+                            <?php esc_html_e('Generate a .md twin file every time a post is saved', 'rankit-agent-ready'); ?>
                         </label>
-                        <p class="description"><?php esc_html_e('Le fichier .md jumeau permet à Apache de servir directement le markdown sans passer par PHP — décharge le serveur quand un crawler IA visite. Si désactivé, le plugin sert à la volée à chaque hit (charge PHP).', 'rankit-agent-ready'); ?></p>
+                        <p class="description"><?php esc_html_e('The .md twin file lets Apache serve the Markdown directly without going through PHP — reducing server load when an AI crawler visits. If disabled, the plugin generates it on the fly for every hit (PHP load).', 'rankit-agent-ready'); ?></p>
 
                         <?php
                         /* v0.9.120 : compteur filtré par post_type + libellé adaptatif.
@@ -7396,20 +7421,20 @@ Servi par Rankit Agent Ready (https://wp-agent-ready.com)</code></pre>
                         $has_page = in_array('page', $allowed_types, true);
                         $only_known = !array_diff($allowed_types, ['post', 'page']);
                         if ($only_known && $has_post && $has_page) {
-                            $count_label_singular_plural = _n('article et page', 'articles et pages', max($expected_count, 2), 'rankit-agent-ready');
+                            $count_label_singular_plural = _n('post and page', 'posts and pages', max($expected_count, 2), 'rankit-agent-ready');
                         } elseif ($only_known && $has_post) {
-                            $count_label_singular_plural = _n('article', 'articles', max($expected_count, 2), 'rankit-agent-ready');
+                            $count_label_singular_plural = _n('post', 'posts', max($expected_count, 2), 'rankit-agent-ready');
                         } elseif ($only_known && $has_page) {
                             $count_label_singular_plural = _n('page', 'pages', max($expected_count, 2), 'rankit-agent-ready');
                         } else {
-                            $count_label_singular_plural = _n('publication', 'publications', max($expected_count, 2), 'rankit-agent-ready');
+                            $count_label_singular_plural = _n('item', 'items', max($expected_count, 2), 'rankit-agent-ready');
                         }
                         ?>
                         <p style="margin-top:14px">
                             <strong><?php
                                 printf(
                                     /* translators: 1: nombre de .md générés, 2: nombre attendu, 3: type de contenu (articles/pages/etc.) */
-                                    esc_html__('%1$d / %2$d %3$s ont leur fichier .md généré.', 'rankit-agent-ready'),
+                                    esc_html__('%1$d / %2$d %3$s have their .md file generated.', 'rankit-agent-ready'),
                                     (int) $count_md,
                                     (int) $expected_count,
                                     esc_html($count_label_singular_plural)
@@ -7417,20 +7442,56 @@ Servi par Rankit Agent Ready (https://wp-agent-ready.com)</code></pre>
                             ?></strong>
                         </p>
 
+                        <?php
+                        /* 1.1.0 : dire pourquoi des contenus n'ont pas leur fichier. */
+                        $rankagre_md_skips = function_exists(__NAMESPACE__ . '\\rankagre_md_skip_items_for_display') ? rankagre_md_skip_items_for_display() : [];
+                        if ($rankagre_md_skips) : ?>
+                            <details id="rankagre-md-skips" style="margin-top:10px;max-width:680px;background:#fff8e5;border:1px solid #dba617;border-radius:6px;padding:10px 14px" open>
+                                <summary style="cursor:pointer"><strong><?php
+                                    /* translators: %d: number of contents */
+                                    printf(esc_html__('Contents left without a .md file by the last regeneration: %d', 'rankit-agent-ready'), count($rankagre_md_skips));
+                                ?></strong></summary>
+                                <ul style="margin:10px 0 4px 18px;list-style:disc">
+                                    <?php foreach (array_slice($rankagre_md_skips, 0, 50) as $rankagre_md_skip) :
+                                        $rankagre_skip_title = get_the_title($rankagre_md_skip['post']);
+                                        if ($rankagre_skip_title === '') $rankagre_skip_title = '#' . $rankagre_md_skip['post']->ID;
+                                        $rankagre_skip_edit = get_edit_post_link($rankagre_md_skip['post']->ID, 'raw');
+                                        ?>
+                                        <li>
+                                            <?php if ($rankagre_skip_edit) : ?>
+                                                <a href="<?php echo esc_url($rankagre_skip_edit); ?>"><?php echo esc_html($rankagre_skip_title); ?></a>
+                                            <?php else : ?>
+                                                <?php echo esc_html($rankagre_skip_title); ?>
+                                            <?php endif; ?>
+                                            : <?php echo esc_html($rankagre_md_skip['reason']); ?>
+                                        </li>
+                                    <?php endforeach; ?>
+                                </ul>
+                                <?php if (count($rankagre_md_skips) > 50) : ?>
+                                    <p class="description"><?php
+                                        /* translators: %d: number of contents not listed */
+                                        printf(esc_html__('…and %d more.', 'rankit-agent-ready'), count($rankagre_md_skips) - 50);
+                                    ?></p>
+                                <?php endif; ?>
+                            </details>
+                        <?php elseif ($count_md < $expected_count) : ?>
+                            <p class="description" style="margin-top:6px"><?php esc_html_e('Some files are missing. Run the regeneration below: it creates them, and lists here any content it could not process, with the reason.', 'rankit-agent-ready'); ?></p>
+                        <?php endif; ?>
+
                         <!-- Génération progressive par lots (non-bloquante) -->
                         <div id="rankagre-batch-runner" style="margin-top:14px;background:#f6f7f7;border:1px solid #c3c4c7;border-radius:6px;padding:14px;max-width:680px">
                             <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
                                 <button type="button" class="button button-primary" id="rankagre-batch-start" data-total="<?php echo esc_attr((int) $expected_count); ?>">
-                                    <?php esc_html_e('Régénérer les .md (par lots de 10)', 'rankit-agent-ready'); ?>
+                                    <?php esc_html_e('Regenerate .md files (in batches of 10)', 'rankit-agent-ready'); ?>
                                 </button>
                                 <button type="button" class="button" id="rankagre-batch-stop" disabled>
-                                    <?php esc_html_e('Arrêter', 'rankit-agent-ready'); ?>
+                                    <?php esc_html_e('Stop', 'rankit-agent-ready'); ?>
                                 </button>
                             </div>
 
                             <p class="rankagre-destructive-link-wrap" style="text-align:left;margin-top:8px">
                                 <button type="button" class="rankagre-link-destructive" data-rankagre-show="rankagre-modal-clean">
-                                    <?php esc_html_e('Supprimer tous les fichiers .md', 'rankit-agent-ready'); ?>
+                                    <?php esc_html_e('Delete all .md files', 'rankit-agent-ready'); ?>
                                 </button>
                             </p>
 
@@ -7448,7 +7509,7 @@ Servi par Rankit Agent Ready (https://wp-agent-ready.com)</code></pre>
                             </div>
 
                             <p style="margin:10px 0 0;font-size:12px;color:#646970">
-                                <?php esc_html_e('Le traitement se fait par lots de 10 articles, avec une pause entre chaque lot pour ne pas saturer le serveur. Vous pouvez quitter cette page : la progression reprend là où elle s\'est arrêtée si vous revenez.', 'rankit-agent-ready'); ?>
+                                <?php esc_html_e('Processing runs in batches of 10 posts, with a pause between batches to avoid overloading the server. You can leave this page: progress resumes where it stopped when you come back.', 'rankit-agent-ready'); ?>
                             </p>
                         </div>
 
@@ -7481,14 +7542,17 @@ Servi par Rankit Agent Ready (https://wp-agent-ready.com)</code></pre>
                                 startBtn.disabled = true;
                                 stopBtn.disabled = false;
                                 statusDiv.style.display = 'block';
-                                runBatch(0);
+                                singleLeft = 0;
+                                crashSkips = 0;
+                                networkRetries = 0;
+                                runBatch(0, 10, true, null);
                             });
 
                             stopBtn.addEventListener('click', function() {
                                 stopped = true;
                                 stopBtn.disabled = true;
                                 startBtn.disabled = false;
-                                log.textContent += ' ' + <?php echo wp_json_encode(__('[STOP demandé par l\'utilisateur]', 'rankit-agent-ready')); ?>;
+                                log.textContent += ' ' + <?php echo wp_json_encode(__('[STOP requested by the user]', 'rankit-agent-ready')); ?>;
                             });
 
                             /* v0.9.155 : extraction robuste du message d'erreur.
@@ -7500,9 +7564,9 @@ Servi par Rankit Agent Ready (https://wp-agent-ready.com)</code></pre>
                                 if (typeof d === 'string') return d;
                                 if (d && typeof d === 'object') {
                                     if (typeof d.message === 'string') return d.message;
-                                    try { return JSON.stringify(d); } catch (e) { return <?php echo wp_json_encode(__('erreur inconnue', 'rankit-agent-ready')); ?>; }
+                                    try { return JSON.stringify(d); } catch (e) { return <?php echo wp_json_encode(__('unknown error', 'rankit-agent-ready')); ?>; }
                                 }
-                                return <?php echo wp_json_encode(__('inconnue', 'rankit-agent-ready')); ?>;
+                                return <?php echo wp_json_encode(__('unknown', 'rankit-agent-ready')); ?>;
                             }
 
                             /* v0.9.155 : compteur de retries réseau (max 2) pour éviter
@@ -7510,16 +7574,30 @@ Servi par Rankit Agent Ready (https://wp-agent-ready.com)</code></pre>
                             var networkRetries = 0;
                             var MAX_NETWORK_RETRIES = 2;
 
-                            function runBatch(offset) {
+                            /* 1.1.0 : reprise automatique quand un lot fait tomber le serveur.
+                               Le lot fautif est rejoué contenu par contenu (singleLeft) ; un
+                               contenu qui ne répond toujours pas est sauté et signalé au
+                               serveur (crashedOffset), qui l'inscrit dans la liste affichée
+                               sous le compteur. Au-delà de 5 contenus sautés d'affilée, le
+                               serveur lui-même ne répond plus : on s'arrête. */
+                            var singleLeft = 0;
+                            var crashSkips = 0;
+                            var MAX_CRASH_SKIPS = 5;
+                            var lastStatus = 0;
+
+                            function runBatch(offset, size, fresh, crashedOffset) {
                                 if (stopped) return;
+                                size = size || 10;
                                 var formData = new FormData();
                                 formData.append('action', 'rankagre_batch_generate');
                                 formData.append('_ajax_nonce', nonce);
                                 formData.append('offset', offset);
-                                formData.append('batch_size', 10);
+                                formData.append('batch_size', size);
+                                if (fresh) formData.append('fresh', 1);
+                                if (crashedOffset !== null && crashedOffset !== undefined) formData.append('crashed_offset', crashedOffset);
 
                                 fetch(ajaxUrl, { method: 'POST', body: formData, credentials: 'same-origin' })
-                                    .then(function(r) { return r.json(); })
+                                    .then(function(r) { lastStatus = r.status; return r.json(); })
                                     .then(function(data) {
                                         if (!data.success) {
                                             /* v0.9.155 : gestion spécifique du 429 rate-limit.
@@ -7530,26 +7608,26 @@ Servi par Rankit Agent Ready (https://wp-agent-ready.com)</code></pre>
                                             if (data.data && data.data.message === 'rate_limit_exceeded') {
                                                 var retryIn = (data.data.retry_after_seconds || 60) + 1;
                                                 var countdown = retryIn;
-                                                log.textContent = <?php echo wp_json_encode(/* translators: %d: seconds left */ __('Pause anti-spam de l\'hébergeur (%ds restantes), reprise automatique…', 'rankit-agent-ready')); ?>.replace('%d', countdown);
+                                                log.textContent = <?php echo wp_json_encode(/* translators: %d: seconds left */ __('Host anti-spam pause (%ds left), resuming automatically…', 'rankit-agent-ready')); ?>.replace('%d', countdown);
                                                 var tickId = setInterval(function() {
                                                     countdown--;
                                                     if (countdown <= 0 || stopped) {
                                                         clearInterval(tickId);
                                                     } else {
-                                                        log.textContent = <?php echo wp_json_encode(/* translators: %d: seconds left */ __('Pause anti-spam de l\'hébergeur (%ds restantes), reprise automatique…', 'rankit-agent-ready')); ?>.replace('%d', countdown);
+                                                        log.textContent = <?php echo wp_json_encode(/* translators: %d: seconds left */ __('Host anti-spam pause (%ds left), resuming automatically…', 'rankit-agent-ready')); ?>.replace('%d', countdown);
                                                     }
                                                 }, 1000);
                                                 setTimeout(function() {
                                                     clearInterval(tickId);
                                                     if (!stopped) {
-                                                        log.textContent = <?php echo wp_json_encode(/* translators: %d: position in the batch */ __('Reprise du traitement à la position %d…', 'rankit-agent-ready')); ?>.replace('%d', offset);
-                                                        runBatch(offset);
+                                                        log.textContent = <?php echo wp_json_encode(/* translators: %d: position in the batch */ __('Resuming processing at position %d…', 'rankit-agent-ready')); ?>.replace('%d', offset);
+                                                        runBatch(offset, size, false, null);
                                                     }
                                                 }, retryIn * 1000);
                                                 return;
                                             }
 
-                                            log.textContent = <?php echo wp_json_encode(__('Erreur :', 'rankit-agent-ready')); ?> + ' ' + rankagreExtractError(data.data);
+                                            log.textContent = <?php echo wp_json_encode(__('Error:', 'rankit-agent-ready')); ?> + ' ' + rankagreExtractError(data.data);
                                             startBtn.disabled = false;
                                             stopBtn.disabled = true;
                                             return;
@@ -7557,37 +7635,66 @@ Servi par Rankit Agent Ready (https://wp-agent-ready.com)</code></pre>
 
                                         // Reset du compteur de retry réseau dès qu'un appel réussit
                                         networkRetries = 0;
+                                        crashSkips = 0;
+                                        var nextSize = 10;
+                                        if (singleLeft > 0) {
+                                            singleLeft--;
+                                            if (singleLeft > 0) nextSize = 1;
+                                        }
 
                                         var processed = data.data.processed_total;
                                         var total = data.data.total;
                                         var percent = total > 0 ? Math.round((processed / total) * 100) : 0;
                                         updateProgress(percent);
-                                        log.innerHTML = '<strong>' + processed + ' / ' + total + '</strong> ' + <?php echo wp_json_encode(__('contenus traités', 'rankit-agent-ready')); ?> + ' &middot; <strong>' + data.data.last_batch_count + '</strong> ' + <?php echo wp_json_encode(__('dans ce lot', 'rankit-agent-ready')); ?>;
+                                        log.innerHTML = '<strong>' + processed + ' / ' + total + '</strong> ' + <?php echo wp_json_encode(__('items processed', 'rankit-agent-ready')); ?> + ' &middot; <strong>' + data.data.last_batch_count + '</strong> ' + <?php echo wp_json_encode(__('in this batch', 'rankit-agent-ready')); ?>;
+
+                                        if (data.data.skipped > 0) {
+                                            log.textContent += ' · ' + <?php echo wp_json_encode(/* translators: %d: number of contents */ __('without a file: %d', 'rankit-agent-ready')); ?>.replace('%d', data.data.skipped);
+                                        }
 
                                         if (data.data.done) {
-                                            log.textContent += ' · ' + <?php echo wp_json_encode(__('TERMINÉ ✓', 'rankit-agent-ready')); ?>;
+                                            log.textContent += ' · ' + <?php echo wp_json_encode(__('DONE ✓', 'rankit-agent-ready')); ?>;
                                             startBtn.disabled = false;
                                             stopBtn.disabled = true;
                                             // Recharge la page après 2 secondes pour rafraîchir les compteurs
                                             setTimeout(function() { window.location.reload(); }, 2000);
                                         } else {
                                             // Pause de 500ms entre chaque lot pour ne pas saturer le serveur
-                                            setTimeout(function() { runBatch(processed); }, 500);
+                                            setTimeout(function() { runBatch(processed, nextSize, false, null); }, 500);
                                         }
                                     })
                                     .catch(function(err) {
                                         /* v0.9.155 : retry réseau auto (max 2 fois) avec backoff
                                            3s. Couvre les déconnexions brèves, timeouts hébergeur,
                                            erreurs 502/503/504 transitoires. Au-delà : stop. */
-                                        if (networkRetries < MAX_NETWORK_RETRIES && !stopped) {
+                                        if (stopped) return;
+                                        // Contenu traité seul : une seule nouvelle tentative suffit avant de le sauter.
+                                        var maxRetries = size > 1 ? MAX_NETWORK_RETRIES : 1;
+                                        if (networkRetries < maxRetries) {
                                             networkRetries++;
-                                            log.textContent = 'Connexion interrompue (tentative ' + networkRetries + '/' + MAX_NETWORK_RETRIES + '), reprise dans 3s...';
+                                            log.textContent = <?php echo wp_json_encode(/* translators: 1: attempt number, 2: maximum number of attempts */ __('Connection interrupted (attempt %1$d of %2$d), retrying in 3 seconds…', 'rankit-agent-ready')); ?>.replace('%1$d', networkRetries).replace('%2$d', maxRetries);
                                             setTimeout(function() {
-                                                if (!stopped) runBatch(offset);
+                                                if (!stopped) runBatch(offset, size, fresh, crashedOffset);
                                             }, 3000);
                                             return;
                                         }
-                                        log.textContent = <?php echo wp_json_encode(__('Erreur réseau :', 'rankit-agent-ready')); ?> + ' ' + err.message + ' ' + <?php echo wp_json_encode(__('(votre hébergeur a peut-être limité la requête, réessayez plus tard)', 'rankit-agent-ready')); ?>;
+                                        networkRetries = 0;
+                                        if (size > 1) {
+                                            // Le lot ne passe pas : on le rejoue contenu par contenu.
+                                            singleLeft = size;
+                                            log.textContent = <?php echo wp_json_encode(__('This batch makes the server fail: processing its contents one by one…', 'rankit-agent-ready')); ?>;
+                                            setTimeout(function() { if (!stopped) runBatch(offset, 1, fresh, crashedOffset); }, 1500);
+                                            return;
+                                        }
+                                        if (crashSkips < MAX_CRASH_SKIPS) {
+                                            // Ce contenu fait tomber le serveur : on le saute et on le signale.
+                                            crashSkips++;
+                                            if (singleLeft > 0) singleLeft--;
+                                            log.textContent = <?php echo wp_json_encode(__('One content makes the server fail: skipped, continuing…', 'rankit-agent-ready')); ?>;
+                                            setTimeout(function() { if (!stopped) runBatch(offset + 1, singleLeft > 0 ? 1 : 10, false, offset); }, 1500);
+                                            return;
+                                        }
+                                        log.textContent = <?php echo wp_json_encode(__('Network error:', 'rankit-agent-ready')); ?> + ' ' + (lastStatus >= 400 ? 'HTTP ' + lastStatus + ' · ' : '') + err.message + ' ' + <?php echo wp_json_encode(__('(your host may have throttled the request, try again later)', 'rankit-agent-ready')); ?>;
                                         startBtn.disabled = false;
                                         stopBtn.disabled = true;
                                     });
@@ -7599,7 +7706,7 @@ Servi par Rankit Agent Ready (https://wp-agent-ready.com)</code></pre>
 
                 <!-- Page d'accueil Markdown -->
                 <tr>
-                    <th scope="row"><?php esc_html_e('Page d\'accueil Markdown', 'rankit-agent-ready'); ?></th>
+                    <th scope="row"><?php esc_html_e('Markdown homepage', 'rankit-agent-ready'); ?></th>
                     <td>
                         <?php
                         // v0.9.101+ : index.md vit dans uploads/rankit-agent-ready/
@@ -7619,11 +7726,11 @@ Servi par Rankit Agent Ready (https://wp-agent-ready.com)</code></pre>
                         $front_page_id = (int) get_option('page_on_front');
                         ?>
                         <p style="margin:0 0 8px">
-                            <strong><?php esc_html_e('Statut actuel :', 'rankit-agent-ready'); ?></strong>
+                            <strong><?php esc_html_e('Current status:', 'rankit-agent-ready'); ?></strong>
                             <?php if ($homepage_md_exists) : ?>
-                                <span style="color:#16a34a">✓ <?php /* translators: %s: dynamic value injected at runtime */ printf(esc_html__('index.md présent (%s octets)', 'rankit-agent-ready'), number_format($homepage_md_size)); ?></span>
+                                <span style="color:#16a34a">✓ <?php /* translators: %s: dynamic value injected at runtime */ printf(esc_html__('index.md present (%s bytes)', 'rankit-agent-ready'), number_format($homepage_md_size)); ?></span>
                             <?php else : ?>
-                                <span style="color:#dc2626">✗ <?php esc_html_e('index.md non encore généré', 'rankit-agent-ready'); ?></span>
+                                <span style="color:#dc2626">✗ <?php esc_html_e('index.md not generated yet', 'rankit-agent-ready'); ?></span>
                             <?php endif; ?>
                         </p>
 
@@ -7631,32 +7738,32 @@ Servi par Rankit Agent Ready (https://wp-agent-ready.com)</code></pre>
                             <?php if ($show_on_front === 'page' && $front_page_id > 0) :
                                 $fp = get_post($front_page_id);
                                 ?>
-                                <?php esc_html_e('Configuration WordPress détectée :', 'rankit-agent-ready'); ?>
-                                <strong><?php esc_html_e('page d\'accueil statique', 'rankit-agent-ready'); ?></strong>
+                                <?php esc_html_e('Detected WordPress configuration:', 'rankit-agent-ready'); ?>
+                                <strong><?php esc_html_e('static homepage', 'rankit-agent-ready'); ?></strong>
                                 (<?php echo $fp ? esc_html($fp->post_title) : '?'; ?>).
-                                <?php esc_html_e('Le fichier index.md sera le Markdown jumeau de cette page.', 'rankit-agent-ready'); ?>
+                                <?php esc_html_e('The index.md file will be the Markdown twin of this page.', 'rankit-agent-ready'); ?>
                             <?php else : ?>
-                                <?php esc_html_e('Configuration WordPress détectée :', 'rankit-agent-ready'); ?>
-                                <strong><?php esc_html_e('liste des derniers articles', 'rankit-agent-ready'); ?></strong>.
-                                <?php esc_html_e('Le fichier index.md sera un index Markdown structuré listant les articles récents et les pages principales.', 'rankit-agent-ready'); ?>
+                                <?php esc_html_e('Detected WordPress configuration:', 'rankit-agent-ready'); ?>
+                                <strong><?php esc_html_e('latest posts list', 'rankit-agent-ready'); ?></strong>.
+                                <?php esc_html_e('The index.md file will be a structured Markdown index listing recent posts and main pages.', 'rankit-agent-ready'); ?>
                             <?php endif; ?>
                         </p>
 
                         <p style="margin:8px 0 0">
                             <a href="<?php echo esc_url(wp_nonce_url(admin_url('admin.php?page=rankit-agent-ready&action=rankagre_regen_homepage'), 'rankagre_regen_homepage')); ?>" class="button">
-                                <?php esc_html_e('Régénérer index.md maintenant', 'rankit-agent-ready'); ?>
+                                <?php esc_html_e('Regenerate index.md now', 'rankit-agent-ready'); ?>
                             </a>
                             <?php if ($homepage_md_exists && $homepage_md_url !== '') : ?>
                                 <a href="<?php echo esc_url($homepage_md_url); ?>" target="_blank" rel="noopener" class="button">
-                                    <?php esc_html_e('Voir le fichier', 'rankit-agent-ready'); ?>
+                                    <?php esc_html_e('View file', 'rankit-agent-ready'); ?>
                                 </a>
                             <?php endif; ?>
                         </p>
 
                         <p style="margin:8px 0 0;font-size:12px;color:#646970">
-                            <?php esc_html_e('Le fichier est servi à l\'URL', 'rankit-agent-ready'); ?>
+                            <?php esc_html_e('The file is served at the URL', 'rankit-agent-ready'); ?>
                             <code><?php echo esc_html($homepage_md_url ?: '(uploads inaccessible)'); ?></code>.
-                            <?php esc_html_e('Cette URL est annoncée aux crawlers IA via la balise <link rel="alternate" type="text/markdown"> dans le <head> de la homepage HTML. v0.9.101+ : centralisé dans uploads/rankit-agent-ready/ pour une désinstallation propre.', 'rankit-agent-ready'); ?>
+                            <?php esc_html_e('This URL is announced to AI crawlers via the <link rel="alternate" type="text/markdown"> tag in the <head> of the HTML homepage. v0.9.101+: centralized in uploads/rankit-agent-ready/ for a clean uninstall.', 'rankit-agent-ready'); ?>
                         </p>
                     </td>
                 </tr>
@@ -7720,9 +7827,9 @@ Servi par Rankit Agent Ready (https://wp-agent-ready.com)</code></pre>
                 ]));
             ?>
 
-            <h2 class="title"><?php esc_html_e('Archives WordPress (statique)', 'rankit-agent-ready'); ?></h2>
+            <h2 class="title"><?php esc_html_e('WordPress archives (static)', 'rankit-agent-ready'); ?></h2>
             <p class="description">
-                <?php esc_html_e('Génération manuelle des fichiers .md statiques pour les archives (catégories, tags, auteurs). Les fichiers servent les crawlers IA sans charge PHP (idéal pour le score 100/100 sur l\'audit Cloudflare isitagentready.com). En cas d\'absence, le plugin sert le markdown à la volée via Accept Markdown — vos crawlers ne verront jamais de 404.', 'rankit-agent-ready'); ?>
+                <?php esc_html_e('Manual generation of static .md files for archives (categories, tags, authors). These files serve AI crawlers with no PHP load (ideal for a 100/100 score on the Cloudflare isitagentready.com audit). If they are missing, the plugin serves the Markdown on the fly via Accept Markdown — your crawlers will never see a 404.', 'rankit-agent-ready'); ?>
             </p>
 
             <table class="form-table" role="presentation">
@@ -7730,23 +7837,23 @@ Servi par Rankit Agent Ready (https://wp-agent-ready.com)</code></pre>
                 <?php if (!empty($settings['md_archives_category_enabled'])) : ?>
                 <!-- === CATÉGORIES === -->
                 <tr>
-                    <th scope="row"><?php esc_html_e('Catégories', 'rankit-agent-ready'); ?></th>
+                    <th scope="row"><?php esc_html_e('Categories', 'rankit-agent-ready'); ?></th>
                     <td>
                         <p style="margin:0 0 10px">
-                            <strong><?php /* translators: %d: dynamic value injected at runtime */ printf(esc_html__('%1$d / %2$d catégories ont leur fichier .md généré.', 'rankit-agent-ready'), absint($count_cat_files), absint($expected_cat)); ?></strong>
+                            <strong><?php /* translators: %d: dynamic value injected at runtime */ printf(esc_html__('%1$d / %2$d categories have their .md file generated.', 'rankit-agent-ready'), absint($count_cat_files), absint($expected_cat)); ?></strong>
                         </p>
                         <div class="rankagre-archive-batch" data-archive-type="category" data-total="<?php echo esc_attr((int) $expected_cat); ?>" style="background:#f6f7f7;border:1px solid #c3c4c7;border-radius:6px;padding:14px;max-width:680px">
                             <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
                                 <button type="button" class="button button-primary rankagre-archive-start">
-                                    <?php esc_html_e('Régénérer les .md catégories (par lots de 10)', 'rankit-agent-ready'); ?>
+                                    <?php esc_html_e('Regenerate category .md files (in batches of 10)', 'rankit-agent-ready'); ?>
                                 </button>
                                 <button type="button" class="button rankagre-archive-stop" disabled>
-                                    <?php esc_html_e('Arrêter', 'rankit-agent-ready'); ?>
+                                    <?php esc_html_e('Stop', 'rankit-agent-ready'); ?>
                                 </button>
                             </div>
                             <p style="text-align:left;margin-top:8px">
                                 <button type="button" class="rankagre-link-destructive rankagre-archive-cleanup">
-                                    <?php esc_html_e('Supprimer tous les .md de catégories', 'rankit-agent-ready'); ?>
+                                    <?php esc_html_e('Delete all category .md files', 'rankit-agent-ready'); ?>
                                 </button>
                             </p>
                             <div class="rankagre-archive-status" style="margin-top:12px;display:none">
@@ -7772,20 +7879,20 @@ Servi par Rankit Agent Ready (https://wp-agent-ready.com)</code></pre>
                     <th scope="row"><?php esc_html_e('Tags', 'rankit-agent-ready'); ?></th>
                     <td>
                         <p style="margin:0 0 10px">
-                            <strong><?php /* translators: %d: dynamic value injected at runtime */ printf(esc_html__('%1$d / %2$d tags ont leur fichier .md généré.', 'rankit-agent-ready'), absint($count_tag_files), absint($expected_tag)); ?></strong>
+                            <strong><?php /* translators: %d: dynamic value injected at runtime */ printf(esc_html__('%1$d / %2$d tags have their .md file generated.', 'rankit-agent-ready'), absint($count_tag_files), absint($expected_tag)); ?></strong>
                         </p>
                         <div class="rankagre-archive-batch" data-archive-type="tag" data-total="<?php echo esc_attr((int) $expected_tag); ?>" style="background:#f6f7f7;border:1px solid #c3c4c7;border-radius:6px;padding:14px;max-width:680px">
                             <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
                                 <button type="button" class="button button-primary rankagre-archive-start">
-                                    <?php esc_html_e('Régénérer les .md tags (par lots de 10)', 'rankit-agent-ready'); ?>
+                                    <?php esc_html_e('Regenerate tag .md files (in batches of 10)', 'rankit-agent-ready'); ?>
                                 </button>
                                 <button type="button" class="button rankagre-archive-stop" disabled>
-                                    <?php esc_html_e('Arrêter', 'rankit-agent-ready'); ?>
+                                    <?php esc_html_e('Stop', 'rankit-agent-ready'); ?>
                                 </button>
                             </div>
                             <p style="text-align:left;margin-top:8px">
                                 <button type="button" class="rankagre-link-destructive rankagre-archive-cleanup">
-                                    <?php esc_html_e('Supprimer tous les .md de tags', 'rankit-agent-ready'); ?>
+                                    <?php esc_html_e('Delete all tag .md files', 'rankit-agent-ready'); ?>
                                 </button>
                             </p>
                             <div class="rankagre-archive-status" style="margin-top:12px;display:none">
@@ -7808,23 +7915,23 @@ Servi par Rankit Agent Ready (https://wp-agent-ready.com)</code></pre>
                 <?php if (!empty($settings['md_archives_author_enabled'])) : ?>
                 <!-- === AUTEURS === -->
                 <tr>
-                    <th scope="row"><?php esc_html_e('Auteurs', 'rankit-agent-ready'); ?></th>
+                    <th scope="row"><?php esc_html_e('Authors', 'rankit-agent-ready'); ?></th>
                     <td>
                         <p style="margin:0 0 10px">
-                            <strong><?php /* translators: %d: dynamic value injected at runtime */ printf(esc_html__('%1$d / %2$d auteurs ont leur fichier .md généré.', 'rankit-agent-ready'), absint($count_author_files), absint($expected_author)); ?></strong>
+                            <strong><?php /* translators: %d: dynamic value injected at runtime */ printf(esc_html__('%1$d / %2$d authors have their .md file generated.', 'rankit-agent-ready'), absint($count_author_files), absint($expected_author)); ?></strong>
                         </p>
                         <div class="rankagre-archive-batch" data-archive-type="author" data-total="<?php echo esc_attr((int) $expected_author); ?>" style="background:#f6f7f7;border:1px solid #c3c4c7;border-radius:6px;padding:14px;max-width:680px">
                             <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
                                 <button type="button" class="button button-primary rankagre-archive-start">
-                                    <?php esc_html_e('Régénérer les .md auteurs (par lots de 10)', 'rankit-agent-ready'); ?>
+                                    <?php esc_html_e('Regenerate author .md files (in batches of 10)', 'rankit-agent-ready'); ?>
                                 </button>
                                 <button type="button" class="button rankagre-archive-stop" disabled>
-                                    <?php esc_html_e('Arrêter', 'rankit-agent-ready'); ?>
+                                    <?php esc_html_e('Stop', 'rankit-agent-ready'); ?>
                                 </button>
                             </div>
                             <p style="text-align:left;margin-top:8px">
                                 <button type="button" class="rankagre-link-destructive rankagre-archive-cleanup">
-                                    <?php esc_html_e('Supprimer tous les .md d\'auteurs', 'rankit-agent-ready'); ?>
+                                    <?php esc_html_e('Delete all author .md files', 'rankit-agent-ready'); ?>
                                 </button>
                             </p>
                             <div class="rankagre-archive-status" style="margin-top:12px;display:none">
@@ -7872,10 +7979,10 @@ Servi par Rankit Agent Ready (https://wp-agent-ready.com)</code></pre>
                             if (data.success) {
                                 setTimeout(function() { window.location.reload(); }, 500);
                             } else {
-                                alert(<?php echo wp_json_encode(__('Erreur :', 'rankit-agent-ready')); ?> + ' ' + (data.data || <?php echo wp_json_encode(__('inconnue', 'rankit-agent-ready')); ?>));
+                                alert(<?php echo wp_json_encode(__('Error:', 'rankit-agent-ready')); ?> + ' ' + (data.data || <?php echo wp_json_encode(__('unknown', 'rankit-agent-ready')); ?>));
                             }
                         })
-                        .catch(function(err) { alert(<?php echo wp_json_encode(__('Erreur réseau :', 'rankit-agent-ready')); ?> + ' ' + err.message); });
+                        .catch(function(err) { alert(<?php echo wp_json_encode(__('Network error:', 'rankit-agent-ready')); ?> + ' ' + err.message); });
                 }
 
                 /* v0.9.118 : handler des boutons « Confirmer et supprimer » des
@@ -7938,7 +8045,7 @@ Servi par Rankit Agent Ready (https://wp-agent-ready.com)</code></pre>
                         stopped = true;
                         stopBtn.disabled = true;
                         startBtn.disabled = false;
-                        log.textContent += ' ' + <?php echo wp_json_encode(__('[STOP demandé]', 'rankit-agent-ready')); ?>;
+                        log.textContent += ' ' + <?php echo wp_json_encode(__('[STOP requested]', 'rankit-agent-ready')); ?>;
                     });
 
                     cleanupBtn.addEventListener('click', function() {
@@ -7956,7 +8063,7 @@ Servi par Rankit Agent Ready (https://wp-agent-ready.com)</code></pre>
                             /* Fallback de defense-in-depth : si la modale n'est pas rendue
                                (cas extrême type override de template), on retombe sur l'ancien
                                confirm() pour ne pas perdre la fonctionnalité. */
-                            if (!confirm(<?php echo wp_json_encode(__('Supprimer tous les fichiers .md de ce type ?', 'rankit-agent-ready')); ?>)) return;
+                            if (!confirm(<?php echo wp_json_encode(__('Delete all .md files of this type?', 'rankit-agent-ready')); ?>)) return;
                             rankagreArchivesCleanupAjax(type);
                         }
                     });
@@ -7978,19 +8085,19 @@ Servi par Rankit Agent Ready (https://wp-agent-ready.com)</code></pre>
                                     if (data.data && data.data.message === 'rate_limit_exceeded') {
                                         var retryIn = (data.data.retry_after_seconds || 60) + 1;
                                         var countdown = retryIn;
-                                        log.textContent = <?php echo wp_json_encode(/* translators: %d: seconds left */ __('Pause anti-spam de l\'hébergeur (%ds restantes), reprise automatique…', 'rankit-agent-ready')); ?>.replace('%d', countdown);
+                                        log.textContent = <?php echo wp_json_encode(/* translators: %d: seconds left */ __('Host anti-spam pause (%ds left), resuming automatically…', 'rankit-agent-ready')); ?>.replace('%d', countdown);
                                         var tickId = setInterval(function() {
                                             countdown--;
                                             if (countdown <= 0 || stopped) {
                                                 clearInterval(tickId);
                                             } else {
-                                                log.textContent = <?php echo wp_json_encode(/* translators: %d: seconds left */ __('Pause anti-spam de l\'hébergeur (%ds restantes), reprise automatique…', 'rankit-agent-ready')); ?>.replace('%d', countdown);
+                                                log.textContent = <?php echo wp_json_encode(/* translators: %d: seconds left */ __('Host anti-spam pause (%ds left), resuming automatically…', 'rankit-agent-ready')); ?>.replace('%d', countdown);
                                             }
                                         }, 1000);
                                         setTimeout(function() {
                                             clearInterval(tickId);
                                             if (!stopped) {
-                                                log.textContent = <?php echo wp_json_encode(/* translators: %d: position in the batch */ __('Reprise du traitement à la position %d…', 'rankit-agent-ready')); ?>.replace('%d', offset);
+                                                log.textContent = <?php echo wp_json_encode(/* translators: %d: position in the batch */ __('Resuming processing at position %d…', 'rankit-agent-ready')); ?>.replace('%d', offset);
                                                 runBatch(offset);
                                             }
                                         }, retryIn * 1000);
@@ -8003,8 +8110,8 @@ Servi par Rankit Agent Ready (https://wp-agent-ready.com)</code></pre>
                                         ? data.data
                                         : (data.data && typeof data.data.message === 'string')
                                             ? data.data.message
-                                            : (function() { try { return JSON.stringify(data.data); } catch (e) { return <?php echo wp_json_encode(__('inconnue', 'rankit-agent-ready')); ?>; } })();
-                                    log.textContent = <?php echo wp_json_encode(__('Erreur :', 'rankit-agent-ready')); ?> + ' ' + errMsg;
+                                            : (function() { try { return JSON.stringify(data.data); } catch (e) { return <?php echo wp_json_encode(__('unknown', 'rankit-agent-ready')); ?>; } })();
+                                    log.textContent = <?php echo wp_json_encode(__('Error:', 'rankit-agent-ready')); ?> + ' ' + errMsg;
                                     startBtn.disabled = false;
                                     stopBtn.disabled = true;
                                     return;
@@ -8017,10 +8124,10 @@ Servi par Rankit Agent Ready (https://wp-agent-ready.com)</code></pre>
                                 var t = data.data.total;
                                 var percent = t > 0 ? Math.round((processed / t) * 100) : 0;
                                 updateProgress(percent);
-                                log.innerHTML = '<strong>' + processed + ' / ' + t + '</strong> ' + <?php echo wp_json_encode(__('traités', 'rankit-agent-ready')); ?> + ' &middot; <strong>' + data.data.last_batch_count + '</strong> ' + <?php echo wp_json_encode(__('dans ce lot', 'rankit-agent-ready')); ?>;
+                                log.innerHTML = '<strong>' + processed + ' / ' + t + '</strong> ' + <?php echo wp_json_encode(__('processed', 'rankit-agent-ready')); ?> + ' &middot; <strong>' + data.data.last_batch_count + '</strong> ' + <?php echo wp_json_encode(__('in this batch', 'rankit-agent-ready')); ?>;
 
                                 if (data.data.done) {
-                                    log.textContent += ' · ' + <?php echo wp_json_encode(__('TERMINÉ ✓', 'rankit-agent-ready')); ?>;
+                                    log.textContent += ' · ' + <?php echo wp_json_encode(__('DONE ✓', 'rankit-agent-ready')); ?>;
                                     startBtn.disabled = false;
                                     stopBtn.disabled = true;
                                     setTimeout(function() { window.location.reload(); }, 2000);
@@ -8032,13 +8139,13 @@ Servi par Rankit Agent Ready (https://wp-agent-ready.com)</code></pre>
                                 /* v0.9.155 : retry réseau auto max 2 fois. */
                                 if (networkRetries < MAX_NETWORK_RETRIES && !stopped) {
                                     networkRetries++;
-                                    log.textContent = 'Connexion interrompue (tentative ' + networkRetries + '/' + MAX_NETWORK_RETRIES + '), reprise dans 3s...';
+                                    log.textContent = <?php echo wp_json_encode(/* translators: 1: attempt number, 2: maximum number of attempts */ __('Connection interrupted (attempt %1$d of %2$d), retrying in 3 seconds…', 'rankit-agent-ready')); ?>.replace('%1$d', networkRetries).replace('%2$d', MAX_NETWORK_RETRIES);
                                     setTimeout(function() {
                                         if (!stopped) runBatch(offset);
                                     }, 3000);
                                     return;
                                 }
-                                log.textContent = <?php echo wp_json_encode(__('Erreur réseau :', 'rankit-agent-ready')); ?> + ' ' + err.message + ' ' + <?php echo wp_json_encode(__('(votre hébergeur a peut-être limité la requête, réessayez plus tard)', 'rankit-agent-ready')); ?>;
+                                log.textContent = <?php echo wp_json_encode(__('Network error:', 'rankit-agent-ready')); ?> + ' ' + err.message + ' ' + <?php echo wp_json_encode(__('(your host may have throttled the request, try again later)', 'rankit-agent-ready')); ?>;
                                 startBtn.disabled = false;
                                 stopBtn.disabled = true;
                             });
@@ -8062,51 +8169,51 @@ Servi par Rankit Agent Ready (https://wp-agent-ready.com)</code></pre>
                 && \RankitAgentReady\rankagre_htaccess_has_main_block($htaccess_block_content_cache);
             ?>
 
-            <h2 class="title"><?php esc_html_e('Règles .htaccess Apache', 'rankit-agent-ready'); ?></h2>
-            <p class="description"><?php esc_html_e('Le bloc .htaccess injecte les MIME types pour les .md (sinon Apache sert application/octet-stream), les headers HTTP de protection (X-Robots-Tag noindex, Content-Disposition inline), les Link headers RFC 8288, et les exclusions de cache pour les bots IA. Recommandé sur Apache et LiteSpeed.', 'rankit-agent-ready'); ?></p>
+            <h2 class="title"><?php esc_html_e('Apache .htaccess rules', 'rankit-agent-ready'); ?></h2>
+            <p class="description"><?php esc_html_e('The .htaccess block adds MIME types for .md files (otherwise Apache serves application/octet-stream), protective HTTP headers (X-Robots-Tag noindex, Content-Disposition inline), RFC 8288 Link headers, and cache exclusions for AI bots. Recommended on Apache and LiteSpeed.', 'rankit-agent-ready'); ?></p>
 
             <table class="form-table" role="presentation">
                 <tr>
-                    <th scope="row"><?php esc_html_e('Bloc .htaccess', 'rankit-agent-ready'); ?></th>
+                    <th scope="row"><?php esc_html_e('.htaccess block', 'rankit-agent-ready'); ?></th>
                     <td>
                         <?php if (!$htaccess_writable_cache) : ?>
                             <div style="background:#fef2f2;border-left:3px solid #dc2626;padding:8px 12px;font-size:13px">
-                                <strong style="color:#dc2626"><?php esc_html_e('Fichier .htaccess non accessible en écriture.', 'rankit-agent-ready'); ?></strong><br>
-                                <?php esc_html_e('Demandez à votre hébergeur de modifier les permissions, ou ajoutez le bloc manuellement (voir documentation).', 'rankit-agent-ready'); ?>
+                                <strong style="color:#dc2626"><?php esc_html_e('.htaccess file is not writable.', 'rankit-agent-ready'); ?></strong><br>
+                                <?php esc_html_e('Ask your host to change the permissions, or add the block manually (see documentation).', 'rankit-agent-ready'); ?>
                             </div>
                         <?php else : ?>
                             <p style="margin:0 0 8px">
                                 <?php if ($htaccess_has_block_cache) : ?>
-                                    <span style="color:#16a34a;font-size:13px;font-weight:600">✓ <?php esc_html_e('Bloc .htaccess actif', 'rankit-agent-ready'); ?></span>
+                                    <span style="color:#16a34a;font-size:13px;font-weight:600">✓ <?php esc_html_e('.htaccess block active', 'rankit-agent-ready'); ?></span>
                                 <?php else : ?>
-                                    <span style="color:#646970;font-size:13px">○ <?php esc_html_e('Bloc .htaccess non injecté', 'rankit-agent-ready'); ?></span>
+                                    <span style="color:#646970;font-size:13px">○ <?php esc_html_e('.htaccess block not injected', 'rankit-agent-ready'); ?></span>
                                 <?php endif; ?>
                             </p>
                             <p style="margin:0">
                                 <?php if ($htaccess_has_block_cache) : ?>
-                                    <a href="<?php echo esc_url(wp_nonce_url(admin_url('admin.php?page=rankit-agent-ready&action=rankagre_inject_htaccess'), 'rankagre_inject_htaccess')); ?>" class="button button-primary"><?php esc_html_e('Mettre à jour les règles .htaccess', 'rankit-agent-ready'); ?></a>
+                                    <a href="<?php echo esc_url(wp_nonce_url(admin_url('admin.php?page=rankit-agent-ready&action=rankagre_inject_htaccess'), 'rankagre_inject_htaccess')); ?>" class="button button-primary"><?php esc_html_e('Update .htaccess rules', 'rankit-agent-ready'); ?></a>
                                 <?php else : ?>
                                     <a href="<?php echo esc_url(wp_nonce_url(admin_url('admin.php?page=rankit-agent-ready&action=rankagre_inject_htaccess'), 'rankagre_inject_htaccess')); ?>" class="button button-primary">
-                                        <?php esc_html_e('Injecter les règles .htaccess', 'rankit-agent-ready'); ?>
+                                        <?php esc_html_e('Inject .htaccess rules', 'rankit-agent-ready'); ?>
                                     </a>
                                 <?php endif; ?>
                             </p>
                             <?php if ($htaccess_has_block_cache) : ?>
                                 <p class="rankagre-destructive-link-wrap" style="text-align:left;margin-top:8px">
                                     <button type="button" class="rankagre-link-destructive" data-rankagre-show="rankagre-modal-remove-htaccess">
-                                        <?php esc_html_e('Retirer le bloc .htaccess', 'rankit-agent-ready'); ?>
+                                        <?php esc_html_e('Remove the .htaccess block', 'rankit-agent-ready'); ?>
                                     </button>
                                 </p>
                             <?php endif; ?>
                             <p style="font-size:12px;color:#646970;margin:8px 0 0">
-                                <?php esc_html_e('Le bloc est ajouté entre des marqueurs # BEGIN/END WP Agent-Ready pour pouvoir être retiré proprement. Aucune modification permanente du .htaccess. Le bloc est régénéré automatiquement quand vous changez certains réglages (par exemple l\'option Indexation Google des .md).', 'rankit-agent-ready'); ?>
+                                <?php esc_html_e('The block is added between # BEGIN/END WP Agent-Ready markers so it can be removed cleanly. No permanent change to .htaccess. The block is regenerated automatically when you change certain settings (for example the Google indexing of .md files option).', 'rankit-agent-ready'); ?>
                             </p>
                         <?php endif; ?>
                     </td>
                 </tr>
             </table>
 
-            <?php submit_button(__('Enregistrer Cache &amp; Statique', 'rankit-agent-ready')); ?>
+            <?php submit_button(__('Save Cache &amp; Static', 'rankit-agent-ready')); ?>
 
             </div><!-- /panel cache -->
 
@@ -8124,42 +8231,48 @@ Servi par Rankit Agent Ready (https://wp-agent-ready.com)</code></pre>
             $endpoints_summary = [
                 'robots.txt' => [
                     'url' => home_url('/robots.txt'),
-                    'description' => __('Directives pour les crawlers (incluant Content-Signal pour les bots IA)', 'rankit-agent-ready'),
+                    'description' => __('Directives for crawlers (including Content-Signal for AI bots)', 'rankit-agent-ready'),
                     'enabled' => true, // toujours actif (WP natif)
                 ],
                 'llms.txt' => [
                     'url' => home_url('/llms.txt'),
-                    'description' => __('Index Markdown structuré (standard llmstxt.org)', 'rankit-agent-ready'),
+                    'description' => __('Structured Markdown index (llmstxt.org standard)', 'rankit-agent-ready'),
                     'enabled' => (bool) ($settings['llms_txt_enabled'] ?? 1),
                 ],
                 'llms-full.txt' => [
                     'url' => home_url('/llms-full.txt'),
-                    'description' => __('Index complet : tout le contenu Markdown en un fichier (adopté par Anthropic, Cloudflare, Pinecone)', 'rankit-agent-ready'),
+                    'description' => __('Full index: all Markdown content in one file (adopted by Anthropic, Cloudflare, Pinecone)', 'rankit-agent-ready'),
                     'enabled' => (bool) ($settings['llms_full_txt_enabled'] ?? 1),
                     'new_badge' => true,
                 ],
                 'sitemap.xml' => [
                     'url' => home_url('/sitemap.xml'),
-                    'description' => __('Sitemap XML standard du site (généré par WordPress ou un plugin SEO)', 'rankit-agent-ready'),
+                    'description' => __('Standard XML sitemap of the site (generated by WordPress or an SEO plugin)', 'rankit-agent-ready'),
                     'enabled' => true,
+                ],
+                '/.well-known/search' => [
+                    'url' => home_url('/.well-known/search?q=wordpress'),
+                    'description' => __('Search for AI agents: relevant passages in Markdown ("Search for Agents" convention)', 'rankit-agent-ready'),
+                    'enabled' => !empty($settings['agent_search_enabled']),
+                    'new_badge' => true,
                 ],
                 'sitemap-md.xml' => [
                     'url' => home_url('/sitemap-md.xml'),
-                    'description' => __('Sitemap XML dédié aux URLs Markdown (annoncé dans robots.txt)', 'rankit-agent-ready'),
+                    'description' => __('XML sitemap dedicated to Markdown URLs (announced in robots.txt)', 'rankit-agent-ready'),
                     'enabled' => (bool) ($settings['sitemap_md_enabled'] ?? 1),
                     'new_badge' => true,
                 ],
             ];
             ?>
-            <h2 class="title"><?php esc_html_e('Endpoints exposés aux LLMs', 'rankit-agent-ready'); ?></h2>
-            <p class="description" style="margin-bottom:14px"><?php esc_html_e('Vue d\'ensemble des routes que les crawlers IA peuvent découvrir sur votre site. Chaque ligne peut être désactivée ou configurée plus bas dans les sections dédiées.', 'rankit-agent-ready'); ?></p>
+            <h2 class="title"><?php esc_html_e('Endpoints exposed to LLMs', 'rankit-agent-ready'); ?></h2>
+            <p class="description" style="margin-bottom:14px"><?php esc_html_e('Overview of the routes AI crawlers can discover on your site. Each line can be disabled or configured further down in the dedicated sections.', 'rankit-agent-ready'); ?></p>
 
             <table class="wp-list-table widefat striped" style="max-width:920px;margin-bottom:24px">
                 <thead>
                     <tr>
                         <th style="width:160px"><?php esc_html_e('Endpoint', 'rankit-agent-ready'); ?></th>
                         <th><?php esc_html_e('URL', 'rankit-agent-ready'); ?></th>
-                        <th style="width:150px;text-align:center"><?php esc_html_e('État', 'rankit-agent-ready'); ?></th>
+                        <th style="width:150px;text-align:center"><?php esc_html_e('Status', 'rankit-agent-ready'); ?></th>
                     </tr>
                 </thead>
                 <tbody>
@@ -8188,12 +8301,12 @@ Servi par Rankit Agent Ready (https://wp-agent-ready.com)</code></pre>
                                 <?php if ($rankagre_llms_owner['owner'] !== ''): ?>
                                     <span style="display:inline-block;background:#fff7e6;color:#8a5300;padding:3px 10px;border-radius:3px;font-size:12px;font-weight:600"><?php
                                         /* translators: %s: nom de l'extension qui fournit llms.txt */
-                                        echo esc_html(sprintf(__('Fourni par %s', 'rankit-agent-ready'), $rankagre_llms_owner['owner'] === 'other' ? __('un fichier tiers', 'rankit-agent-ready') : $rankagre_llms_owner['label']));
+                                        echo esc_html(sprintf(__('Provided by %s', 'rankit-agent-ready'), $rankagre_llms_owner['owner'] === 'other' ? __('a third-party file', 'rankit-agent-ready') : $rankagre_llms_owner['label']));
                                     ?></span>
                                 <?php elseif ($info['enabled']): ?>
-                                    <span style="display:inline-block;background:#edf8f0;color:#00674f;padding:3px 10px;border-radius:3px;font-size:12px;font-weight:600">✓ <?php esc_html_e('Actif', 'rankit-agent-ready'); ?></span>
+                                    <span style="display:inline-block;background:#edf8f0;color:#00674f;padding:3px 10px;border-radius:3px;font-size:12px;font-weight:600">✓ <?php esc_html_e('Active', 'rankit-agent-ready'); ?></span>
                                 <?php else: ?>
-                                    <span style="display:inline-block;background:#fef0f0;color:#a3262c;padding:3px 10px;border-radius:3px;font-size:12px;font-weight:600">✗ <?php esc_html_e('Désactivé', 'rankit-agent-ready'); ?></span>
+                                    <span style="display:inline-block;background:#fef0f0;color:#a3262c;padding:3px 10px;border-radius:3px;font-size:12px;font-weight:600">✗ <?php esc_html_e('Disabled', 'rankit-agent-ready'); ?></span>
                                 <?php endif; ?>
                             </td>
                         </tr>
@@ -8202,30 +8315,30 @@ Servi par Rankit Agent Ready (https://wp-agent-ready.com)</code></pre>
             </table>
 
             <!-- Section : robots.txt -->
-            <h2 class="title"><?php esc_html_e('Enrichissement du robots.txt (Content-Signal)', 'rankit-agent-ready'); ?></h2>
-            <p class="description"><?php esc_html_e('Déclare aux crawlers IA leurs autorisations d\'usage : indexation pour réponses (search), entraînement de modèles (ai-train), et inférence en temps réel (ai-input).', 'rankit-agent-ready'); ?></p>
+            <h2 class="title"><?php esc_html_e('robots.txt enrichment (Content-Signal)', 'rankit-agent-ready'); ?></h2>
+            <p class="description"><?php esc_html_e('Declares usage permissions to AI crawlers: indexing for answers (search), model training (ai-train), and real-time inference (ai-input).', 'rankit-agent-ready'); ?></p>
 
             <div class="notice notice-info inline" style="margin:14px 0 18px;padding:10px 14px;border-left-width:4px;max-width:760px">
                 <p style="margin:0;font-size:13px;line-height:1.5">
-                    <strong><?php esc_html_e('À savoir :', 'rankit-agent-ready'); ?></strong>
-                    <?php esc_html_e('Content-Signal est une proposition de standard initiée par Cloudflare (publiée sous licence CC0) et reprise par le groupe IETF AIPREF (AI Preferences) en cours de standardisation officielle. Google Search Console peut afficher « Unknown directive » sur ces lignes : c\'est un avertissement cosmétique sans impact sur le crawling SEO ni sur le traitement par les bots IA. Cloudflare, qui déploie ces directives sur 3,8 millions de domaines, recommande explicitement d\'ignorer ce warning.', 'rankit-agent-ready'); ?>
+                    <strong><?php esc_html_e('Good to know:', 'rankit-agent-ready'); ?></strong>
+                    <?php esc_html_e('Content-Signal is a proposed standard initiated by Cloudflare (published under the CC0 license) and taken up by the IETF AIPREF (AI Preferences) working group, which is working on official standardization. Google Search Console may show “Unknown directive” on these lines: this is a cosmetic warning with no impact on SEO crawling or on how AI bots process the file. Cloudflare, which deploys these directives on 3.8 million domains, explicitly recommends ignoring this warning.', 'rankit-agent-ready'); ?>
                     <a href="https://contentsignals.org/" target="_blank" rel="noopener noreferrer">contentsignals.org</a>
                 </p>
             </div>
 
             <table class="form-table" role="presentation">
                 <tr>
-                    <th scope="row"><?php esc_html_e('Activer Content-Signal', 'rankit-agent-ready'); ?></th>
+                    <th scope="row"><?php esc_html_e('Enable Content-Signal', 'rankit-agent-ready'); ?></th>
                     <td>
                         <label>
                             <input type="checkbox" name="<?php echo esc_attr(RANKAGRE_OPTION_KEY); ?>[extend_robots_txt]" value="1" <?php checked($settings['extend_robots_txt'], 1); ?>>
-                            <?php esc_html_e('Ajouter les directives Content-Signal dans le robots.txt', 'rankit-agent-ready'); ?>
+                            <?php esc_html_e('Add Content-Signal directives to robots.txt', 'rankit-agent-ready'); ?>
                         </label>
-                        <p class="description"><?php esc_html_e('Palier 67→83 sur l\'audit isitagentready.com. Voir robots.txt après activation.', 'rankit-agent-ready'); ?></p>
+                        <p class="description"><?php esc_html_e('Step 67→83 on the isitagentready.com audit. View robots.txt after enabling.', 'rankit-agent-ready'); ?></p>
                     </td>
                 </tr>
                 <tr>
-                    <th scope="row"><?php esc_html_e('Diagnostic robots.txt', 'rankit-agent-ready'); ?></th>
+                    <th scope="row"><?php esc_html_e('robots.txt diagnostics', 'rankit-agent-ready'); ?></th>
                     <td>
                         <?php
                         $robots_info = detect_physical_robots_txt();
@@ -8236,25 +8349,25 @@ Servi par Rankit Agent Ready (https://wp-agent-ready.com)</code></pre>
                                     <?php echo wp_kses(\RankitAgentReady\icon('alert-triangle', ['size' => 22]), \RankitAgentReady\kses_svg()); ?>
                                 </div>
                                 <div class="rankagre-callout-body">
-                                    <span class="rankagre-callout-title"><?php esc_html_e('Fichier robots.txt physique détecté', 'rankit-agent-ready'); ?></span>
+                                    <span class="rankagre-callout-title"><?php esc_html_e('Physical robots.txt file detected', 'rankit-agent-ready'); ?></span>
                                     <p>
-                                        <?php esc_html_e('Un fichier robots.txt existe à la racine du site (', 'rankit-agent-ready'); ?><code><?php echo esc_html($robots_info['path']); ?></code><?php esc_html_e('). WordPress ne peut PAS l\'enrichir avec Content-Signal car il bypasse le robots.txt virtuel.', 'rankit-agent-ready'); ?>
+                                        <?php esc_html_e('A robots.txt file exists at the site root (', 'rankit-agent-ready'); ?><code><?php echo esc_html($robots_info['path']); ?></code><?php esc_html_e('). WordPress CANNOT add Content-Signal to it because it bypasses the virtual robots.txt.', 'rankit-agent-ready'); ?>
                                     </p>
                                     <p>
-                                        <strong><?php esc_html_e('Statut Content-Signal :', 'rankit-agent-ready'); ?></strong>
+                                        <strong><?php esc_html_e('Content-Signal status:', 'rankit-agent-ready'); ?></strong>
                                         <?php if (!empty($robots_info['has_content_signal'])) : ?>
                                             <span style="color:#16a34a">✓ <?php
                                                 printf(
                                                     /* translators: %d: number of directives */
-                                                    esc_html__('Présent dans le fichier physique (%d directives Content-Signal)', 'rankit-agent-ready'),
+                                                    esc_html__('Present in the physical file (%d Content-Signal directives)', 'rankit-agent-ready'),
                                                     (int) ($robots_info['signal_count'] ?? 0)
                                                 );
                                             ?></span>
                                             <?php if (!empty($robots_info['has_rankagre_block'])) : ?>
-                                                <br><span style="color:#16a34a;font-size:12px">✓ <?php esc_html_e('Bloc géré par le plugin (entre marqueurs # BEGIN/END)', 'rankit-agent-ready'); ?></span>
+                                                <br><span style="color:#16a34a;font-size:12px">✓ <?php esc_html_e('Block managed by the plugin (between # BEGIN/END markers)', 'rankit-agent-ready'); ?></span>
                                             <?php endif; ?>
                                         <?php else : ?>
-                                            <span style="color:#dc2626">✗ <?php esc_html_e('ABSENT, Content-Signal n\'est pas dans votre robots.txt', 'rankit-agent-ready'); ?></span>
+                                            <span style="color:#dc2626">✗ <?php esc_html_e('MISSING: Content-Signal is not in your robots.txt', 'rankit-agent-ready'); ?></span>
                                         <?php endif; ?>
                                     </p>
                                     <?php
@@ -8265,9 +8378,9 @@ Servi par Rankit Agent Ready (https://wp-agent-ready.com)</code></pre>
                                     <?php if (!empty($rankagre_robots_proposal['proposed_content'])) : ?>
                                         <p style="margin-top:10px">
                                             <?php if (!empty($rankagre_robots_proposal['up_to_date'])) : ?>
-                                                <span style="color:#16a34a">✓ <?php esc_html_e('Votre fichier est à jour avec les réglages du plugin.', 'rankit-agent-ready'); ?></span>
+                                                <span style="color:#16a34a">✓ <?php esc_html_e('Your file is up to date with the plugin settings.', 'rankit-agent-ready'); ?></span>
                                             <?php else : ?>
-                                                <strong><?php esc_html_e('Contenu proposé : remplacez celui de votre fichier robots.txt par le texte ci-dessous (votre contenu existant est conservé, les règles du plugin sont ajoutées entre marqueurs).', 'rankit-agent-ready'); ?></strong>
+                                                <strong><?php esc_html_e('Suggested content: replace your robots.txt file\'s content with the text below (your existing content is kept, the plugin\'s rules are added between markers).', 'rankit-agent-ready'); ?></strong>
                                             <?php endif; ?>
                                         </p>
                                         <?php if (empty($rankagre_robots_proposal['up_to_date'])) : ?>
@@ -8276,20 +8389,20 @@ Servi par Rankit Agent Ready (https://wp-agent-ready.com)</code></pre>
                                     <?php endif; ?>
                                     <p style="margin-top:10px">
                                         <a href="<?php echo esc_url(home_url('/robots.txt')); ?>" target="_blank" rel="noopener" class="button">
-                                            <?php esc_html_e('Voir le robots.txt actuel', 'rankit-agent-ready'); ?>
+                                            <?php esc_html_e('View current robots.txt', 'rankit-agent-ready'); ?>
                                         </a>
                                     </p>
                                     <details style="margin-top:8px">
-                                        <summary style="cursor:pointer;font-size:12px;color:#646970"><?php esc_html_e('Aperçu du contenu actuel', 'rankit-agent-ready'); ?></summary>
-                                        <pre style="background:#fff;padding:10px;border:1px solid #ddd;font-size:11px;overflow:auto;max-height:200px;margin-top:6px"><?php echo esc_html($robots_info['content_preview']); ?><?php if ($robots_info['size'] > 500) echo "\n… " . esc_html(sprintf(/* translators: %s: total size in bytes */ __('(tronqué, %s octets au total)', 'rankit-agent-ready'), number_format_i18n($robots_info['size']))); ?></pre>
+                                        <summary style="cursor:pointer;font-size:12px;color:#646970"><?php esc_html_e('Preview of current content', 'rankit-agent-ready'); ?></summary>
+                                        <pre style="background:#fff;padding:10px;border:1px solid #ddd;font-size:11px;overflow:auto;max-height:200px;margin-top:6px"><?php echo esc_html($robots_info['content_preview']); ?><?php if ($robots_info['size'] > 500) echo "\n… " . esc_html(sprintf(/* translators: %s: total size in bytes */ __('(truncated, %s bytes in total)', 'rankit-agent-ready'), number_format_i18n($robots_info['size']))); ?></pre>
                                     </details>
                                 </div>
                             </div>
                         <?php else : ?>
-                            <p style="color:#16a34a">✓ <?php esc_html_e('Aucun fichier robots.txt physique détecté.', 'rankit-agent-ready'); ?> <?php esc_html_e('WordPress sert le robots.txt virtuel avec Content-Signal automatiquement.', 'rankit-agent-ready'); ?></p>
+                            <p style="color:#16a34a">✓ <?php esc_html_e('No physical robots.txt file detected.', 'rankit-agent-ready'); ?> <?php esc_html_e('WordPress serves the virtual robots.txt with Content-Signal automatically.', 'rankit-agent-ready'); ?></p>
                             <p style="margin:6px 0 0">
                                 <a href="<?php echo esc_url(home_url('/robots.txt')); ?>" target="_blank" rel="noopener" class="button">
-                                    <?php esc_html_e('Voir le robots.txt actuel', 'rankit-agent-ready'); ?>
+                                    <?php esc_html_e('View current robots.txt', 'rankit-agent-ready'); ?>
                                 </a>
                             </p>
                         <?php endif; ?>
@@ -8298,55 +8411,55 @@ Servi par Rankit Agent Ready (https://wp-agent-ready.com)</code></pre>
             </table>
 
             <!-- Section : Feed Markdown et llms.txt -->
-            <h2 class="title"><?php esc_html_e('Feed Markdown et llms.txt', 'rankit-agent-ready'); ?></h2>
-            <p class="description"><?php esc_html_e('Endpoints de découverte standard pour les agents IA : flux RSS au format Markdown sur /feed/markdown/ et fichier llms.txt à la racine listant le contenu disponible.', 'rankit-agent-ready'); ?></p>
+            <h2 class="title"><?php esc_html_e('Markdown feed and llms.txt', 'rankit-agent-ready'); ?></h2>
+            <p class="description"><?php esc_html_e('Standard discovery endpoints for AI agents: a Markdown RSS feed at /feed/markdown/ and an llms.txt file at the root listing the available content.', 'rankit-agent-ready'); ?></p>
 
             <table class="form-table" role="presentation">
                 <tr>
                     <th scope="row"><?php esc_html_e('Rewrite rules', 'rankit-agent-ready'); ?></th>
                     <td>
                         <p style="margin:0 0 8px;font-size:13px">
-                            <?php esc_html_e('Si /feed/markdown/ ou /llms.txt redirigent vers la page d\'accueil au lieu de retourner du Markdown, c\'est que les rewrite rules WordPress n\'ont pas été régénérées après la mise à jour du plugin.', 'rankit-agent-ready'); ?>
+                            <?php esc_html_e('If /feed/markdown/ or /llms.txt redirects to the homepage instead of returning Markdown, the WordPress rewrite rules were not regenerated after the plugin update.', 'rankit-agent-ready'); ?>
                         </p>
                         <a href="<?php echo esc_url(wp_nonce_url(admin_url('admin.php?page=rankit-agent-ready&action=rankagre_flush_rewrite'), 'rankagre_flush_rewrite')); ?>" class="button button-primary">
-                            <?php esc_html_e('Régénérer les rewrite rules WordPress', 'rankit-agent-ready'); ?>
+                            <?php esc_html_e('Regenerate WordPress rewrite rules', 'rankit-agent-ready'); ?>
                         </a>
                         <p style="margin:6px 0 0;font-size:12px;color:#646970">
-                            <?php esc_html_e('Équivalent à : Réglages → Permaliens → Enregistrer (sans rien changer).', 'rankit-agent-ready'); ?>
+                            <?php esc_html_e('Same as: Settings → Permalinks → Save (without changing anything).', 'rankit-agent-ready'); ?>
                         </p>
                     </td>
                 </tr>
                 <tr>
-                    <th scope="row"><?php esc_html_e('Feed Markdown', 'rankit-agent-ready'); ?></th>
+                    <th scope="row"><?php esc_html_e('Markdown feed', 'rankit-agent-ready'); ?></th>
                     <td>
                         <label>
                             <input type="checkbox" name="<?php echo esc_attr(RANKAGRE_OPTION_KEY); ?>[markdown_feed_enabled]" value="1" <?php checked($settings['markdown_feed_enabled'] ?? 1, 1); ?>>
-                            <?php esc_html_e('Activer le feed Markdown des derniers articles', 'rankit-agent-ready'); ?>
+                            <?php esc_html_e('Enable the Markdown feed of latest posts', 'rankit-agent-ready'); ?>
                         </label>
                         <p class="description">
-                            <?php esc_html_e('URL :', 'rankit-agent-ready'); ?>
+                            <?php esc_html_e('URL:', 'rankit-agent-ready'); ?>
                             <a href="<?php echo esc_url(get_feed_link('markdown')); ?>" target="_blank" rel="noopener"><code><?php echo esc_html(get_feed_link('markdown')); ?></code></a>
                             <br>
-                            <?php esc_html_e('Liste les 10 derniers articles publiés en Markdown. Annoncé automatiquement dans le RSS standard via &lt;atom:link&gt;.', 'rankit-agent-ready'); ?>
+                            <?php esc_html_e('Lists the 10 latest published posts in Markdown. Announced automatically in the standard RSS feed via &lt;atom:link&gt;.', 'rankit-agent-ready'); ?>
                             <br>
-                            <strong><?php esc_html_e('Si l\'URL ci-dessus redirige vers la page d\'accueil', 'rankit-agent-ready'); ?></strong>
-                            <?php esc_html_e('→ cliquez sur « Régénérer les rewrite rules » ci-dessus.', 'rankit-agent-ready'); ?>
+                            <strong><?php esc_html_e('If the URL above redirects to the homepage', 'rankit-agent-ready'); ?></strong>
+                            <?php esc_html_e('→ click “Regenerate rewrite rules” above.', 'rankit-agent-ready'); ?>
                         </p>
                     </td>
                 </tr>
                 <tr>
-                    <th scope="row"><?php esc_html_e('llms.txt (standard llmstxt.org)', 'rankit-agent-ready'); ?></th>
+                    <th scope="row"><?php esc_html_e('llms.txt (llmstxt.org standard)', 'rankit-agent-ready'); ?></th>
                     <td>
                         <label>
                             <input type="checkbox" name="<?php echo esc_attr(RANKAGRE_OPTION_KEY); ?>[llms_txt_enabled]" value="1" <?php checked($settings['llms_txt_enabled'] ?? 1, 1); ?>>
-                            <?php esc_html_e('Activer la route /llms.txt', 'rankit-agent-ready'); ?>
-                            <em style="color:#646970;font-size:12px;font-weight:normal"> <?php esc_html_e('(activé par défaut)', 'rankit-agent-ready'); ?></em>
+                            <?php esc_html_e('Enable the /llms.txt route', 'rankit-agent-ready'); ?>
+                            <em style="color:#646970;font-size:12px;font-weight:normal"> <?php esc_html_e('(enabled by default)', 'rankit-agent-ready'); ?></em>
                         </label>
                         <p class="description">
-                            <?php esc_html_e('URL :', 'rankit-agent-ready'); ?>
+                            <?php esc_html_e('URL:', 'rankit-agent-ready'); ?>
                             <a href="<?php echo esc_url(home_url('/llms.txt')); ?>" target="_blank" rel="noopener"><code><?php echo esc_html(home_url('/llms.txt')); ?></code></a>
                             <br>
-                            <?php esc_html_e('Standard de découverte de contenu pour LLMs (proposé par Jeremy Howard, llmstxt.org). Index Markdown structuré pointant vers les versions .md des articles, équivalent moderne du sitemap.xml pour les agents IA. Annoncé dans le HTTP Link header.', 'rankit-agent-ready'); ?>
+                            <?php esc_html_e('Content discovery standard for LLMs (proposed by Jeremy Howard, llmstxt.org). A structured Markdown index pointing to the .md versions of posts — the modern equivalent of sitemap.xml for AI agents. Announced in the HTTP Link header.', 'rankit-agent-ready'); ?>
                         </p>
 
                         <?php
@@ -8365,7 +8478,7 @@ Servi par Rankit Agent Ready (https://wp-agent-ready.com)</code></pre>
                                     <polyline points="22 4 12 14.01 9 11.01"/>
                                 </svg>
                                 <div class="rankagre-llms-state-body">
-                                    <strong><?php esc_html_e('Fichier physique détecté à la racine du site', 'rankit-agent-ready'); ?></strong>
+                                    <strong><?php esc_html_e('Physical file detected at the site root', 'rankit-agent-ready'); ?></strong>
                                     <p class="rankagre-llms-state-detail">
                                         <?php
                                         // v0.9.93 : pattern sécurisé wp_kses(sprintf(__())). La variable
@@ -8374,7 +8487,7 @@ Servi par Rankit Agent Ready (https://wp-agent-ready.com)</code></pre>
                                         echo wp_kses(
                                             sprintf(
                                                 /* translators: %1$s: chemin fichier dans <code>, %2$s: taille, %3$s: date */
-                                                __('Apache sert directement %1$s (priorité sur la génération WordPress). Taille : %2$s. Dernière modification : %3$s.', 'rankit-agent-ready'),
+                                                __('Apache serves %1$s directly (takes priority over WordPress generation). Size: %2$s. Last modified: %3$s.', 'rankit-agent-ready'),
                                                 '<code>' . esc_html($llms_state['physical_file_path']) . '</code>',
                                                 esc_html(size_format($llms_state['physical_file_size'])),
                                                 esc_html(wp_date(get_option('date_format') . ' ' . get_option('time_format'), $llms_state['physical_file_modified']))
@@ -8386,11 +8499,11 @@ Servi par Rankit Agent Ready (https://wp-agent-ready.com)</code></pre>
                                     <p class="rankagre-llms-state-tracking">
                                         <?php if ($llms_state['tracking_active']): ?>
                                             <span class="rankagre-llms-tracking-on">
-                                                <?php esc_html_e('✓ Tracking actif via .htaccess pour les bots IA (les visiteurs humains accèdent en direct, sans surcharge PHP)', 'rankit-agent-ready'); ?>
+                                                <?php esc_html_e('✓ Tracking active via .htaccess for AI bots (human visitors access it directly, with no PHP overhead)', 'rankit-agent-ready'); ?>
                                             </span>
                                         <?php else: ?>
                                             <span class="rankagre-llms-tracking-off">
-                                                <?php esc_html_e('Tracking désactivé. Activez "Logger les visites des bots IA" dans Configuration > Activité IA pour mesurer qui lit ce fichier.', 'rankit-agent-ready'); ?>
+                                                <?php esc_html_e('Tracking disabled. Enable "Log visits from AI bots" in Configuration > AI activity to measure who reads this file.', 'rankit-agent-ready'); ?>
                                             </span>
                                         <?php endif; ?>
                                     </p>
@@ -8404,15 +8517,15 @@ Servi par Rankit Agent Ready (https://wp-agent-ready.com)</code></pre>
                                         <p class="rankagre-llms-state-note">
                                             <strong><?php
                                                 /* translators: %s: nom de l'extension SEO */
-                                                echo esc_html(sprintf(__('Ce fichier est généré par %s.', 'rankit-agent-ready'), $rankagre_llms_owner['label']));
+                                                echo esc_html(sprintf(__('This file is generated by %s.', 'rankit-agent-ready'), $rankagre_llms_owner['label']));
                                             ?></strong>
                                             <?php
                                             if ($rankagre_llms_owner['regenerates']) {
-                                                echo ' ' . esc_html__('Le supprimer ne suffit pas : l\'extension le recrée.', 'rankit-agent-ready');
+                                                echo ' ' . esc_html__('Deleting it is not enough: that plugin recreates it.', 'rankit-agent-ready');
                                             }
                                             echo ' ' . esc_html(sprintf(
                                                 /* translators: %s: chemin du réglage dans l'autre extension */
-                                                __('Pour servir le llms.txt de Rankit Agent Ready (liens vers les versions .md), désactivez la fonction llms.txt dans %s. Rankit Agent Ready ne modifie jamais les réglages d\'une autre extension.', 'rankit-agent-ready'),
+                                                __('To serve the Rankit Agent Ready llms.txt (with links to the .md versions), turn off the llms.txt feature in %s. Rankit Agent Ready never changes another plugin\'s settings.', 'rankit-agent-ready'),
                                                 $rankagre_llms_owner['where']
                                             ));
                                             ?>
@@ -8420,7 +8533,7 @@ Servi par Rankit Agent Ready (https://wp-agent-ready.com)</code></pre>
                                     <?php else: ?>
                                         <p class="rankagre-llms-state-note">
                                             <em>
-                                                <?php esc_html_e('Note : la case "Activer la route" ci-dessus n\'a aucun effet tant que ce fichier physique existe. Le contenu servi est celui du fichier, pas la version générée par WordPress. Pour utiliser la version dynamique du plugin, supprimez le fichier physique.', 'rankit-agent-ready'); ?>
+                                                <?php esc_html_e('Note: the "Enable the route" checkbox above has no effect as long as this physical file exists. The content served is the file\'s, not the version generated by WordPress. To use the plugin\'s dynamic version, delete the physical file.', 'rankit-agent-ready'); ?>
                                             </em>
                                         </p>
                                     <?php endif; ?>
@@ -8434,18 +8547,18 @@ Servi par Rankit Agent Ready (https://wp-agent-ready.com)</code></pre>
                                     <line x1="12" y1="8" x2="12.01" y2="8"/>
                                 </svg>
                                 <div class="rankagre-llms-state-body">
-                                    <strong><?php esc_html_e('Aucun fichier physique à la racine', 'rankit-agent-ready'); ?></strong>
+                                    <strong><?php esc_html_e('No physical file at the root', 'rankit-agent-ready'); ?></strong>
                                     <p class="rankagre-llms-state-detail">
-                                        <?php esc_html_e('WordPress génère dynamiquement /llms.txt à chaque requête (avec cache transient 12h pour soulager le serveur).', 'rankit-agent-ready'); ?>
+                                        <?php esc_html_e('WordPress generates /llms.txt dynamically on each request (with a 12-hour transient cache to reduce server load).', 'rankit-agent-ready'); ?>
                                     </p>
                                     <p class="rankagre-llms-state-tracking">
                                         <?php if ($llms_state['tracking_active']): ?>
                                             <span class="rankagre-llms-tracking-on">
-                                                <?php esc_html_e('✓ Tracking actif : chaque hit IA est enregistré dans le dashboard analytics', 'rankit-agent-ready'); ?>
+                                                <?php esc_html_e('✓ Tracking active: every AI hit is recorded in the analytics dashboard', 'rankit-agent-ready'); ?>
                                             </span>
                                         <?php else: ?>
                                             <span class="rankagre-llms-tracking-off">
-                                                <?php esc_html_e('Tracking désactivé. Activez "Logger les visites des bots IA" dans Configuration > Activité IA pour mesurer qui lit ce fichier.', 'rankit-agent-ready'); ?>
+                                                <?php esc_html_e('Tracking disabled. Enable "Log visits from AI bots" in Configuration > AI activity to measure who reads this file.', 'rankit-agent-ready'); ?>
                                             </span>
                                         <?php endif; ?>
                                     </p>
@@ -8458,9 +8571,9 @@ Servi par Rankit Agent Ready (https://wp-agent-ready.com)</code></pre>
                                     <line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/>
                                 </svg>
                                 <div class="rankagre-llms-state-body">
-                                    <strong><?php esc_html_e('Route /llms.txt désactivée', 'rankit-agent-ready'); ?></strong>
+                                    <strong><?php esc_html_e('/llms.txt route disabled', 'rankit-agent-ready'); ?></strong>
                                     <p class="rankagre-llms-state-detail">
-                                        <?php esc_html_e('Aucun fichier physique et la case ci-dessus est décochée : l\'URL /llms.txt retourne 404. Cochez la case pour activer la génération dynamique par WordPress, ou créez un fichier llms.txt physique à la racine.', 'rankit-agent-ready'); ?>
+                                        <?php esc_html_e('No physical file and the box above is unchecked: the /llms.txt URL returns 404. Check the box to enable dynamic generation by WordPress, or create a physical llms.txt file at the root.', 'rankit-agent-ready'); ?>
                                     </p>
                                 </div>
                             </div>
@@ -8479,18 +8592,18 @@ Servi par Rankit Agent Ready (https://wp-agent-ready.com)</code></pre>
                     : ['serving_mode' => 'dynamic', 'physical_file_path' => '', 'physical_file_size' => 0, 'physical_file_modified' => 0];
                 ?>
                 <tr>
-                    <th scope="row"><?php esc_html_e('llms-full.txt (index complet)', 'rankit-agent-ready'); ?></th>
+                    <th scope="row"><?php esc_html_e('llms-full.txt (full index)', 'rankit-agent-ready'); ?></th>
                     <td>
                         <label>
                             <input type="checkbox" name="<?php echo esc_attr(RANKAGRE_OPTION_KEY); ?>[llms_full_txt_enabled]" value="1" <?php checked($settings['llms_full_txt_enabled'] ?? 1, 1); ?>>
-                            <?php esc_html_e('Activer la route /llms-full.txt', 'rankit-agent-ready'); ?>
-                            <em style="color:#646970;font-size:12px;font-weight:normal"> <?php esc_html_e('(activé par défaut)', 'rankit-agent-ready'); ?></em>
+                            <?php esc_html_e('Enable the /llms-full.txt route', 'rankit-agent-ready'); ?>
+                            <em style="color:#646970;font-size:12px;font-weight:normal"> <?php esc_html_e('(enabled by default)', 'rankit-agent-ready'); ?></em>
                         </label>
                         <p class="description">
-                            <?php esc_html_e('URL :', 'rankit-agent-ready'); ?>
+                            <?php esc_html_e('URL:', 'rankit-agent-ready'); ?>
                             <a href="<?php echo esc_url(home_url('/llms-full.txt')); ?>" target="_blank" rel="noopener"><code><?php echo esc_html(home_url('/llms-full.txt')); ?></code></a>
                             <br>
-                            <?php esc_html_e('Index complet concaténant tout le contenu Markdown du site dans un seul fichier. Standard de facto adopté par Anthropic, Cloudflare, Pinecone, etc. Permet à un LLM d\'ingérer tout le site en un GET.', 'rankit-agent-ready'); ?>
+                            <?php esc_html_e('Full index concatenating all of the site\'s Markdown content into a single file. De facto standard adopted by Anthropic, Cloudflare, Pinecone, etc. Lets an LLM ingest the entire site in one GET.', 'rankit-agent-ready'); ?>
                         </p>
 
                         <?php if ($llms_full_state['serving_mode'] === 'physical'): ?>
@@ -8500,13 +8613,13 @@ Servi par Rankit Agent Ready (https://wp-agent-ready.com)</code></pre>
                                     <polyline points="22 4 12 14.01 9 11.01"/>
                                 </svg>
                                 <div class="rankagre-llms-state-body">
-                                    <strong><?php esc_html_e('Fichier physique détecté à la racine du site', 'rankit-agent-ready'); ?></strong>
+                                    <strong><?php esc_html_e('Physical file detected at the site root', 'rankit-agent-ready'); ?></strong>
                                     <p class="rankagre-llms-state-detail">
                                         <?php
                                         echo wp_kses(
                                             sprintf(
                                                 /* translators: %1$s: chemin fichier, %2$s: taille, %3$s: date */
-                                                __('Apache sert directement %1$s (priorité sur la génération WordPress). Taille : %2$s. Dernière modification : %3$s.', 'rankit-agent-ready'),
+                                                __('Apache serves %1$s directly (takes priority over WordPress generation). Size: %2$s. Last modified: %3$s.', 'rankit-agent-ready'),
                                                 '<code>' . esc_html($llms_full_state['physical_file_path']) . '</code>',
                                                 esc_html(size_format($llms_full_state['physical_file_size'])),
                                                 esc_html(wp_date(get_option('date_format') . ' ' . get_option('time_format'), $llms_full_state['physical_file_modified']))
@@ -8516,10 +8629,10 @@ Servi par Rankit Agent Ready (https://wp-agent-ready.com)</code></pre>
                                         ?>
                                     </p>
                                     <p class="rankagre-llms-state-tracking" style="color:#00674f;margin:6px 0 0;font-size:12px">
-                                        ✓ <?php esc_html_e('Tracking actif via .htaccess pour les bots IA (les visiteurs humains accèdent en direct, sans surcharge PHP)', 'rankit-agent-ready'); ?>
+                                        ✓ <?php esc_html_e('Tracking active via .htaccess for AI bots (human visitors get direct access, with no PHP overhead)', 'rankit-agent-ready'); ?>
                                     </p>
                                     <p class="rankagre-llms-state-note" style="color:#646970;margin:6px 0 0;font-size:12px;font-style:italic">
-                                        <?php esc_html_e('Note : la case "Activer la route" ci-dessus n\'a aucun effet tant que ce fichier physique existe. Le contenu servi est celui du fichier, pas la version générée par WordPress. Pour utiliser la version dynamique, supprimez le fichier physique.', 'rankit-agent-ready'); ?>
+                                        <?php esc_html_e('Note: the "Enable route" box above has no effect as long as this physical file exists. The content served is the file\'s, not the version generated by WordPress. To use the dynamic version, delete the physical file.', 'rankit-agent-ready'); ?>
                                     </p>
                                 </div>
                             </div>
@@ -8531,9 +8644,9 @@ Servi par Rankit Agent Ready (https://wp-agent-ready.com)</code></pre>
                                     <path d="M12 8h.01"/>
                                 </svg>
                                 <div class="rankagre-llms-state-body">
-                                    <strong><?php esc_html_e('Génération dynamique par WordPress', 'rankit-agent-ready'); ?></strong>
+                                    <strong><?php esc_html_e('Dynamic generation by WordPress', 'rankit-agent-ready'); ?></strong>
                                     <p class="rankagre-llms-state-detail">
-                                        <?php esc_html_e('Le fichier est généré à la volée par WordPress (cache transient 24h, vidé automatiquement à chaque publication ou exclusion).', 'rankit-agent-ready'); ?>
+                                        <?php esc_html_e('The file is generated on the fly by WordPress (24-hour transient cache, cleared automatically on every publication or exclusion).', 'rankit-agent-ready'); ?>
                                     </p>
                                 </div>
                             </div>
@@ -8544,9 +8657,9 @@ Servi par Rankit Agent Ready (https://wp-agent-ready.com)</code></pre>
                                     <line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/>
                                 </svg>
                                 <div class="rankagre-llms-state-body">
-                                    <strong><?php esc_html_e('Route /llms-full.txt désactivée', 'rankit-agent-ready'); ?></strong>
+                                    <strong><?php esc_html_e('/llms-full.txt route disabled', 'rankit-agent-ready'); ?></strong>
                                     <p class="rankagre-llms-state-detail">
-                                        <?php esc_html_e('Aucun fichier physique et la case ci-dessus est décochée : l\'URL /llms-full.txt retourne 404.', 'rankit-agent-ready'); ?>
+                                        <?php esc_html_e('No physical file and the box above is unchecked: the /llms-full.txt URL returns 404.', 'rankit-agent-ready'); ?>
                                     </p>
                                 </div>
                             </div>
@@ -8560,19 +8673,67 @@ Servi par Rankit Agent Ready (https://wp-agent-ready.com)</code></pre>
                     ? \RankitAgentReady\detect_sitemap_md_state()
                     : ['serving_mode' => 'dynamic', 'physical_file_path' => '', 'physical_file_size' => 0, 'physical_file_modified' => 0];
                 ?>
+                <tr id="rankagre-agent-search-row">
+                    <th scope="row"><?php esc_html_e('Search for AI agents', 'rankit-agent-ready'); ?></th>
+                    <td>
+                        <label>
+                            <input type="checkbox" name="<?php echo esc_attr(RANKAGRE_OPTION_KEY); ?>[agent_search_enabled]" value="1" <?php checked($settings['agent_search_enabled'] ?? 0, 1); ?>>
+                            <?php esc_html_e('Enable the /.well-known/search endpoint', 'rankit-agent-ready'); ?>
+                            <em style="color:#646970;font-size:12px;font-weight:normal"> <?php esc_html_e('(disabled by default)', 'rankit-agent-ready'); ?></em>
+                        </label>
+                        <p class="description">
+                            <?php esc_html_e('URL:', 'rankit-agent-ready'); ?>
+                            <a href="<?php echo esc_url(home_url('/.well-known/search?q=wordpress')); ?>" target="_blank" rel="noopener"><code><?php echo esc_html(home_url('/.well-known/search?q={query}')); ?></code></a>
+                            <br>
+                            <?php esc_html_e('An AI agent asks a question and gets the most relevant passages of your site in Markdown, instead of crawling your pages one by one. The plugin advertises this address in your pages ("agent:" meta tags), in Markdown responses and in llms.txt, following the "Search for Agents" convention launched by Cloudflare in November 2026. Everything runs on your site, with no external service.', 'rankit-agent-ready'); ?>
+                            <br>
+                            <?php esc_html_e('The search covers the content already exposed in Markdown (same exclusions, never private or protected content) and follows your bot access policy. It matches the words of the question, not their meaning. If your site is behind Cloudflare with "Search for Agents" enabled, leave this option off: Cloudflare already answers at this address. After enabling it, click "Regenerate .md files" (Cache & Static tab) so that the .md files already generated carry the announcement too.', 'rankit-agent-ready'); ?>
+                        </p>
+                        <?php
+                        if (!empty($settings['agent_search_enabled']) && function_exists(__NAMESPACE__ . '\\rankagre_agent_search_summary')) :
+                            $rankagre_as = \RankitAgentReady\rankagre_agent_search_summary();
+                            ?>
+                            <div class="rankagre-llms-state" style="margin-top:10px">
+                                <div class="rankagre-llms-state-body">
+                                    <strong><?php
+                                        /* translators: 1: number of searches over the last 30 days, 2: number of searches today */
+                                        echo esc_html(sprintf(__('%1$d agent searches over 30 days, including %2$d today', 'rankit-agent-ready'), absint($rankagre_as['total_30']), absint($rankagre_as['today'])));
+                                    ?></strong>
+                                    <?php if (!empty($rankagre_as['top'])) : ?>
+                                        <p class="rankagre-llms-state-detail" style="margin:6px 0 2px"><?php esc_html_e('Most frequent questions:', 'rankit-agent-ready'); ?></p>
+                                        <ul style="margin:0 0 0 18px;list-style:disc">
+                                            <?php foreach ($rankagre_as['top'] as $rankagre_q => $rankagre_n) : ?>
+                                                <li><code><?php echo esc_html((string) $rankagre_q); ?></code> × <?php echo absint($rankagre_n); ?></li>
+                                            <?php endforeach; ?>
+                                        </ul>
+                                    <?php endif; ?>
+                                    <?php if (!empty($rankagre_as['empty'])) : ?>
+                                        <p class="rankagre-llms-state-detail" style="margin:8px 0 2px"><?php esc_html_e('Questions that returned no result (ideas for content to write):', 'rankit-agent-ready'); ?></p>
+                                        <ul style="margin:0 0 0 18px;list-style:disc">
+                                            <?php foreach ($rankagre_as['empty'] as $rankagre_q => $rankagre_n) : ?>
+                                                <li><code><?php echo esc_html((string) $rankagre_q); ?></code> × <?php echo absint($rankagre_n); ?></li>
+                                            <?php endforeach; ?>
+                                        </ul>
+                                    <?php endif; ?>
+                                    <p class="rankagre-llms-state-detail" style="margin:8px 0 0"><?php esc_html_e('These statistics stay on your site: no IP address is kept and nothing is sent anywhere.', 'rankit-agent-ready'); ?></p>
+                                </div>
+                            </div>
+                        <?php endif; ?>
+                    </td>
+                </tr>
                 <tr>
-                    <th scope="row"><?php esc_html_e('sitemap-md.xml (sitemap dédié aux .md)', 'rankit-agent-ready'); ?></th>
+                    <th scope="row"><?php esc_html_e('sitemap-md.xml (sitemap dedicated to .md files)', 'rankit-agent-ready'); ?></th>
                     <td>
                         <label>
                             <input type="checkbox" name="<?php echo esc_attr(RANKAGRE_OPTION_KEY); ?>[sitemap_md_enabled]" value="1" <?php checked($settings['sitemap_md_enabled'] ?? 1, 1); ?>>
-                            <?php esc_html_e('Activer la route /sitemap-md.xml', 'rankit-agent-ready'); ?>
-                            <em style="color:#646970;font-size:12px;font-weight:normal"> <?php esc_html_e('(activé par défaut)', 'rankit-agent-ready'); ?></em>
+                            <?php esc_html_e('Enable the /sitemap-md.xml route', 'rankit-agent-ready'); ?>
+                            <em style="color:#646970;font-size:12px;font-weight:normal"> <?php esc_html_e('(enabled by default)', 'rankit-agent-ready'); ?></em>
                         </label>
                         <p class="description">
-                            <?php esc_html_e('URL :', 'rankit-agent-ready'); ?>
+                            <?php esc_html_e('URL:', 'rankit-agent-ready'); ?>
                             <a href="<?php echo esc_url(home_url('/sitemap-md.xml')); ?>" target="_blank" rel="noopener"><code><?php echo esc_html(home_url('/sitemap-md.xml')); ?></code></a>
                             <br>
-                            <?php esc_html_e('Sitemap XML conforme au protocole sitemaps.org, listant toutes les URLs .md du site avec leur date de dernière modification. Permet aux bots IA de découvrir et crawler chaque .md individuellement. Annoncé dans /robots.txt.', 'rankit-agent-ready'); ?>
+                            <?php esc_html_e('XML sitemap compliant with the sitemaps.org protocol, listing every .md URL on the site with its last modified date. Lets AI bots discover and crawl each .md individually. Announced in /robots.txt.', 'rankit-agent-ready'); ?>
                         </p>
 
                         <?php if ($sitemap_md_state['serving_mode'] === 'physical'): ?>
@@ -8582,13 +8743,13 @@ Servi par Rankit Agent Ready (https://wp-agent-ready.com)</code></pre>
                                     <polyline points="22 4 12 14.01 9 11.01"/>
                                 </svg>
                                 <div class="rankagre-llms-state-body">
-                                    <strong><?php esc_html_e('Fichier physique détecté à la racine du site', 'rankit-agent-ready'); ?></strong>
+                                    <strong><?php esc_html_e('Physical file detected at the site root', 'rankit-agent-ready'); ?></strong>
                                     <p class="rankagre-llms-state-detail">
                                         <?php
                                         echo wp_kses(
                                             sprintf(
                                                 /* translators: %1$s: file path in <code>, %2$s: size, %3$s: last modified date */
-                                                __('Apache sert directement %1$s. Taille : %2$s. Dernière modification : %3$s.', 'rankit-agent-ready'),
+                                                __('Apache serves %1$s directly. Size: %2$s. Last modified: %3$s.', 'rankit-agent-ready'),
                                                 '<code>' . esc_html($sitemap_md_state['physical_file_path']) . '</code>',
                                                 esc_html(size_format($sitemap_md_state['physical_file_size'])),
                                                 esc_html(wp_date(get_option('date_format') . ' ' . get_option('time_format'), $sitemap_md_state['physical_file_modified']))
@@ -8598,7 +8759,7 @@ Servi par Rankit Agent Ready (https://wp-agent-ready.com)</code></pre>
                                         ?>
                                     </p>
                                     <p class="rankagre-llms-state-tracking" style="color:#00674f;margin:6px 0 0;font-size:12px">
-                                        ✓ <?php esc_html_e('Tracking actif via .htaccess pour les bots IA', 'rankit-agent-ready'); ?>
+                                        ✓ <?php esc_html_e('Tracking active via .htaccess for AI bots', 'rankit-agent-ready'); ?>
                                     </p>
                                 </div>
                             </div>
@@ -8610,9 +8771,9 @@ Servi par Rankit Agent Ready (https://wp-agent-ready.com)</code></pre>
                                     <path d="M12 8h.01"/>
                                 </svg>
                                 <div class="rankagre-llms-state-body">
-                                    <strong><?php esc_html_e('Génération dynamique par WordPress', 'rankit-agent-ready'); ?></strong>
+                                    <strong><?php esc_html_e('Dynamic generation by WordPress', 'rankit-agent-ready'); ?></strong>
                                     <p class="rankagre-llms-state-detail">
-                                        <?php esc_html_e('Le sitemap est généré à la volée par WordPress (cache transient 24h, vidé automatiquement à chaque publication ou exclusion).', 'rankit-agent-ready'); ?>
+                                        <?php esc_html_e('The sitemap is generated on the fly by WordPress (24-hour transient cache, cleared automatically on every publication or exclusion).', 'rankit-agent-ready'); ?>
                                     </p>
                                 </div>
                             </div>
@@ -8623,9 +8784,9 @@ Servi par Rankit Agent Ready (https://wp-agent-ready.com)</code></pre>
                                     <line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/>
                                 </svg>
                                 <div class="rankagre-llms-state-body">
-                                    <strong><?php esc_html_e('Route /sitemap-md.xml désactivée', 'rankit-agent-ready'); ?></strong>
+                                    <strong><?php esc_html_e('/sitemap-md.xml route disabled', 'rankit-agent-ready'); ?></strong>
                                     <p class="rankagre-llms-state-detail">
-                                        <?php esc_html_e('Aucun fichier physique et la case ci-dessus est décochée : l\'URL /sitemap-md.xml retourne 404.', 'rankit-agent-ready'); ?>
+                                        <?php esc_html_e('No physical file and the box above is unchecked: the /sitemap-md.xml URL returns 404.', 'rankit-agent-ready'); ?>
                                     </p>
                                 </div>
                             </div>
@@ -8635,45 +8796,45 @@ Servi par Rankit Agent Ready (https://wp-agent-ready.com)</code></pre>
 
 
             </table>
-            <p class="description"><?php esc_html_e('Options de la librairie league/html-to-markdown vendorisée. À ne modifier que si vous savez ce que vous faites.', 'rankit-agent-ready'); ?></p>
+            <p class="description"><?php esc_html_e('Options for the bundled league/html-to-markdown library. Only change these if you know what you are doing.', 'rankit-agent-ready'); ?></p>
 
             <table class="form-table" role="presentation">
                 <tr>
-                    <th scope="row"><label for="header_style"><?php esc_html_e('Style des titres', 'rankit-agent-ready'); ?></label></th>
+                    <th scope="row"><label for="header_style"><?php esc_html_e('Heading style', 'rankit-agent-ready'); ?></label></th>
                     <td>
                         <select id="header_style" name="<?php echo esc_attr(RANKAGRE_OPTION_KEY); ?>[header_style]">
-                            <option value="atx" <?php selected($settings['header_style'], 'atx'); ?>><?php esc_html_e('ATX (# Titre), recommandé', 'rankit-agent-ready'); ?></option>
-                            <option value="setext" <?php selected($settings['header_style'], 'setext'); ?>><?php esc_html_e('Setext (Titre suivi de === ou ---)', 'rankit-agent-ready'); ?></option>
+                            <option value="atx" <?php selected($settings['header_style'], 'atx'); ?>><?php esc_html_e('ATX (# Heading), recommended', 'rankit-agent-ready'); ?></option>
+                            <option value="setext" <?php selected($settings['header_style'], 'setext'); ?>><?php esc_html_e('Setext (Heading followed by === or ---)', 'rankit-agent-ready'); ?></option>
                         </select>
                     </td>
                 </tr>
                 <tr>
-                    <th scope="row"><?php esc_html_e('Options de conversion', 'rankit-agent-ready'); ?></th>
+                    <th scope="row"><?php esc_html_e('Conversion options', 'rankit-agent-ready'); ?></th>
                     <td>
                         <fieldset>
                             <label>
                                 <input type="checkbox" name="<?php echo esc_attr(RANKAGRE_OPTION_KEY); ?>[hard_break]" value="1" <?php checked($settings['hard_break'], 1); ?>>
-                                <?php esc_html_e('Convertir les <br> en sauts de ligne durs', 'rankit-agent-ready'); ?>
+                                <?php esc_html_e('Convert <br> to hard line breaks', 'rankit-agent-ready'); ?>
                             </label><br>
                             <label>
                                 <input type="checkbox" name="<?php echo esc_attr(RANKAGRE_OPTION_KEY); ?>[strip_tags]" value="1" <?php checked($settings['strip_tags'], 1); ?>>
-                                <?php esc_html_e('Supprimer les balises HTML sans équivalent Markdown', 'rankit-agent-ready'); ?>
+                                <?php esc_html_e('Strip HTML tags with no Markdown equivalent', 'rankit-agent-ready'); ?>
                             </label>
                         </fieldset>
                     </td>
                 </tr>
                 <tr>
-                    <th scope="row"><label for="remove_nodes"><?php esc_html_e('Nodes DOM à supprimer', 'rankit-agent-ready'); ?></label></th>
+                    <th scope="row"><label for="remove_nodes"><?php esc_html_e('DOM nodes to remove', 'rankit-agent-ready'); ?></label></th>
                     <td>
                         <input type="text" id="remove_nodes" name="<?php echo esc_attr(RANKAGRE_OPTION_KEY); ?>[remove_nodes]" value="<?php echo esc_attr($settings['remove_nodes']); ?>" class="regular-text" placeholder="script style">
-                        <p class="description"><?php esc_html_e('Liste séparée par espaces. Recommandé : « script style ».', 'rankit-agent-ready'); ?></p>
+                        <p class="description"><?php esc_html_e('Space-separated list. Recommended: “script style”.', 'rankit-agent-ready'); ?></p>
                     </td>
                 </tr>
                 <tr>
-                    <th scope="row"><label for="cache_duration_minutes"><?php esc_html_e('Durée du cache (minutes)', 'rankit-agent-ready'); ?></label></th>
+                    <th scope="row"><label for="cache_duration_minutes"><?php esc_html_e('Cache duration (minutes)', 'rankit-agent-ready'); ?></label></th>
                     <td>
                         <input type="number" id="cache_duration_minutes" name="<?php echo esc_attr(RANKAGRE_OPTION_KEY); ?>[cache_duration_minutes]" value="<?php echo esc_attr((int) $settings['cache_duration_minutes']); ?>" min="1" max="10080" class="small-text">
-                        <p class="description"><?php esc_html_e('Cache de la conversion HTML → Markdown (compatible Redis/Memcached via wp_cache). Par défaut : 60 minutes.', 'rankit-agent-ready'); ?></p>
+                        <p class="description"><?php esc_html_e('Cache for the HTML → Markdown conversion (Redis/Memcached compatible via wp_cache). Default: 60 minutes.', 'rankit-agent-ready'); ?></p>
                     </td>
                 </tr>
                 <tr>
@@ -8695,16 +8856,16 @@ Servi par Rankit Agent Ready (https://wp-agent-ready.com)</code></pre>
                                  style="margin-top:16px">
                             <summary>
                                 <span class="rankagre-collapsible-summary-icon"><?php echo wp_kses(\RankitAgentReady\icon('settings', ['size' => 16]), \RankitAgentReady\kses_svg()); ?></span>
-                                <span class="rankagre-collapsible-summary-title"><?php esc_html_e('Caches secondaires (avancé)', 'rankit-agent-ready'); ?></span>
-                                <span class="rankagre-collapsible-summary-meta"><?php esc_html_e('4 réglages optionnels', 'rankit-agent-ready'); ?></span>
+                                <span class="rankagre-collapsible-summary-title"><?php esc_html_e('Secondary caches (advanced)', 'rankit-agent-ready'); ?></span>
+                                <span class="rankagre-collapsible-summary-meta"><?php esc_html_e('4 optional settings', 'rankit-agent-ready'); ?></span>
                                 <?php echo wp_kses(\RankitAgentReady\icon('chevron-down', ['class' => 'rankagre-collapsible-chevron', 'size' => 18]), \RankitAgentReady\kses_svg()); ?>
                             </summary>
                             <div class="rankagre-collapsible-body">
-                                <p class="description" style="margin:0 0 16px"><?php esc_html_e('Ces durées contrôlent les caches secondaires (feed Markdown, llms.txt, archives catégorie/tag/auteur). Par défaut 60 minutes, ce qui convient à 95 % des sites. Augmentez si votre contenu change rarement (cache plus long = moins de charge serveur), réduisez si vos articles changent souvent et que vous voulez voir les changements rapidement.', 'rankit-agent-ready'); ?></p>
+                                <p class="description" style="margin:0 0 16px"><?php esc_html_e('These durations control the secondary caches (Markdown feed, llms.txt, category/tag/author archives). The default is 60 minutes, which suits most sites (95% never need to change it). Increase them if your content rarely changes (longer cache = less server load); reduce them if your posts change often and you want changes to show up quickly.', 'rankit-agent-ready'); ?></p>
                                 <table class="form-table" style="margin-top:0">
                                     <tr>
                                         <th scope="row" style="width:280px;font-weight:400">
-                                            <label for="feed_cache_minutes"><?php esc_html_e('Feed Markdown (/feed/markdown/)', 'rankit-agent-ready'); ?></label>
+                                            <label for="feed_cache_minutes"><?php esc_html_e('Markdown feed (/feed/markdown/)', 'rankit-agent-ready'); ?></label>
                                         </th>
                                         <td>
                                             <input type="number"
@@ -8712,13 +8873,13 @@ Servi par Rankit Agent Ready (https://wp-agent-ready.com)</code></pre>
                                                    name="<?php echo esc_attr(RANKAGRE_OPTION_KEY); ?>[feed_cache_minutes]"
                                                    value="<?php echo esc_attr((int) ($settings['feed_cache_minutes'] ?? 60)); ?>"
                                                    min="1" max="10080" class="small-text">
-                                            <span class="description"><?php esc_html_e('min.', 'rankit-agent-ready'); ?></span>
-                                            <p class="description"><?php esc_html_e('Cache transient du feed Markdown généré. Filtre dév : rankagre_feed_cache_duration', 'rankit-agent-ready'); ?></p>
+                                            <span class="description"><?php esc_html_e('min', 'rankit-agent-ready'); ?></span>
+                                            <p class="description"><?php esc_html_e('Transient cache for the generated Markdown feed. Dev filter: rankagre_feed_cache_duration', 'rankit-agent-ready'); ?></p>
                                         </td>
                                     </tr>
                                     <tr>
                                         <th scope="row" style="font-weight:400">
-                                            <label for="feed_static_ttl_minutes"><?php esc_html_e('TTL feed statique sur disque', 'rankit-agent-ready'); ?></label>
+                                            <label for="feed_static_ttl_minutes"><?php esc_html_e('Static on-disk feed TTL', 'rankit-agent-ready'); ?></label>
                                         </th>
                                         <td>
                                             <input type="number"
@@ -8726,8 +8887,8 @@ Servi par Rankit Agent Ready (https://wp-agent-ready.com)</code></pre>
                                                    name="<?php echo esc_attr(RANKAGRE_OPTION_KEY); ?>[feed_static_ttl_minutes]"
                                                    value="<?php echo esc_attr((int) ($settings['feed_static_ttl_minutes'] ?? 60)); ?>"
                                                    min="1" max="10080" class="small-text">
-                                            <span class="description"><?php esc_html_e('min.', 'rankit-agent-ready'); ?></span>
-                                            <p class="description"><?php esc_html_e('Au-delà de cette durée, le fichier feed.md sur disque est régénéré. Filtre dév : rankagre_feed_static_ttl', 'rankit-agent-ready'); ?></p>
+                                            <span class="description"><?php esc_html_e('min', 'rankit-agent-ready'); ?></span>
+                                            <p class="description"><?php esc_html_e('Past this duration, the feed.md file on disk is regenerated. Dev filter: rankagre_feed_static_ttl', 'rankit-agent-ready'); ?></p>
                                         </td>
                                     </tr>
                                     <tr>
@@ -8740,13 +8901,13 @@ Servi par Rankit Agent Ready (https://wp-agent-ready.com)</code></pre>
                                                    name="<?php echo esc_attr(RANKAGRE_OPTION_KEY); ?>[llms_txt_cache_minutes]"
                                                    value="<?php echo esc_attr((int) ($settings['llms_txt_cache_minutes'] ?? 60)); ?>"
                                                    min="1" max="10080" class="small-text">
-                                            <span class="description"><?php esc_html_e('min.', 'rankit-agent-ready'); ?></span>
-                                            <p class="description"><?php esc_html_e('Cache du sommaire llms.txt. Structure stable : on peut monter à 720 min (12 h) ou plus. Filtre dév : rankagre_llms_txt_cache_duration', 'rankit-agent-ready'); ?></p>
+                                            <span class="description"><?php esc_html_e('min', 'rankit-agent-ready'); ?></span>
+                                            <p class="description"><?php esc_html_e('Cache for the llms.txt table of contents. Its structure is stable: you can go up to 720 min (12 h) or more. Dev filter: rankagre_llms_txt_cache_duration', 'rankit-agent-ready'); ?></p>
                                         </td>
                                     </tr>
                                     <tr>
                                         <th scope="row" style="font-weight:400">
-                                            <label for="md_archives_cache_minutes"><?php esc_html_e('Archives Markdown (catégorie / tag / auteur)', 'rankit-agent-ready'); ?></label>
+                                            <label for="md_archives_cache_minutes"><?php esc_html_e('Markdown archives (category / tag / author)', 'rankit-agent-ready'); ?></label>
                                         </th>
                                         <td>
                                             <input type="number"
@@ -8754,8 +8915,8 @@ Servi par Rankit Agent Ready (https://wp-agent-ready.com)</code></pre>
                                                    name="<?php echo esc_attr(RANKAGRE_OPTION_KEY); ?>[md_archives_cache_minutes]"
                                                    value="<?php echo esc_attr((int) ($settings['md_archives_cache_minutes'] ?? 60)); ?>"
                                                    min="1" max="10080" class="small-text">
-                                            <span class="description"><?php esc_html_e('min.', 'rankit-agent-ready'); ?></span>
-                                            <p class="description"><?php esc_html_e('Cache des pages /category/slug.md, /tag/slug.md, /author/slug.md. Filtre dév : rankagre_md_archives_cache_duration', 'rankit-agent-ready'); ?></p>
+                                            <span class="description"><?php esc_html_e('min', 'rankit-agent-ready'); ?></span>
+                                            <p class="description"><?php esc_html_e('Cache for /category/slug.md, /tag/slug.md and /author/slug.md pages. Dev filter: rankagre_md_archives_cache_duration', 'rankit-agent-ready'); ?></p>
                                         </td>
                                     </tr>
                                 </table>
@@ -8765,7 +8926,7 @@ Servi par Rankit Agent Ready (https://wp-agent-ready.com)</code></pre>
                 </tr>
             </table>
 
-            <?php submit_button(__('Enregistrer Découverte IA', 'rankit-agent-ready')); ?>
+            <?php submit_button(__('Save AI Discovery', 'rankit-agent-ready')); ?>
 
             </form>
 
@@ -8793,17 +8954,17 @@ Servi par Rankit Agent Ready (https://wp-agent-ready.com)</code></pre>
             <div style="max-width:980px;margin-top:48px;padding-top:32px;border-top:3px solid #c3c4c7">
                 <h2 class="title" style="margin-top:0;display:flex;align-items:center;gap:8px;flex-wrap:wrap">
                     <?php echo wp_kses(\RankitAgentReady\icon('sparkles', ['size' => 20]), \RankitAgentReady\kses_svg()); ?>
-                    <?php esc_html_e('Partage de résumé via LLMs', 'rankit-agent-ready'); ?>
+                    <?php esc_html_e('Summary sharing via LLMs', 'rankit-agent-ready'); ?>
                     <span style="font-size:11px;font-weight:600;background:#ede9fe;color:#5b21b6;padding:3px 9px;border-radius:12px;letter-spacing:0.3px;text-transform:uppercase">
-                        <?php esc_html_e('Nouveau', 'rankit-agent-ready'); ?>
+                        <?php esc_html_e('New', 'rankit-agent-ready'); ?>
                     </span>
                 </h2>
                 <p class="description" style="max-width:760px">
-                    <?php esc_html_e('Affiche un encart en fin d\'article proposant aux lecteurs un résumé instantané chez leur assistant IA favori (ChatGPT, Claude, Perplexity, Google AI Mode, Gemini, Le Chat). Chaque logo est un lien vers la LLM avec un prompt pré-rempli qui demande de résumer l\'article.', 'rankit-agent-ready'); ?>
+                    <?php esc_html_e('Displays a box at the end of each post offering readers an instant summary from their favorite AI assistant (ChatGPT, Claude, Perplexity, Google AI Mode, Gemini, Le Chat). Each logo links to the LLM with a pre-filled prompt asking it to summarize the post.', 'rankit-agent-ready'); ?>
                 </p>
                 <p class="description" style="max-width:760px;margin-top:8px;font-size:13px">
-                    <strong style="color:#1a7e3f"><?php esc_html_e('✓ Double bénéfice :', 'rankit-agent-ready'); ?></strong>
-                    <?php esc_html_e('le lecteur gagne du temps (résumé instantané), et l\'IA est invitée à crawler la page (l\'utilisateur lui demande explicitement de la lire), ce qui augmente les chances de citation future dans ses réponses.', 'rankit-agent-ready'); ?>
+                    <strong style="color:#1a7e3f"><?php esc_html_e('✓ Double benefit:', 'rankit-agent-ready'); ?></strong>
+                    <?php esc_html_e('readers save time (instant summary), and the AI is invited to crawl the page (the user explicitly asks it to read it), which increases the chances of future citations in its answers.', 'rankit-agent-ready'); ?>
                 </p>
 
                 <form method="post" action="options.php" style="margin-top:24px">
@@ -8811,13 +8972,13 @@ Servi par Rankit Agent Ready (https://wp-agent-ready.com)</code></pre>
 
                     <table class="form-table" role="presentation">
                         <tr>
-                            <th scope="row"><?php esc_html_e('Activer le widget', 'rankit-agent-ready'); ?></th>
+                            <th scope="row"><?php esc_html_e('Enable the widget', 'rankit-agent-ready'); ?></th>
                             <td>
                                 <label>
                                     <input type="checkbox" name="<?php echo esc_attr(\RankitAgentReady\RANKAGRE_SUMMARIZE_OPTION_KEY); ?>[enabled]" value="1" <?php checked(!empty($rankagre_summarize_settings['enabled'])); ?>>
-                                    <?php esc_html_e('Afficher le widget « Résumer avec une IA »', 'rankit-agent-ready'); ?>
+                                    <?php esc_html_e('Display the “Summarize with AI” widget', 'rankit-agent-ready'); ?>
                                 </label>
-                                <p class="description"><?php esc_html_e('Master switch global. Désactivez pour retirer le widget partout sans perdre la configuration.', 'rankit-agent-ready'); ?></p>
+                                <p class="description"><?php esc_html_e('Global master switch. Disable to remove the widget everywhere without losing its configuration.', 'rankit-agent-ready'); ?></p>
                             </td>
                         </tr>
 
@@ -8827,15 +8988,23 @@ Servi par Rankit Agent Ready (https://wp-agent-ready.com)</code></pre>
                                 <fieldset>
                                     <label style="display:block;margin-bottom:4px">
                                         <input type="radio" name="<?php echo esc_attr(\RankitAgentReady\RANKAGRE_SUMMARIZE_OPTION_KEY); ?>[placement]" value="after_content" <?php checked(($rankagre_summarize_settings['placement'] ?? 'after_content'), 'after_content'); ?>>
-                                        <?php esc_html_e('À la fin de chaque article (automatique)', 'rankit-agent-ready'); ?>
+                                        <?php esc_html_e('At the end of every post (automatic)', 'rankit-agent-ready'); ?>
+                                    </label>
+                                    <label style="display:block;margin-bottom:4px">
+                                        <input type="radio" name="<?php echo esc_attr(\RankitAgentReady\RANKAGRE_SUMMARIZE_OPTION_KEY); ?>[placement]" value="before_content" <?php checked(($rankagre_summarize_settings['placement'] ?? 'after_content'), 'before_content'); ?>>
+                                        <?php esc_html_e('At the beginning of each post (automatic)', 'rankit-agent-ready'); ?>
+                                    </label>
+                                    <label style="display:block;margin-bottom:4px">
+                                        <input type="radio" name="<?php echo esc_attr(\RankitAgentReady\RANKAGRE_SUMMARIZE_OPTION_KEY); ?>[placement]" value="both" <?php checked(($rankagre_summarize_settings['placement'] ?? 'after_content'), 'both'); ?>>
+                                        <?php esc_html_e('At the beginning and at the end of each post (automatic)', 'rankit-agent-ready'); ?>
                                     </label>
                                     <label style="display:block;margin-bottom:4px">
                                         <input type="radio" name="<?php echo esc_attr(\RankitAgentReady\RANKAGRE_SUMMARIZE_OPTION_KEY); ?>[placement]" value="shortcode_only" <?php checked(($rankagre_summarize_settings['placement'] ?? 'after_content'), 'shortcode_only'); ?>>
-                                        <?php esc_html_e('Shortcode uniquement', 'rankit-agent-ready'); ?>
+                                        <?php esc_html_e('Shortcode only', 'rankit-agent-ready'); ?>
                                         <code style="font-size:12px">[rankagre_summarize_with_ai]</code>
                                     </label>
                                 </fieldset>
-                                <p class="description"><?php esc_html_e('Le shortcode est toujours disponible. Le mode « automatique » ajoute en plus une injection après le contenu via le filter the_content.', 'rankit-agent-ready'); ?></p>
+                                <p class="description"><?php esc_html_e('The shortcode is always available. The "automatic" modes also insert the widget before or after the content, without changing anything in your posts.', 'rankit-agent-ready'); ?></p>
                             </td>
                         </tr>
 
@@ -8857,12 +9026,12 @@ Servi par Rankit Agent Ready (https://wp-agent-ready.com)</code></pre>
                                         </label>
                                     <?php endforeach; ?>
                                 </fieldset>
-                                <p class="description"><?php esc_html_e('Sur quels types de contenu afficher le widget. Articles par défaut.', 'rankit-agent-ready'); ?></p>
+                                <p class="description"><?php esc_html_e('Which content types display the widget. Posts by default.', 'rankit-agent-ready'); ?></p>
                             </td>
                         </tr>
 
                         <tr>
-                            <th scope="row"><?php esc_html_e('LLMs proposées', 'rankit-agent-ready'); ?></th>
+                            <th scope="row"><?php esc_html_e('Offered LLMs', 'rankit-agent-ready'); ?></th>
                             <td>
                                 <fieldset>
                                     <?php
@@ -8878,45 +9047,45 @@ Servi par Rankit Agent Ready (https://wp-agent-ready.com)</code></pre>
                                         </label>
                                     <?php endforeach; ?>
                                 </fieldset>
-                                <p class="description"><?php esc_html_e('Cochez les LLM à proposer dans le widget. Au moins une doit être cochée pour que le widget s\'affiche.', 'rankit-agent-ready'); ?></p>
+                                <p class="description"><?php esc_html_e('Check the LLMs to offer in the widget. At least one must be checked for the widget to display.', 'rankit-agent-ready'); ?></p>
                             </td>
                         </tr>
 
                         <tr>
-                            <th scope="row"><label for="rankagre_summarize_language"><?php esc_html_e('Langue du prompt', 'rankit-agent-ready'); ?></label></th>
+                            <th scope="row"><label for="rankagre_summarize_language"><?php esc_html_e('Prompt language', 'rankit-agent-ready'); ?></label></th>
                             <td>
                                 <select id="rankagre_summarize_language" name="<?php echo esc_attr(\RankitAgentReady\RANKAGRE_SUMMARIZE_OPTION_KEY); ?>[language]">
-                                    <option value="auto" <?php selected($rankagre_summarize_settings['language'] ?? 'auto', 'auto'); ?>><?php esc_html_e('Auto-détecter selon la langue du site', 'rankit-agent-ready'); ?></option>
-                                    <option value="fr" <?php selected($rankagre_summarize_settings['language'] ?? 'auto', 'fr'); ?>><?php esc_html_e('Forcer français', 'rankit-agent-ready'); ?></option>
-                                    <option value="en" <?php selected($rankagre_summarize_settings['language'] ?? 'auto', 'en'); ?>><?php esc_html_e('Forcer anglais', 'rankit-agent-ready'); ?></option>
+                                    <option value="auto" <?php selected($rankagre_summarize_settings['language'] ?? 'auto', 'auto'); ?>><?php esc_html_e('Auto-detect from site language', 'rankit-agent-ready'); ?></option>
+                                    <option value="fr" <?php selected($rankagre_summarize_settings['language'] ?? 'auto', 'fr'); ?>><?php esc_html_e('Force French', 'rankit-agent-ready'); ?></option>
+                                    <option value="en" <?php selected($rankagre_summarize_settings['language'] ?? 'auto', 'en'); ?>><?php esc_html_e('Force English', 'rankit-agent-ready'); ?></option>
                                 </select>
-                                <p class="description"><?php esc_html_e('« Auto » : le prompt est généré en français si le locale WordPress commence par « fr », sinon en anglais.', 'rankit-agent-ready'); ?></p>
+                                <p class="description"><?php esc_html_e('“Auto”: the prompt is generated in French if the WordPress locale starts with “fr”, otherwise in English.', 'rankit-agent-ready'); ?></p>
                             </td>
                         </tr>
 
                         <tr>
-                            <th scope="row"><label for="rankagre_summarize_prompt_fr"><?php esc_html_e('Prompt personnalisé (français)', 'rankit-agent-ready'); ?></label></th>
+                            <th scope="row"><label for="rankagre_summarize_prompt_fr"><?php esc_html_e('Custom prompt (French)', 'rankit-agent-ready'); ?></label></th>
                             <td>
                                 <textarea id="rankagre_summarize_prompt_fr" name="<?php echo esc_attr(\RankitAgentReady\RANKAGRE_SUMMARIZE_OPTION_KEY); ?>[custom_prompt_fr]" rows="15" cols="80" class="large-text code" placeholder="<?php echo esc_attr(\RankitAgentReady\get_default_prompt_template('fr')); ?>"><?php echo esc_textarea((string) ($rankagre_summarize_settings['custom_prompt_fr'] ?? '')); ?></textarea>
                                 <p class="description">
-                                    <?php esc_html_e('Laissez vide pour utiliser le prompt par défaut (affiché en placeholder). Placeholders supportés :', 'rankit-agent-ready'); ?>
+                                    <?php esc_html_e('Leave empty to use the default prompt (shown as a placeholder). Supported placeholders:', 'rankit-agent-ready'); ?>
                                     <code>{TITLE}</code>, <code>{URL}</code>, <code>{EXCERPT}</code>, <code>{SITE_NAME}</code>
                                 </p>
                             </td>
                         </tr>
 
                         <tr>
-                            <th scope="row"><label for="rankagre_summarize_prompt_en"><?php esc_html_e('Prompt personnalisé (anglais)', 'rankit-agent-ready'); ?></label></th>
+                            <th scope="row"><label for="rankagre_summarize_prompt_en"><?php esc_html_e('Custom prompt (English)', 'rankit-agent-ready'); ?></label></th>
                             <td>
                                 <textarea id="rankagre_summarize_prompt_en" name="<?php echo esc_attr(\RankitAgentReady\RANKAGRE_SUMMARIZE_OPTION_KEY); ?>[custom_prompt_en]" rows="15" cols="80" class="large-text code" placeholder="<?php echo esc_attr(\RankitAgentReady\get_default_prompt_template('en')); ?>"><?php echo esc_textarea((string) ($rankagre_summarize_settings['custom_prompt_en'] ?? '')); ?></textarea>
                                 <p class="description">
-                                    <?php esc_html_e('Laissez vide pour utiliser le prompt par défaut. Mêmes placeholders supportés.', 'rankit-agent-ready'); ?>
+                                    <?php esc_html_e('Leave empty to use the default prompt. Same placeholders supported.', 'rankit-agent-ready'); ?>
                                 </p>
                             </td>
                         </tr>
 
                         <tr>
-                            <th scope="row"><label for="rankagre_summarize_label_fr"><?php esc_html_e('Phrase d\'introduction (français)', 'rankit-agent-ready'); ?></label></th>
+                            <th scope="row"><label for="rankagre_summarize_label_fr"><?php esc_html_e('Introductory sentence (French)', 'rankit-agent-ready'); ?></label></th>
                             <td>
                                 <input type="text"
                                        id="rankagre_summarize_label_fr"
@@ -8924,15 +9093,15 @@ Servi par Rankit Agent Ready (https://wp-agent-ready.com)</code></pre>
                                        value="<?php echo esc_attr((string) ($rankagre_summarize_settings['custom_label_fr'] ?? '')); ?>"
                                        maxlength="200"
                                        class="regular-text"
-                                       placeholder="<?php esc_attr_e('Résumer cet article avec :', 'rankit-agent-ready'); ?>">
+                                       placeholder="<?php esc_attr_e('Summarize this post with:', 'rankit-agent-ready'); ?>">
                                 <p class="description">
-                                    <?php esc_html_e('Laissez vide pour utiliser le texte par défaut (« Résumer cet article avec : »). Vous pouvez surcharger article par article dans la meta-box.', 'rankit-agent-ready'); ?>
+                                    <?php esc_html_e('Leave empty to use the default text (“Summarize this post with:”). You can override it post by post in the meta box.', 'rankit-agent-ready'); ?>
                                 </p>
                             </td>
                         </tr>
 
                         <tr>
-                            <th scope="row"><label for="rankagre_summarize_label_en"><?php esc_html_e('Phrase d\'introduction (anglais)', 'rankit-agent-ready'); ?></label></th>
+                            <th scope="row"><label for="rankagre_summarize_label_en"><?php esc_html_e('Introductory sentence (English)', 'rankit-agent-ready'); ?></label></th>
                             <td>
                                 <input type="text"
                                        id="rankagre_summarize_label_en"
@@ -8948,17 +9117,51 @@ Servi par Rankit Agent Ready (https://wp-agent-ready.com)</code></pre>
                         </tr>
 
                         <tr>
-                            <th scope="row"><?php esc_html_e('Sources préférées Google', 'rankit-agent-ready'); ?></th>
+                            <th scope="row"><?php esc_html_e('Google preferred sources', 'rankit-agent-ready'); ?></th>
                             <td>
                                 <label>
                                     <input type="checkbox"
                                            name="<?php echo esc_attr(\RankitAgentReady\RANKAGRE_SUMMARIZE_OPTION_KEY); ?>[enable_google_source]"
                                            value="1"
                                            <?php checked(!empty($rankagre_summarize_settings['enable_google_source'])); ?>>
-                                    <?php esc_html_e('Afficher un bouton « Ajouter ce site à vos sources préférées Google »', 'rankit-agent-ready'); ?>
+                                    <?php esc_html_e('Display an “Add this site to your Google preferred sources” button', 'rankit-agent-ready'); ?>
                                 </label>
                                 <p class="description">
-                                    <?php esc_html_e('Ajoute un bouton à côté des LLMs dans le widget, qui ouvre la page Google "Sources préférées" pré-remplie avec votre domaine. Permet à vos lecteurs d\'ajouter votre site comme source privilégiée pour leurs recherches Google AI Mode et Discover. Désactivable article par article dans la meta-box.', 'rankit-agent-ready'); ?>
+                                    <?php esc_html_e('Adds a button next to the LLMs in the widget that opens the Google "Preferred sources" page pre-filled with your domain. Lets your readers add your site as a preferred source for their Google AI Mode and Discover searches. Can be disabled post by post in the meta box.', 'rankit-agent-ready'); ?>
+                                </p>
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <th scope="row"><?php esc_html_e('Appearance', 'rankit-agent-ready'); ?></th>
+                            <td>
+                                <p class="description" style="margin:0 0 12px"><?php esc_html_e('Optional: match the block to your branding without writing CSS. An empty field lets your theme decide.', 'rankit-agent-ready'); ?></p>
+                                <p style="margin:0 0 10px">
+                                    <label for="rankagre_summarize_style_accent" style="display:inline-block;min-width:170px"><?php esc_html_e('Main color', 'rankit-agent-ready'); ?></label>
+                                    <input type="text" class="rankagre-color-field" id="rankagre_summarize_style_accent" name="<?php echo esc_attr(\RankitAgentReady\RANKAGRE_SUMMARIZE_OPTION_KEY); ?>[style_accent]" value="<?php echo esc_attr((string) ($rankagre_summarize_settings['style_accent'] ?? '')); ?>" placeholder="#" maxlength="7" style="width:110px">
+                                    <span class="description"><?php esc_html_e('Block border and Google button.', 'rankit-agent-ready'); ?></span>
+                                </p>
+                                <p style="margin:0 0 10px">
+                                    <label for="rankagre_summarize_style_text" style="display:inline-block;min-width:170px"><?php esc_html_e('Text color', 'rankit-agent-ready'); ?></label>
+                                    <input type="text" class="rankagre-color-field" id="rankagre_summarize_style_text" name="<?php echo esc_attr(\RankitAgentReady\RANKAGRE_SUMMARIZE_OPTION_KEY); ?>[style_text]" value="<?php echo esc_attr((string) ($rankagre_summarize_settings['style_text'] ?? '')); ?>" placeholder="#" maxlength="7" style="width:110px">
+                                    <span class="description"><?php esc_html_e('Introduction sentence.', 'rankit-agent-ready'); ?></span>
+                                </p>
+                                <p style="margin:0 0 10px">
+                                    <label for="rankagre_summarize_style_bg" style="display:inline-block;min-width:170px"><?php esc_html_e('Background color', 'rankit-agent-ready'); ?></label>
+                                    <input type="text" class="rankagre-color-field" id="rankagre_summarize_style_bg" name="<?php echo esc_attr(\RankitAgentReady\RANKAGRE_SUMMARIZE_OPTION_KEY); ?>[style_bg]" value="<?php echo esc_attr((string) ($rankagre_summarize_settings['style_bg'] ?? '')); ?>" placeholder="#" maxlength="7" style="width:110px">
+                                    <span class="description"><?php esc_html_e('Block background.', 'rankit-agent-ready'); ?></span>
+                                </p>
+                                <p style="margin:0 0 10px">
+                                    <label for="rankagre_summarize_style_radius" style="display:inline-block;min-width:170px"><?php esc_html_e('Corner radius', 'rankit-agent-ready'); ?></label>
+                                    <input type="number" id="rankagre_summarize_style_radius" name="<?php echo esc_attr(\RankitAgentReady\RANKAGRE_SUMMARIZE_OPTION_KEY); ?>[style_radius]" value="<?php echo esc_attr((string) ($rankagre_summarize_settings['style_radius'] ?? '')); ?>" min="0" max="30" step="1" placeholder="8" style="width:80px"> px
+                                </p>
+                                <p style="margin:0">
+                                    <label for="rankagre_summarize_style_align" style="display:inline-block;min-width:170px"><?php esc_html_e('Alignment', 'rankit-agent-ready'); ?></label>
+                                    <select id="rankagre_summarize_style_align" name="<?php echo esc_attr(\RankitAgentReady\RANKAGRE_SUMMARIZE_OPTION_KEY); ?>[style_align]">
+                                        <option value="left" <?php selected($rankagre_summarize_settings['style_align'] ?? 'left', 'left'); ?>><?php esc_html_e('Left', 'rankit-agent-ready'); ?></option>
+                                        <option value="center" <?php selected($rankagre_summarize_settings['style_align'] ?? 'left', 'center'); ?>><?php esc_html_e('Centered', 'rankit-agent-ready'); ?></option>
+                                        <option value="right" <?php selected($rankagre_summarize_settings['style_align'] ?? 'left', 'right'); ?>><?php esc_html_e('Right', 'rankit-agent-ready'); ?></option>
+                                    </select>
                                 </p>
                             </td>
                         </tr>
@@ -8971,7 +9174,7 @@ Servi par Rankit Agent Ready (https://wp-agent-ready.com)</code></pre>
                         <input type="hidden" name="<?php echo esc_attr(\RankitAgentReady\RANKAGRE_SUMMARIZE_OPTION_KEY); ?>[show_branding]" value="<?php echo !empty($rankagre_summarize_settings['show_branding']) ? '1' : '0'; ?>">
                     </table>
 
-                    <?php submit_button(__('Enregistrer le widget Summarize with AI', 'rankit-agent-ready')); ?>
+                    <?php submit_button(__('Save Summarize with AI widget', 'rankit-agent-ready')); ?>
                 </form>
             </div>
 
@@ -8983,24 +9186,24 @@ Servi par Rankit Agent Ready (https://wp-agent-ready.com)</code></pre>
         <div class="rankagre-tab-panel" data-rankagre-panel="tools" style="display:none;padding-top:20px">
 
         <!-- Section : Tests de configuration -->
-        <h2 style="margin-top:0"><?php esc_html_e('Vérifier que tout fonctionne', 'rankit-agent-ready'); ?></h2>
+        <h2 style="margin-top:0"><?php esc_html_e('Check that everything works', 'rankit-agent-ready'); ?></h2>
 
         <div class="rankagre-callout" style="max-width:760px">
             <div class="rankagre-callout-icon">
                 <?php echo wp_kses(\RankitAgentReady\icon('check-circle', ['size' => 22]), \RankitAgentReady\kses_svg()); ?>
             </div>
             <div class="rankagre-callout-body">
-                <span class="rankagre-callout-title"><?php esc_html_e('Avant de lancer les tests', 'rankit-agent-ready'); ?></span>
+                <span class="rankagre-callout-title"><?php esc_html_e('Before running the tests', 'rankit-agent-ready'); ?></span>
                 <p>
-                    <strong><?php esc_html_e('Checklist cache.', 'rankit-agent-ready'); ?></strong>
-                    <?php esc_html_e('Si vous avez un plugin de cache actif, les tests peuvent retourner d\'anciennes réponses HTML déjà cachées avant l\'activation du plugin. Effectuez ces étapes dans l\'ordre :', 'rankit-agent-ready'); ?>
+                    <strong><?php esc_html_e('Cache checklist.', 'rankit-agent-ready'); ?></strong>
+                    <?php esc_html_e('If you have an active caching plugin, the tests may return old HTML responses cached before the plugin was activated. Follow these steps in order:', 'rankit-agent-ready'); ?>
                 </p>
                 <ol style="margin:8px 0 0 20px;padding:0;font-size:13px;line-height:1.7">
-                    <li><?php esc_html_e('Onglet Cache & Statique → cliquer « Mettre à jour les règles .htaccess » (serveur Apache ou LiteSpeed)', 'rankit-agent-ready'); ?></li>
-                    <li><?php esc_html_e('Onglet Cache & Statique → cliquer « Régénérer les .md (par lots de 10) »', 'rankit-agent-ready'); ?></li>
-                    <li><?php esc_html_e('Si un plugin de cache est détecté, la page de résultats des tests propose « Configurer automatiquement les plugin(s) de cache » : cliquez-le', 'rankit-agent-ready'); ?></li>
-                    <li><strong><?php esc_html_e('Vider manuellement le cache de votre plugin de cache', 'rankit-agent-ready'); ?></strong> <?php esc_html_e('depuis son admin (WP Fastest Cache / WP Rocket / LiteSpeed Cache → bouton « Supprimer le cache »)', 'rankit-agent-ready'); ?></li>
-                    <li><?php esc_html_e('Lancer les tests ci-dessous', 'rankit-agent-ready'); ?></li>
+                    <li><?php esc_html_e('Cache & Static tab → click "Update .htaccess rules" (Apache or LiteSpeed server)', 'rankit-agent-ready'); ?></li>
+                    <li><?php esc_html_e('Cache & Static tab → click "Regenerate .md files (batches of 10)"', 'rankit-agent-ready'); ?></li>
+                    <li><?php esc_html_e('If a cache plugin is detected, the test results page offers "Automatically configure cache plugin(s)": click it', 'rankit-agent-ready'); ?></li>
+                    <li><strong><?php esc_html_e('Manually purge your caching plugin\'s cache', 'rankit-agent-ready'); ?></strong> <?php esc_html_e('from its admin screen (WP Fastest Cache / WP Rocket / LiteSpeed Cache → “Delete cache” button)', 'rankit-agent-ready'); ?></li>
+                    <li><?php esc_html_e('Run the tests below', 'rankit-agent-ready'); ?></li>
                 </ol>
             </div>
         </div>
@@ -9012,26 +9215,26 @@ Servi par Rankit Agent Ready (https://wp-agent-ready.com)</code></pre>
             <div class="rankagre-callout-body">
                 <span class="rankagre-callout-title"><?php esc_html_e('Important', 'rankit-agent-ready'); ?></span>
                 <p>
-                    <strong><?php esc_html_e('Les tests internes peuvent échouer faussement.', 'rankit-agent-ready'); ?></strong>
-                    <?php esc_html_e('Les tests ci-dessous utilisent', 'rankit-agent-ready'); ?> <code>wp_remote_get()</code> <?php esc_html_e('qui fait une requête HTTP de votre serveur vers lui-même (loopback). Sur de nombreux hébergeurs (o2switch PowerBoost, OVH, hébergeurs LiteSpeed avec cache niveau serveur), ce loopback ne traverse pas la même stack qu\'une requête externe : il peut hit un cache local, contourner le plugin de cache, ou utiliser un User-Agent réécrit. Résultat : des tests qui échouent ici alors que tout fonctionne parfaitement pour les vrais crawlers IA.', 'rankit-agent-ready'); ?>
+                    <strong><?php esc_html_e('Internal tests may report false failures.', 'rankit-agent-ready'); ?></strong>
+                    <?php esc_html_e('The tests below use', 'rankit-agent-ready'); ?> <code>wp_remote_get()</code> <?php esc_html_e('which makes an HTTP request from your server to itself (loopback). On many hosts (o2switch PowerBoost, OVH, LiteSpeed hosts with server-level caching), this loopback does not go through the same stack as an external request: it may hit a local cache, bypass the caching plugin, or use a rewritten User-Agent. Result: tests that fail here even though everything works perfectly for real AI crawlers.', 'rankit-agent-ready'); ?>
                 </p>
                 <p>
-                    <strong><?php esc_html_e('Pour valider en conditions réelles', 'rankit-agent-ready'); ?></strong>
-                    <?php esc_html_e('(ce qui compte vraiment) utilisez le script PowerShell ou le scan officiel ci-dessous, depuis votre poste.', 'rankit-agent-ready'); ?>
+                    <strong><?php esc_html_e('To validate under real-world conditions', 'rankit-agent-ready'); ?></strong>
+                    <?php esc_html_e('(what really matters), use the PowerShell script or the official scan below, from your own computer.', 'rankit-agent-ready'); ?>
                 </p>
             </div>
         </div>
 
-        <p style="margin:14px 0 8px;font-weight:600"><?php esc_html_e('Tests internes (loopback, à titre indicatif)', 'rankit-agent-ready'); ?></p>
+        <p style="margin:14px 0 8px;font-weight:600"><?php esc_html_e('Internal tests (loopback, for reference only)', 'rankit-agent-ready'); ?></p>
         <p>
-            <a href="<?php echo esc_url(wp_nonce_url(admin_url('admin.php?page=rankit-agent-ready&action=rankagre_test'), 'rankagre_test')); ?>" class="button"><?php esc_html_e('Lancer les 5 tests internes', 'rankit-agent-ready'); ?></a>
-            <a href="<?php echo esc_url(get_audit_url()); ?>" target="_blank" rel="noopener" class="button button-primary"><?php esc_html_e('Lancer le scan officiel (recommandé)', 'rankit-agent-ready'); ?></a>
+            <a href="<?php echo esc_url(wp_nonce_url(admin_url('admin.php?page=rankit-agent-ready&action=rankagre_test'), 'rankagre_test')); ?>" class="button"><?php esc_html_e('Run the 5 internal tests', 'rankit-agent-ready'); ?></a>
+            <a href="<?php echo esc_url(get_audit_url()); ?>" target="_blank" rel="noopener" class="button button-primary"><?php esc_html_e('Run the official scan (recommended)', 'rankit-agent-ready'); ?></a>
         </p>
 
         <div class="rankagre-tests-grid-wrap">
             <div class="rankagre-tests-url-row">
                 <label for="rankagre-test-article-url" class="rankagre-tests-url-label">
-                    <?php esc_html_e('URL à tester', 'rankit-agent-ready'); ?>
+                    <?php esc_html_e('URL to test', 'rankit-agent-ready'); ?>
                 </label>
                 <input
                     type="url"
@@ -9042,7 +9245,7 @@ Servi par Rankit Agent Ready (https://wp-agent-ready.com)</code></pre>
                     aria-describedby="rankagre-test-url-help"
                 >
                 <span id="rankagre-test-url-help" class="rankagre-tests-url-help">
-                    <?php esc_html_e('Modifiez cette URL pour tester un article spécifique. Les commandes ci-dessous se mettront à jour automatiquement.', 'rankit-agent-ready'); ?>
+                    <?php esc_html_e('Change this URL to test a specific post. The commands below will update automatically.', 'rankit-agent-ready'); ?>
                 </span>
             </div>
 
@@ -9052,15 +9255,15 @@ Servi par Rankit Agent Ready (https://wp-agent-ready.com)</code></pre>
                     <div class="rankagre-test-card-head">
                         <span class="rankagre-test-num">1</span>
                         <div class="rankagre-test-title-block">
-                            <p class="rankagre-test-title"><?php esc_html_e('Visiteur humain', 'rankit-agent-ready'); ?></p>
-                            <p class="rankagre-test-purpose"><?php esc_html_e('Doit retourner du HTML', 'rankit-agent-ready'); ?></p>
+                            <p class="rankagre-test-title"><?php esc_html_e('Human visitor', 'rankit-agent-ready'); ?></p>
+                            <p class="rankagre-test-purpose"><?php esc_html_e('Should return HTML', 'rankit-agent-ready'); ?></p>
                         </div>
                     </div>
                     <div class="rankagre-test-cmd-wrap">
                         <pre class="rankagre-test-cmd" data-test-cmd="1" data-template='curl.exe -I -A "Mozilla/5.0" {URL}'></pre>
-                        <button type="button" class="rankagre-test-copy" data-test-num="1" aria-label="<?php esc_attr_e('Copier la commande du test 1', 'rankit-agent-ready'); ?>">
+                        <button type="button" class="rankagre-test-copy" data-test-num="1" aria-label="<?php esc_attr_e('Copy test 1 command', 'rankit-agent-ready'); ?>">
                             <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:12px;height:12px;flex-shrink:0"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
-                            <span class="rankagre-test-copy-label"><?php esc_html_e('Copier', 'rankit-agent-ready'); ?></span>
+                            <span class="rankagre-test-copy-label"><?php esc_html_e('Copy', 'rankit-agent-ready'); ?></span>
                         </button>
                     </div>
                 </div>
@@ -9070,14 +9273,14 @@ Servi par Rankit Agent Ready (https://wp-agent-ready.com)</code></pre>
                         <span class="rankagre-test-num">2</span>
                         <div class="rankagre-test-title-block">
                             <p class="rankagre-test-title">ClaudeBot</p>
-                            <p class="rankagre-test-purpose"><?php esc_html_e('Doit retourner du Markdown', 'rankit-agent-ready'); ?></p>
+                            <p class="rankagre-test-purpose"><?php esc_html_e('Should return Markdown', 'rankit-agent-ready'); ?></p>
                         </div>
                     </div>
                     <div class="rankagre-test-cmd-wrap">
                         <pre class="rankagre-test-cmd" data-test-cmd="2" data-template='curl.exe -I -A "ClaudeBot/1.0" {URL}'></pre>
-                        <button type="button" class="rankagre-test-copy" data-test-num="2" aria-label="<?php esc_attr_e('Copier la commande du test 2', 'rankit-agent-ready'); ?>">
+                        <button type="button" class="rankagre-test-copy" data-test-num="2" aria-label="<?php esc_attr_e('Copy test 2 command', 'rankit-agent-ready'); ?>">
                             <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:12px;height:12px;flex-shrink:0"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
-                            <span class="rankagre-test-copy-label"><?php esc_html_e('Copier', 'rankit-agent-ready'); ?></span>
+                            <span class="rankagre-test-copy-label"><?php esc_html_e('Copy', 'rankit-agent-ready'); ?></span>
                         </button>
                     </div>
                 </div>
@@ -9087,14 +9290,14 @@ Servi par Rankit Agent Ready (https://wp-agent-ready.com)</code></pre>
                         <span class="rankagre-test-num">3</span>
                         <div class="rankagre-test-title-block">
                             <p class="rankagre-test-title"><?php esc_html_e('Accept text/markdown', 'rankit-agent-ready'); ?></p>
-                            <p class="rankagre-test-purpose"><?php esc_html_e('Doit retourner du Markdown', 'rankit-agent-ready'); ?></p>
+                            <p class="rankagre-test-purpose"><?php esc_html_e('Should return Markdown', 'rankit-agent-ready'); ?></p>
                         </div>
                     </div>
                     <div class="rankagre-test-cmd-wrap">
                         <pre class="rankagre-test-cmd" data-test-cmd="3" data-template='curl.exe -I -H "Accept: text/markdown" {URL}'></pre>
-                        <button type="button" class="rankagre-test-copy" data-test-num="3" aria-label="<?php esc_attr_e('Copier la commande du test 3', 'rankit-agent-ready'); ?>">
+                        <button type="button" class="rankagre-test-copy" data-test-num="3" aria-label="<?php esc_attr_e('Copy test 3 command', 'rankit-agent-ready'); ?>">
                             <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:12px;height:12px;flex-shrink:0"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
-                            <span class="rankagre-test-copy-label"><?php esc_html_e('Copier', 'rankit-agent-ready'); ?></span>
+                            <span class="rankagre-test-copy-label"><?php esc_html_e('Copy', 'rankit-agent-ready'); ?></span>
                         </button>
                     </div>
                 </div>
@@ -9103,15 +9306,15 @@ Servi par Rankit Agent Ready (https://wp-agent-ready.com)</code></pre>
                     <div class="rankagre-test-card-head">
                         <span class="rankagre-test-num">4</span>
                         <div class="rankagre-test-title-block">
-                            <p class="rankagre-test-title"><?php esc_html_e('URL .md directe', 'rankit-agent-ready'); ?></p>
-                            <p class="rankagre-test-purpose"><?php esc_html_e('Doit retourner du Markdown', 'rankit-agent-ready'); ?></p>
+                            <p class="rankagre-test-title"><?php esc_html_e('Direct .md URL', 'rankit-agent-ready'); ?></p>
+                            <p class="rankagre-test-purpose"><?php esc_html_e('Should return Markdown', 'rankit-agent-ready'); ?></p>
                         </div>
                     </div>
                     <div class="rankagre-test-cmd-wrap">
                         <pre class="rankagre-test-cmd" data-test-cmd="4" data-template='curl.exe -I {URL_MD}'></pre>
-                        <button type="button" class="rankagre-test-copy" data-test-num="4" aria-label="<?php esc_attr_e('Copier la commande du test 4', 'rankit-agent-ready'); ?>">
+                        <button type="button" class="rankagre-test-copy" data-test-num="4" aria-label="<?php esc_attr_e('Copy test 4 command', 'rankit-agent-ready'); ?>">
                             <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:12px;height:12px;flex-shrink:0"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
-                            <span class="rankagre-test-copy-label"><?php esc_html_e('Copier', 'rankit-agent-ready'); ?></span>
+                            <span class="rankagre-test-copy-label"><?php esc_html_e('Copy', 'rankit-agent-ready'); ?></span>
                         </button>
                     </div>
                 </div>
@@ -9120,15 +9323,15 @@ Servi par Rankit Agent Ready (https://wp-agent-ready.com)</code></pre>
                     <div class="rankagre-test-card-head">
                         <span class="rankagre-test-num">5</span>
                         <div class="rankagre-test-title-block">
-                            <p class="rankagre-test-title"><?php esc_html_e('Feed Markdown', 'rankit-agent-ready'); ?></p>
-                            <p class="rankagre-test-purpose"><?php esc_html_e('Doit retourner du Markdown', 'rankit-agent-ready'); ?></p>
+                            <p class="rankagre-test-title"><?php esc_html_e('Markdown feed', 'rankit-agent-ready'); ?></p>
+                            <p class="rankagre-test-purpose"><?php esc_html_e('Should return Markdown', 'rankit-agent-ready'); ?></p>
                         </div>
                     </div>
                     <div class="rankagre-test-cmd-wrap">
                         <pre class="rankagre-test-cmd" data-test-cmd="5" data-template='curl.exe -I {BASE}feed/markdown/'></pre>
-                        <button type="button" class="rankagre-test-copy" data-test-num="5" aria-label="<?php esc_attr_e('Copier la commande du test 5', 'rankit-agent-ready'); ?>">
+                        <button type="button" class="rankagre-test-copy" data-test-num="5" aria-label="<?php esc_attr_e('Copy test 5 command', 'rankit-agent-ready'); ?>">
                             <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:12px;height:12px;flex-shrink:0"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
-                            <span class="rankagre-test-copy-label"><?php esc_html_e('Copier', 'rankit-agent-ready'); ?></span>
+                            <span class="rankagre-test-copy-label"><?php esc_html_e('Copy', 'rankit-agent-ready'); ?></span>
                         </button>
                     </div>
                 </div>
@@ -9138,14 +9341,14 @@ Servi par Rankit Agent Ready (https://wp-agent-ready.com)</code></pre>
                         <span class="rankagre-test-num">6</span>
                         <div class="rankagre-test-title-block">
                             <p class="rankagre-test-title">llms.txt</p>
-                            <p class="rankagre-test-purpose"><?php esc_html_e('Doit retourner 200 OK', 'rankit-agent-ready'); ?></p>
+                            <p class="rankagre-test-purpose"><?php esc_html_e('Should return 200 OK', 'rankit-agent-ready'); ?></p>
                         </div>
                     </div>
                     <div class="rankagre-test-cmd-wrap">
                         <pre class="rankagre-test-cmd" data-test-cmd="6" data-template='curl.exe -I {BASE}llms.txt'></pre>
-                        <button type="button" class="rankagre-test-copy" data-test-num="6" aria-label="<?php esc_attr_e('Copier la commande du test 6', 'rankit-agent-ready'); ?>">
+                        <button type="button" class="rankagre-test-copy" data-test-num="6" aria-label="<?php esc_attr_e('Copy test 6 command', 'rankit-agent-ready'); ?>">
                             <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:12px;height:12px;flex-shrink:0"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
-                            <span class="rankagre-test-copy-label"><?php esc_html_e('Copier', 'rankit-agent-ready'); ?></span>
+                            <span class="rankagre-test-copy-label"><?php esc_html_e('Copy', 'rankit-agent-ready'); ?></span>
                         </button>
                     </div>
                 </div>
@@ -9155,14 +9358,14 @@ Servi par Rankit Agent Ready (https://wp-agent-ready.com)</code></pre>
                         <span class="rankagre-test-num">7</span>
                         <div class="rankagre-test-title-block">
                             <p class="rankagre-test-title">Web Bot Auth</p>
-                            <p class="rankagre-test-purpose"><?php esc_html_e('404 acceptable (fonctionnalité optionnelle)', 'rankit-agent-ready'); ?></p>
+                            <p class="rankagre-test-purpose"><?php esc_html_e('404 acceptable (optional feature)', 'rankit-agent-ready'); ?></p>
                         </div>
                     </div>
                     <div class="rankagre-test-cmd-wrap">
                         <pre class="rankagre-test-cmd" data-test-cmd="7" data-template='curl.exe -I {BASE}.well-known/http-message-signatures-directory'></pre>
-                        <button type="button" class="rankagre-test-copy" data-test-num="7" aria-label="<?php esc_attr_e('Copier la commande du test 7', 'rankit-agent-ready'); ?>">
+                        <button type="button" class="rankagre-test-copy" data-test-num="7" aria-label="<?php esc_attr_e('Copy test 7 command', 'rankit-agent-ready'); ?>">
                             <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:12px;height:12px;flex-shrink:0"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
-                            <span class="rankagre-test-copy-label"><?php esc_html_e('Copier', 'rankit-agent-ready'); ?></span>
+                            <span class="rankagre-test-copy-label"><?php esc_html_e('Copy', 'rankit-agent-ready'); ?></span>
                         </button>
                     </div>
                 </div>
@@ -9171,10 +9374,10 @@ Servi par Rankit Agent Ready (https://wp-agent-ready.com)</code></pre>
 
             <p class="rankagre-tests-tip">
                 <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:14px;height:14px;flex-shrink:0;vertical-align:-2px"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
-                <?php esc_html_e('Les commandes utilisent', 'rankit-agent-ready'); ?>
+                <?php esc_html_e('The commands use', 'rankit-agent-ready'); ?>
                 <code>curl.exe</code>
-                <?php esc_html_e('(le vrai cURL Windows). Sur Linux/macOS/WSL, remplacez', 'rankit-agent-ready'); ?>
-                <code>curl.exe</code> <?php esc_html_e('par', 'rankit-agent-ready'); ?> <code>curl</code>.
+                <?php esc_html_e('(the real Windows cURL). On Linux/macOS/WSL, replace', 'rankit-agent-ready'); ?>
+                <code>curl.exe</code> <?php esc_html_e('by', 'rankit-agent-ready'); ?> <code>curl</code>.
             </p>
         </div>
 
@@ -9234,7 +9437,7 @@ Servi par Rankit Agent Ready (https://wp-agent-ready.com)</code></pre>
                     var origLabel = labelEl ? labelEl.textContent : '';
                     if (navigator.clipboard && navigator.clipboard.writeText) {
                         navigator.clipboard.writeText(text).then(function() {
-                            if (labelEl) labelEl.textContent = '<?php echo esc_js(__('Copié !', 'rankit-agent-ready')); ?>';
+                            if (labelEl) labelEl.textContent = '<?php echo esc_js(__('Copied!', 'rankit-agent-ready')); ?>';
                             btn.classList.add('is-copied');
                             setTimeout(function() {
                                 if (labelEl) labelEl.textContent = origLabel;
@@ -9249,7 +9452,7 @@ Servi par Rankit Agent Ready (https://wp-agent-ready.com)</code></pre>
                         window.getSelection().addRange(range);
                         try { document.execCommand('copy'); } catch (e) {}
                         window.getSelection().removeAllRanges();
-                        if (labelEl) labelEl.textContent = '<?php echo esc_js(__('Copié !', 'rankit-agent-ready')); ?>';
+                        if (labelEl) labelEl.textContent = '<?php echo esc_js(__('Copied!', 'rankit-agent-ready')); ?>';
                         btn.classList.add('is-copied');
                         setTimeout(function() {
                             if (labelEl) labelEl.textContent = origLabel;
@@ -9265,48 +9468,48 @@ Servi par Rankit Agent Ready (https://wp-agent-ready.com)</code></pre>
         <!-- ================================================================ -->
         <!-- Export / Import des réglages                                    -->
         <!-- ================================================================ -->
-        <h2 class="title"><?php esc_html_e('Export / Import des réglages', 'rankit-agent-ready'); ?></h2>
+        <h2 class="title"><?php esc_html_e('Settings export / import', 'rankit-agent-ready'); ?></h2>
         <p class="description" style="margin-bottom:16px">
-            <?php esc_html_e('Sauvegardez votre configuration ou répliquez-la sur un autre site WordPress. Le fichier exporté est au format JSON et contient toutes les options du plugin (sans les fichiers .md générés ni le bloc .htaccess, qui sont propres à chaque site).', 'rankit-agent-ready'); ?>
+            <?php esc_html_e('Back up your configuration or replicate it on another WordPress site. The exported file is in JSON format and contains all plugin options (excluding generated .md files and the .htaccess block, which are specific to each site).', 'rankit-agent-ready'); ?>
         </p>
 
         <table class="form-table" role="presentation">
             <tr>
-                <th scope="row"><?php esc_html_e('Exporter les réglages', 'rankit-agent-ready'); ?></th>
+                <th scope="row"><?php esc_html_e('Export settings', 'rankit-agent-ready'); ?></th>
                 <td>
                     <p style="margin:0 0 8px;font-size:13px;color:#1d2327">
-                        <?php esc_html_e('Téléchargez un fichier JSON contenant la configuration actuelle du plugin (User-Agents IA personnalisés, options de cache, options de découverte, etc.).', 'rankit-agent-ready'); ?>
+                        <?php esc_html_e('Download a JSON file containing the plugin\'s current configuration (custom AI User-Agents, cache options, discovery options, etc.).', 'rankit-agent-ready'); ?>
                     </p>
                     <p style="margin:0">
                         <a href="<?php echo esc_url(wp_nonce_url(admin_url('admin.php?page=rankit-agent-ready&action=rankagre_export_settings'), 'rankagre_export_settings')); ?>" class="button button-primary">
                             <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:14px;height:14px;flex-shrink:0;vertical-align:-2px;margin-right:4px"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                            <?php esc_html_e('Télécharger les réglages (.json)', 'rankit-agent-ready'); ?>
+                            <?php esc_html_e('Download settings (.json)', 'rankit-agent-ready'); ?>
                         </a>
                     </p>
                     <p style="margin:8px 0 0;font-size:12px;color:#646970">
-                        <?php esc_html_e('Le fichier inclut le numéro de version du plugin et la date d\'export pour faciliter le suivi.', 'rankit-agent-ready'); ?>
+                        <?php esc_html_e('The file includes the plugin version number and export date for easier tracking.', 'rankit-agent-ready'); ?>
                     </p>
                 </td>
             </tr>
             <tr>
-                <th scope="row"><?php esc_html_e('Importer les réglages', 'rankit-agent-ready'); ?></th>
+                <th scope="row"><?php esc_html_e('Import settings', 'rankit-agent-ready'); ?></th>
                 <td>
                     <p style="margin:0 0 8px;font-size:13px;color:#1d2327">
-                        <?php esc_html_e('Chargez un fichier JSON exporté depuis un autre site (ou depuis ce site à un état antérieur).', 'rankit-agent-ready'); ?>
+                        <?php esc_html_e('Upload a JSON file exported from another site (or from this site at an earlier state).', 'rankit-agent-ready'); ?>
                     </p>
                     <form method="post" enctype="multipart/form-data" action="<?php echo esc_url(admin_url('admin.php?page=rankit-agent-ready')); ?>" style="margin:0">
                         <?php wp_nonce_field('rankagre_import_settings', 'rankagre_import_nonce'); ?>
                         <input type="hidden" name="action" value="rankagre_import_settings">
                         <p style="margin:0">
                             <input type="file" name="rankagre_import_file" accept=".json,application/json" required style="margin-right:8px;font-size:13px">
-                            <button type="submit" class="button button-primary" data-rankagre-confirm="<?php echo esc_attr(__('Remplacer la configuration actuelle par celle du fichier importé ?', 'rankit-agent-ready')); ?>">
+                            <button type="submit" class="button button-primary" data-rankagre-confirm="<?php echo esc_attr(__('Replace the current configuration with the one from the imported file?', 'rankit-agent-ready')); ?>">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:14px;height:14px;flex-shrink:0;vertical-align:-2px;margin-right:4px"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-                                <?php esc_html_e('Importer le fichier', 'rankit-agent-ready'); ?>
+                                <?php esc_html_e('Import file', 'rankit-agent-ready'); ?>
                             </button>
                         </p>
                     </form>
                     <p style="margin:8px 0 0;font-size:12px;color:#646970">
-                        <?php esc_html_e('Format accepté : .json (max 1 Mo). L\'import remplace la configuration actuelle. Le bloc .htaccess sera automatiquement régénéré si la configuration le requiert.', 'rankit-agent-ready'); ?>
+                        <?php esc_html_e('Accepted format: .json (max 1 MB). The import replaces the current configuration. The .htaccess block will be regenerated automatically if the configuration requires it.', 'rankit-agent-ready'); ?>
                     </p>
                 </td>
             </tr>
@@ -9317,26 +9520,26 @@ Servi par Rankit Agent Ready (https://wp-agent-ready.com)</code></pre>
         <!-- ================================================================ -->
         <!-- v0.9.106 : Relancer le wizard d'installation                     -->
         <!-- ================================================================ -->
-        <h2 class="title"><?php esc_html_e('Assistant de configuration', 'rankit-agent-ready'); ?></h2>
+        <h2 class="title"><?php esc_html_e('Configuration wizard', 'rankit-agent-ready'); ?></h2>
         <p class="description" style="margin-bottom:16px">
-            <?php esc_html_e('L\'assistant d\'installation guide à travers les réglages essentiels du plugin (filtrage IA, Content-Signal, génération .md). Vous pouvez le relancer à tout moment pour repartir d\'une configuration propre ou redécouvrir les options proposées.', 'rankit-agent-ready'); ?>
+            <?php esc_html_e('The setup wizard walks you through the plugin\'s essential settings (AI filtering, Content-Signal, .md generation). You can run it again at any time to start over from a clean configuration or rediscover the available options.', 'rankit-agent-ready'); ?>
         </p>
 
         <table class="form-table" role="presentation">
             <tr>
-                <th scope="row"><?php esc_html_e('Relancer l\'assistant', 'rankit-agent-ready'); ?></th>
+                <th scope="row"><?php esc_html_e('Run the wizard again', 'rankit-agent-ready'); ?></th>
                 <td>
                     <p style="margin:0 0 8px;font-size:13px;color:#1d2327">
-                        <?php esc_html_e('Réinitialise le marqueur "wizard complété" et vous redirige vers la première étape de l\'assistant. Ne touche pas aux réglages actuels — c\'est l\'assistant lui-même qui pourra les modifier selon vos choix.', 'rankit-agent-ready'); ?>
+                        <?php esc_html_e('Resets the "wizard completed" flag and redirects you to the first step of the wizard. Does not touch current settings — the wizard itself may change them based on your choices.', 'rankit-agent-ready'); ?>
                     </p>
                     <p style="margin:0">
                         <a href="<?php echo esc_url(wp_nonce_url(admin_url('admin.php?page=rankit-agent-ready&action=rankagre_relaunch_wizard'), 'rankagre_relaunch_wizard')); ?>" class="button">
                             <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:14px;height:14px;flex-shrink:0;vertical-align:-2px;margin-right:4px"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M3 21v-5h5"/></svg>
-                            <?php esc_html_e('Relancer l\'assistant de configuration', 'rankit-agent-ready'); ?>
+                            <?php esc_html_e('Run the setup wizard again', 'rankit-agent-ready'); ?>
                         </a>
                     </p>
                     <p style="margin:8px 0 0;font-size:12px;color:#646970">
-                        <em><?php esc_html_e('Note : ce bouton ne réinitialise pas vos réglages actuels. Il vous fait juste passer à nouveau par les étapes du wizard, qui peut écraser certaines options selon vos choix dans l\'assistant.', 'rankit-agent-ready'); ?></em>
+                        <em><?php esc_html_e('Note: this button does not reset your current settings. It simply takes you through the wizard steps again, which may overwrite some options depending on your choices in the wizard.', 'rankit-agent-ready'); ?></em>
                     </p>
                 </td>
             </tr>
@@ -9475,9 +9678,9 @@ Servi par Rankit Agent Ready (https://wp-agent-ready.com)</code></pre>
                     var finishCopy = function(success) {
                         if (success) {
                             btn.classList.add('is-copied');
-                            btn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> ' + <?php echo wp_json_encode(__('Copié', 'rankit-agent-ready')); ?>;
+                            btn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> ' + <?php echo wp_json_encode(__('Copied', 'rankit-agent-ready')); ?>;
                         } else {
-                            btn.innerHTML = '⚠ ' + <?php echo wp_json_encode(__('Échec', 'rankit-agent-ready')); ?>;
+                            btn.innerHTML = '⚠ ' + <?php echo wp_json_encode(__('Failed', 'rankit-agent-ready')); ?>;
                         }
                         setTimeout(function() {
                             btn.classList.remove('is-copied');
@@ -9694,9 +9897,9 @@ function render_mcp_panel(): void
         <!-- INTRODUCTION                                                 -->
         <!-- ============================================================ -->
         <div class="rankagre-mcp-intro">
-            <h2><?php esc_html_e('Connecter une IA à votre WordPress', 'rankit-agent-ready'); ?></h2>
+            <h2><?php esc_html_e('Connect an AI to your WordPress site', 'rankit-agent-ready'); ?></h2>
             <p class="rankagre-mcp-lead">
-                <?php esc_html_e('Le plugin Rankit Agent Ready expose 10 capacités structurées (« abilities ») via le standard MCP (Model Context Protocol). Une fois connecté, un agent IA comme Claude Desktop, Cursor ou ChatGPT peut lire vos statistiques de crawl IA, vérifier votre politique de bots, auditer la configuration du widget « Résumer avec une IA », modifier votre configuration ou régénérer un fichier Markdown — en langage naturel, depuis sa propre interface.', 'rankit-agent-ready'); ?>
+                <?php esc_html_e('The Rankit Agent Ready plugin exposes 10 structured capabilities (“abilities”) via the MCP (Model Context Protocol) standard. Once connected, an AI agent such as Claude Desktop, Cursor or ChatGPT can read your AI crawl statistics, check your bot policy, audit the “Summarize with AI” widget configuration, change your configuration or regenerate a Markdown file — in natural language, from its own interface.', 'rankit-agent-ready'); ?>
             </p>
         </div>
 
@@ -9706,7 +9909,7 @@ function render_mcp_panel(): void
         <div class="rankagre-mcp-status">
             <h3 class="rankagre-mcp-status-title">
                 <?php echo wp_kses(\RankitAgentReady\icon('check-circle', ['size' => 18]), \RankitAgentReady\kses_svg()); ?>
-                <?php esc_html_e('Statut MCP du site', 'rankit-agent-ready'); ?>
+                <?php esc_html_e('Site MCP status', 'rankit-agent-ready'); ?>
             </h3>
 
             <ul class="rankagre-mcp-checks">
@@ -9717,13 +9920,13 @@ function render_mcp_panel(): void
                         if ($wp_69_ok) {
                             printf(
                                 /* translators: %s: WordPress version */
-                                esc_html__('WordPress %s détecté (6.9+ requis)', 'rankit-agent-ready'),
+                                esc_html__('WordPress %s detected (6.9+ required)', 'rankit-agent-ready'),
                                 esc_html($wp_version)
                             );
                         } else {
                             printf(
                                 /* translators: %s: WordPress version */
-                                esc_html__('WordPress %s installé. Mise à jour requise vers 6.9 ou supérieur pour activer les abilities.', 'rankit-agent-ready'),
+                                esc_html__('WordPress %s installed. An update to 6.9 or later is required to enable abilities.', 'rankit-agent-ready'),
                                 esc_html($wp_version)
                             );
                         }
@@ -9736,8 +9939,8 @@ function render_mcp_panel(): void
                     <span class="rankagre-mcp-check-label">
                         <?php
                         echo $abilities_api_ok
-                            ? esc_html__('Abilities API native disponible (wp_register_ability)', 'rankit-agent-ready')
-                            : esc_html__('Abilities API non disponible. Vérifiez votre version WordPress.', 'rankit-agent-ready');
+                            ? esc_html__('Native Abilities API available (wp_register_ability)', 'rankit-agent-ready')
+                            : esc_html__('Abilities API not available. Check your WordPress version.', 'rankit-agent-ready');
                         ?>
                     </span>
                 </li>
@@ -9748,7 +9951,7 @@ function render_mcp_panel(): void
                         <?php
                         printf(
                             /* translators: %d: number of abilities exposed */
-                            esc_html__('%d abilities Rankit Agent Ready exposées (10 attendues)', 'rankit-agent-ready'),
+                            esc_html__('%d Rankit Agent Ready abilities exposed (10 expected)', 'rankit-agent-ready'),
                             (int) $rankagre_abilities_count
                         );
                         ?>
@@ -9760,11 +9963,11 @@ function render_mcp_panel(): void
                     <span class="rankagre-mcp-check-label">
                         <?php
                         if ($mcp_adapter_active) {
-                            esc_html_e('Plugin MCP Adapter actif (les abilities sont visibles aux clients MCP)', 'rankit-agent-ready');
+                            esc_html_e('MCP Adapter plugin active (abilities are visible to MCP clients)', 'rankit-agent-ready');
                         } else {
-                            esc_html_e('Plugin MCP Adapter non détecté. Optionnel : nécessaire uniquement pour exposer les abilities aux clients MCP comme Claude Desktop. Sans ce plugin, les abilities restent accessibles via l\'API REST native.', 'rankit-agent-ready');
+                            esc_html_e('MCP Adapter plugin not detected. Optional: only needed to expose abilities to MCP clients such as Claude Desktop. Without this plugin, abilities remain accessible via the native REST API.', 'rankit-agent-ready');
                             echo ' ';
-                            echo '<a href="https://github.com/WordPress/mcp-adapter/releases" target="_blank" rel="noopener">' . esc_html__('Télécharger le plugin', 'rankit-agent-ready') . ' →</a>';
+                            echo '<a href="https://github.com/WordPress/mcp-adapter/releases" target="_blank" rel="noopener">' . esc_html__('Download the plugin', 'rankit-agent-ready') . ' →</a>';
                         }
                         ?>
                     </span>
@@ -9777,10 +9980,10 @@ function render_mcp_panel(): void
         <!-- ============================================================ -->
         <h3 class="rankagre-mcp-section-title">
             <?php echo wp_kses(\RankitAgentReady\icon('database', ['size' => 18]), \RankitAgentReady\kses_svg()); ?>
-            <?php esc_html_e('Les 10 capacités exposées', 'rankit-agent-ready'); ?>
+            <?php esc_html_e('The 10 exposed capabilities', 'rankit-agent-ready'); ?>
         </h3>
         <p class="rankagre-mcp-section-lead">
-            <?php esc_html_e('Chaque ability est un endpoint typé qu\'un agent IA peut découvrir et invoquer. Les 7 abilities en lecture seule sont marquées « readonly » et peuvent être appelées sans confirmation utilisateur. Les 3 abilities d\'écriture déclenchent un prompt de confirmation côté client MCP avant exécution.', 'rankit-agent-ready'); ?>
+            <?php esc_html_e('Each ability is a typed endpoint that an AI agent can discover and invoke. The 7 read-only abilities are marked “readonly” and can be called without user confirmation. The 3 write abilities trigger a confirmation prompt in the MCP client before running.', 'rankit-agent-ready'); ?>
         </p>
 
         <!-- ABILITY 1 -->
@@ -9788,19 +9991,19 @@ function render_mcp_panel(): void
             <div class="rankagre-mcp-ability-head">
                 <h4>
                     <code>rankit-agent-ready/get-readiness-score</code>
-                    <span class="rankagre-mcp-badge rankagre-mcp-badge-readonly"><?php esc_html_e('lecture seule', 'rankit-agent-ready'); ?></span>
+                    <span class="rankagre-mcp-badge rankagre-mcp-badge-readonly"><?php esc_html_e('read-only', 'rankit-agent-ready'); ?></span>
                 </h4>
             </div>
             <p class="rankagre-mcp-ability-desc">
-                <?php esc_html_e('Retourne le score Agent Ready courant (points validés sur le total de la checklist du tableau de bord), le pourcentage et le détail de chaque point. Score interne au plugin, non comparable à l\'audit Cloudflare isitagentready.com.', 'rankit-agent-ready'); ?>
+                <?php esc_html_e('Returns the current Agent Ready score (points passed out of the dashboard checklist total), the percentage and the detail of each point. The plugin\'s own score, not comparable to the Cloudflare isitagentready.com audit.', 'rankit-agent-ready'); ?>
             </p>
             <p class="rankagre-mcp-ability-prompt">
-                <strong><?php esc_html_e('Exemple :', 'rankit-agent-ready'); ?></strong>
-                <span class="rankagre-mcp-prompt-quote">« <?php esc_html_e('Quel est le score agent-ready de mon site ?', 'rankit-agent-ready'); ?> »</span>
+                <strong><?php esc_html_e('Example:', 'rankit-agent-ready'); ?></strong>
+                <span class="rankagre-mcp-prompt-quote">« <?php esc_html_e('What is my site\'s agent-ready score?', 'rankit-agent-ready'); ?> »</span>
             </p>
             <button type="button" class="button rankagre-mcp-test-btn" data-ability="get-readiness-score">
                 <?php echo wp_kses(\RankitAgentReady\icon('arrow-up-right', ['size' => 13]), \RankitAgentReady\kses_svg()); ?>
-                <?php esc_html_e('Tester maintenant', 'rankit-agent-ready'); ?>
+                <?php esc_html_e('Test now', 'rankit-agent-ready'); ?>
             </button>
             <pre class="rankagre-mcp-test-result" data-result-for="get-readiness-score" style="display:none"></pre>
         </div>
@@ -9810,19 +10013,19 @@ function render_mcp_panel(): void
             <div class="rankagre-mcp-ability-head">
                 <h4>
                     <code>rankit-agent-ready/get-crawler-stats</code>
-                    <span class="rankagre-mcp-badge rankagre-mcp-badge-readonly"><?php esc_html_e('lecture seule', 'rankit-agent-ready'); ?></span>
+                    <span class="rankagre-mcp-badge rankagre-mcp-badge-readonly"><?php esc_html_e('read-only', 'rankit-agent-ready'); ?></span>
                 </h4>
             </div>
             <p class="rankagre-mcp-ability-desc">
-                <?php esc_html_e('Retourne les statistiques de crawl IA des N derniers jours (1-90, défaut 30) : total des hits, ventilation par bot, et taux de couverture Markdown.', 'rankit-agent-ready'); ?>
+                <?php esc_html_e('Returns AI crawl statistics for the last N days (1-90, default 30): total hits, breakdown by bot, and Markdown coverage rate.', 'rankit-agent-ready'); ?>
             </p>
             <p class="rankagre-mcp-ability-prompt">
-                <strong><?php esc_html_e('Exemple :', 'rankit-agent-ready'); ?></strong>
-                <span class="rankagre-mcp-prompt-quote">« <?php esc_html_e('Combien de fois GPTBot a visité mon site ce mois-ci ?', 'rankit-agent-ready'); ?> »</span>
+                <strong><?php esc_html_e('Example:', 'rankit-agent-ready'); ?></strong>
+                <span class="rankagre-mcp-prompt-quote">« <?php esc_html_e('How many times did GPTBot visit my site this month?', 'rankit-agent-ready'); ?> »</span>
             </p>
             <button type="button" class="button rankagre-mcp-test-btn" data-ability="get-crawler-stats">
                 <?php echo wp_kses(\RankitAgentReady\icon('arrow-up-right', ['size' => 13]), \RankitAgentReady\kses_svg()); ?>
-                <?php esc_html_e('Tester maintenant', 'rankit-agent-ready'); ?>
+                <?php esc_html_e('Test now', 'rankit-agent-ready'); ?>
             </button>
             <pre class="rankagre-mcp-test-result" data-result-for="get-crawler-stats" style="display:none"></pre>
         </div>
@@ -9832,19 +10035,19 @@ function render_mcp_panel(): void
             <div class="rankagre-mcp-ability-head">
                 <h4>
                     <code>rankit-agent-ready/get-top-articles</code>
-                    <span class="rankagre-mcp-badge rankagre-mcp-badge-readonly"><?php esc_html_e('lecture seule', 'rankit-agent-ready'); ?></span>
+                    <span class="rankagre-mcp-badge rankagre-mcp-badge-readonly"><?php esc_html_e('read-only', 'rankit-agent-ready'); ?></span>
                 </h4>
             </div>
             <p class="rankagre-mcp-ability-desc">
-                <?php esc_html_e('Retourne les top N articles attirant le plus de trafic IA (1-50, défaut 10), avec ventilation par bot par article.', 'rankit-agent-ready'); ?>
+                <?php esc_html_e('Returns the top N posts attracting the most AI traffic (1-50, default 10), with a per-bot breakdown for each post.', 'rankit-agent-ready'); ?>
             </p>
             <p class="rankagre-mcp-ability-prompt">
-                <strong><?php esc_html_e('Exemple :', 'rankit-agent-ready'); ?></strong>
-                <span class="rankagre-mcp-prompt-quote">« <?php esc_html_e('Quels articles attirent le plus les bots IA ?', 'rankit-agent-ready'); ?> »</span>
+                <strong><?php esc_html_e('Example:', 'rankit-agent-ready'); ?></strong>
+                <span class="rankagre-mcp-prompt-quote">« <?php esc_html_e('Which posts attract the most AI bots?', 'rankit-agent-ready'); ?> »</span>
             </p>
             <button type="button" class="button rankagre-mcp-test-btn" data-ability="get-top-articles">
                 <?php echo wp_kses(\RankitAgentReady\icon('arrow-up-right', ['size' => 13]), \RankitAgentReady\kses_svg()); ?>
-                <?php esc_html_e('Tester maintenant', 'rankit-agent-ready'); ?>
+                <?php esc_html_e('Test now', 'rankit-agent-ready'); ?>
             </button>
             <pre class="rankagre-mcp-test-result" data-result-for="get-top-articles" style="display:none"></pre>
         </div>
@@ -9854,19 +10057,19 @@ function render_mcp_panel(): void
             <div class="rankagre-mcp-ability-head">
                 <h4>
                     <code>rankit-agent-ready/get-content-signal-status</code>
-                    <span class="rankagre-mcp-badge rankagre-mcp-badge-readonly"><?php esc_html_e('lecture seule', 'rankit-agent-ready'); ?></span>
+                    <span class="rankagre-mcp-badge rankagre-mcp-badge-readonly"><?php esc_html_e('read-only', 'rankit-agent-ready'); ?></span>
                 </h4>
             </div>
             <p class="rankagre-mcp-ability-desc">
-                <?php esc_html_e('Retourne la configuration Content-Signal courante (mode, search, ai_train, ai_input) avec aperçu du bloc robots.txt émis.', 'rankit-agent-ready'); ?>
+                <?php esc_html_e('Returns the current Content-Signal configuration (mode, search, ai_train, ai_input) with a preview of the emitted robots.txt block.', 'rankit-agent-ready'); ?>
             </p>
             <p class="rankagre-mcp-ability-prompt">
-                <strong><?php esc_html_e('Exemple :', 'rankit-agent-ready'); ?></strong>
-                <span class="rankagre-mcp-prompt-quote">« <?php esc_html_e('Quelle est ma config Content-Signal actuelle ?', 'rankit-agent-ready'); ?> »</span>
+                <strong><?php esc_html_e('Example:', 'rankit-agent-ready'); ?></strong>
+                <span class="rankagre-mcp-prompt-quote">« <?php esc_html_e('What is my current Content-Signal config?', 'rankit-agent-ready'); ?> »</span>
             </p>
             <button type="button" class="button rankagre-mcp-test-btn" data-ability="get-content-signal-status">
                 <?php echo wp_kses(\RankitAgentReady\icon('arrow-up-right', ['size' => 13]), \RankitAgentReady\kses_svg()); ?>
-                <?php esc_html_e('Tester maintenant', 'rankit-agent-ready'); ?>
+                <?php esc_html_e('Test now', 'rankit-agent-ready'); ?>
             </button>
             <pre class="rankagre-mcp-test-result" data-result-for="get-content-signal-status" style="display:none"></pre>
         </div>
@@ -9876,19 +10079,19 @@ function render_mcp_panel(): void
             <div class="rankagre-mcp-ability-head">
                 <h4>
                     <code>rankit-agent-ready/get-bot-policy</code>
-                    <span class="rankagre-mcp-badge rankagre-mcp-badge-readonly"><?php esc_html_e('lecture seule', 'rankit-agent-ready'); ?></span>
+                    <span class="rankagre-mcp-badge rankagre-mcp-badge-readonly"><?php esc_html_e('read-only', 'rankit-agent-ready'); ?></span>
                 </h4>
             </div>
             <p class="rankagre-mcp-ability-desc">
-                <?php esc_html_e('Retourne la vue complète de la politique d\'accès appliquée sur le site : tous les bots reconnus groupés par catégorie (training, RAG, search, hybrid), avec leur statut effectif (allowed, citation_only, blocked) et le mode de politique global. Inclut l\'aperçu du bloc robots.txt actuellement émis.', 'rankit-agent-ready'); ?>
+                <?php esc_html_e('Returns the full view of the access policy applied on the site: all recognized bots grouped by category (training, RAG, search, hybrid), with their effective status (allowed, citation_only, blocked) and the global policy mode. Includes a preview of the robots.txt block currently emitted.', 'rankit-agent-ready'); ?>
             </p>
             <p class="rankagre-mcp-ability-prompt">
-                <strong><?php esc_html_e('Exemple :', 'rankit-agent-ready'); ?></strong>
-                <span class="rankagre-mcp-prompt-quote">« <?php esc_html_e('Quels bots IA sont bloqués sur mon site ?', 'rankit-agent-ready'); ?> »</span>
+                <strong><?php esc_html_e('Example:', 'rankit-agent-ready'); ?></strong>
+                <span class="rankagre-mcp-prompt-quote">« <?php esc_html_e('Which AI bots are blocked on my site?', 'rankit-agent-ready'); ?> »</span>
             </p>
             <button type="button" class="button rankagre-mcp-test-btn" data-ability="get-bot-policy">
                 <?php echo wp_kses(\RankitAgentReady\icon('arrow-up-right', ['size' => 13]), \RankitAgentReady\kses_svg()); ?>
-                <?php esc_html_e('Tester maintenant', 'rankit-agent-ready'); ?>
+                <?php esc_html_e('Test now', 'rankit-agent-ready'); ?>
             </button>
             <pre class="rankagre-mcp-test-result" data-result-for="get-bot-policy" style="display:none"></pre>
         </div>
@@ -9898,19 +10101,19 @@ function render_mcp_panel(): void
             <div class="rankagre-mcp-ability-head">
                 <h4>
                     <code>rankit-agent-ready/is-bot-allowed</code>
-                    <span class="rankagre-mcp-badge rankagre-mcp-badge-readonly"><?php esc_html_e('lecture seule', 'rankit-agent-ready'); ?></span>
+                    <span class="rankagre-mcp-badge rankagre-mcp-badge-readonly"><?php esc_html_e('read-only', 'rankit-agent-ready'); ?></span>
                 </h4>
             </div>
             <p class="rankagre-mcp-ability-desc">
-                <?php esc_html_e('Vérifie le statut d\'un bot spécifique par son nom. Retourne s\'il est reconnu par le plugin, sa catégorie, son fournisseur, et son statut d\'accès effectif (allowed, citation_only, blocked, ou unknown).', 'rankit-agent-ready'); ?>
+                <?php esc_html_e('Checks the status of a specific bot by name. Returns whether the plugin recognizes it, its category, its provider, and its effective access status (allowed, citation_only, blocked, or unknown).', 'rankit-agent-ready'); ?>
             </p>
             <p class="rankagre-mcp-ability-prompt">
-                <strong><?php esc_html_e('Exemple :', 'rankit-agent-ready'); ?></strong>
-                <span class="rankagre-mcp-prompt-quote">« <?php esc_html_e('Est-ce que GPTBot a accès à mon site ?', 'rankit-agent-ready'); ?> »</span>
+                <strong><?php esc_html_e('Example:', 'rankit-agent-ready'); ?></strong>
+                <span class="rankagre-mcp-prompt-quote">« <?php esc_html_e('Does GPTBot have access to my site?', 'rankit-agent-ready'); ?> »</span>
             </p>
             <p class="rankagre-mcp-ability-note">
                 <?php echo wp_kses(\RankitAgentReady\icon('info', ['size' => 13]), \RankitAgentReady\kses_svg()); ?>
-                <?php esc_html_e('Cette ability requiert un input "bot" (nom du bot à vérifier), donc pas de bouton de test direct. Invocable via PowerShell, cURL, ou un client MCP.', 'rankit-agent-ready'); ?>
+                <?php esc_html_e('This ability requires a "bot" input (name of the bot to check), so there is no direct test button. It can be invoked via PowerShell, cURL, or an MCP client.', 'rankit-agent-ready'); ?>
             </p>
         </div>
 
@@ -9919,19 +10122,19 @@ function render_mcp_panel(): void
             <div class="rankagre-mcp-ability-head">
                 <h4>
                     <code>rankit-agent-ready/set-bot-policy</code>
-                    <span class="rankagre-mcp-badge rankagre-mcp-badge-write"><?php esc_html_e('écriture', 'rankit-agent-ready'); ?></span>
+                    <span class="rankagre-mcp-badge rankagre-mcp-badge-write"><?php esc_html_e('write', 'rankit-agent-ready'); ?></span>
                 </h4>
             </div>
             <p class="rankagre-mcp-ability-desc">
-                <?php esc_html_e('Bloque ou débloque un bot IA spécifique dans le bloc robots.txt. Inputs validés : le bot doit faire partie des 32 user-agents reconnus par le plugin, et l\'action doit être « block » ou « unblock ».', 'rankit-agent-ready'); ?>
+                <?php esc_html_e('Blocks or unblocks a specific AI bot in the robots.txt block. Validated inputs: the bot must be one of the 32 user agents recognized by the plugin, and the action must be “block” or “unblock”.', 'rankit-agent-ready'); ?>
             </p>
             <p class="rankagre-mcp-ability-prompt">
-                <strong><?php esc_html_e('Exemple :', 'rankit-agent-ready'); ?></strong>
-                <span class="rankagre-mcp-prompt-quote">« <?php esc_html_e('Bloque GPTBot temporairement', 'rankit-agent-ready'); ?> »</span>
+                <strong><?php esc_html_e('Example:', 'rankit-agent-ready'); ?></strong>
+                <span class="rankagre-mcp-prompt-quote">« <?php esc_html_e('Block GPTBot temporarily', 'rankit-agent-ready'); ?> »</span>
             </p>
             <p class="rankagre-mcp-ability-note">
                 <?php echo wp_kses(\RankitAgentReady\icon('info', ['size' => 13]), \RankitAgentReady\kses_svg()); ?>
-                <?php esc_html_e('Action d\'écriture : non testable depuis cette page. Le client MCP affiche une confirmation avant exécution.', 'rankit-agent-ready'); ?>
+                <?php esc_html_e('Write action: cannot be tested from this page. The MCP client shows a confirmation before running it.', 'rankit-agent-ready'); ?>
             </p>
         </div>
 
@@ -9940,19 +10143,19 @@ function render_mcp_panel(): void
             <div class="rankagre-mcp-ability-head">
                 <h4>
                     <code>rankit-agent-ready/regenerate-markdown</code>
-                    <span class="rankagre-mcp-badge rankagre-mcp-badge-write"><?php esc_html_e('écriture', 'rankit-agent-ready'); ?></span>
+                    <span class="rankagre-mcp-badge rankagre-mcp-badge-write"><?php esc_html_e('write', 'rankit-agent-ready'); ?></span>
                 </h4>
             </div>
             <p class="rankagre-mcp-ability-desc">
-                <?php esc_html_e('Régénère le fichier Markdown statique d\'un article spécifique (par ID). Utile après une modification de contenu qui n\'aurait pas déclenché la régénération automatique.', 'rankit-agent-ready'); ?>
+                <?php esc_html_e('Regenerates the static Markdown file for a specific post (by ID). Useful after a content change that did not trigger automatic regeneration.', 'rankit-agent-ready'); ?>
             </p>
             <p class="rankagre-mcp-ability-prompt">
-                <strong><?php esc_html_e('Exemple :', 'rankit-agent-ready'); ?></strong>
-                <span class="rankagre-mcp-prompt-quote">« <?php esc_html_e('Régénère le markdown de l\'article 1234', 'rankit-agent-ready'); ?> »</span>
+                <strong><?php esc_html_e('Example:', 'rankit-agent-ready'); ?></strong>
+                <span class="rankagre-mcp-prompt-quote">« <?php esc_html_e('Regenerate the markdown for post 1234', 'rankit-agent-ready'); ?> »</span>
             </p>
             <p class="rankagre-mcp-ability-note">
                 <?php echo wp_kses(\RankitAgentReady\icon('info', ['size' => 13]), \RankitAgentReady\kses_svg()); ?>
-                <?php esc_html_e('Action d\'écriture : non testable depuis cette page. Le client MCP affiche une confirmation avant exécution.', 'rankit-agent-ready'); ?>
+                <?php esc_html_e('Write action: cannot be tested from this page. The MCP client shows a confirmation before running it.', 'rankit-agent-ready'); ?>
             </p>
         </div>
 
@@ -9961,15 +10164,15 @@ function render_mcp_panel(): void
             <div class="rankagre-mcp-ability-head">
                 <h4>
                     <code>rankit-agent-ready/get-summarize-config</code>
-                    <span class="rankagre-mcp-badge rankagre-mcp-badge-readonly"><?php esc_html_e('lecture seule', 'rankit-agent-ready'); ?></span>
+                    <span class="rankagre-mcp-badge rankagre-mcp-badge-readonly"><?php esc_html_e('read-only', 'rankit-agent-ready'); ?></span>
                 </h4>
             </div>
             <p class="rankagre-mcp-ability-desc">
-                <?php esc_html_e('Retourne la configuration du widget « Résumer avec une IA » (introduit en 0.9.125) : LLMs proposées aux lecteurs, placement, langue effective, aperçu du prompt envoyé. Utile pour auditer la configuration GEO du site.', 'rankit-agent-ready'); ?>
+                <?php esc_html_e('Returns the configuration of the “Summarize with AI” widget (introduced in 0.9.125): LLMs offered to readers, placement, effective language, preview of the prompt sent. Useful for auditing the site\'s GEO configuration.', 'rankit-agent-ready'); ?>
             </p>
             <p class="rankagre-mcp-ability-prompt">
-                <strong><?php esc_html_e('Exemple :', 'rankit-agent-ready'); ?></strong>
-                <span class="rankagre-mcp-prompt-quote">« <?php esc_html_e('Comment est configuré mon widget de partage IA ?', 'rankit-agent-ready'); ?> »</span>
+                <strong><?php esc_html_e('Example:', 'rankit-agent-ready'); ?></strong>
+                <span class="rankagre-mcp-prompt-quote">« <?php esc_html_e('How is my AI sharing widget configured?', 'rankit-agent-ready'); ?> »</span>
             </p>
         </div>
 
@@ -9978,19 +10181,19 @@ function render_mcp_panel(): void
             <div class="rankagre-mcp-ability-head">
                 <h4>
                     <code>rankit-agent-ready/update-summarize-config</code>
-                    <span class="rankagre-mcp-badge rankagre-mcp-badge-write"><?php esc_html_e('écriture', 'rankit-agent-ready'); ?></span>
+                    <span class="rankagre-mcp-badge rankagre-mcp-badge-write"><?php esc_html_e('write', 'rankit-agent-ready'); ?></span>
                 </h4>
             </div>
             <p class="rankagre-mcp-ability-desc">
-                <?php esc_html_e('Met à jour la configuration du widget « Résumer avec une IA » (sémantique patch : seuls les champs passés sont modifiés). Permet d\'activer / désactiver, changer les LLMs proposées, modifier la langue ou le prompt depuis une commande en langage naturel.', 'rankit-agent-ready'); ?>
+                <?php esc_html_e('Updates the configuration of the “Summarize with AI” widget (patch semantics: only the fields passed are changed). Lets you enable / disable it, change the offered LLMs, or change the language or prompt from a natural-language command.', 'rankit-agent-ready'); ?>
             </p>
             <p class="rankagre-mcp-ability-prompt">
-                <strong><?php esc_html_e('Exemple :', 'rankit-agent-ready'); ?></strong>
-                <span class="rankagre-mcp-prompt-quote">« <?php esc_html_e('Ajoute Mistral au widget de partage et désactive le branding', 'rankit-agent-ready'); ?> »</span>
+                <strong><?php esc_html_e('Example:', 'rankit-agent-ready'); ?></strong>
+                <span class="rankagre-mcp-prompt-quote">« <?php esc_html_e('Add Mistral to the sharing widget and disable branding', 'rankit-agent-ready'); ?> »</span>
             </p>
             <p class="rankagre-mcp-ability-note">
                 <?php echo wp_kses(\RankitAgentReady\icon('info', ['size' => 13]), \RankitAgentReady\kses_svg()); ?>
-                <?php esc_html_e('Action d\'écriture : non testable depuis cette page. Le client MCP affiche une confirmation avant exécution.', 'rankit-agent-ready'); ?>
+                <?php esc_html_e('Write action: cannot be tested from this page. The MCP client shows a confirmation before running it.', 'rankit-agent-ready'); ?>
             </p>
         </div>
 
@@ -9999,46 +10202,46 @@ function render_mcp_panel(): void
         <!-- ============================================================ -->
         <h3 class="rankagre-mcp-section-title">
             <?php echo wp_kses(\RankitAgentReady\icon('plug', ['size' => 18]), \RankitAgentReady\kses_svg()); ?>
-            <?php esc_html_e('Connecter Claude Desktop en 3 étapes', 'rankit-agent-ready'); ?>
+            <?php esc_html_e('Connect Claude Desktop in 3 steps', 'rankit-agent-ready'); ?>
         </h3>
 
         <ol class="rankagre-mcp-steps">
             <li class="rankagre-mcp-step">
-                <h4><?php esc_html_e('1. Créer un Application Password', 'rankit-agent-ready'); ?></h4>
+                <h4><?php esc_html_e('1. Create an Application Password', 'rankit-agent-ready'); ?></h4>
                 <p>
-                    <?php esc_html_e('Un Application Password est un mot de passe spécifique pour authentifier les requêtes API sans utiliser votre mot de passe principal. WordPress en propose nativement depuis la 5.6.', 'rankit-agent-ready'); ?>
+                    <?php esc_html_e('An Application Password is a dedicated password for authenticating API requests without using your main password. WordPress has supported them natively since 5.6.', 'rankit-agent-ready'); ?>
                 </p>
                 <p>
                     <a href="<?php echo esc_url($profile_url); ?>" class="button">
                         <?php echo wp_kses(\RankitAgentReady\icon('arrow-up-right', ['size' => 13]), \RankitAgentReady\kses_svg()); ?>
-                        <?php esc_html_e('Aller à mon profil pour créer un App Password', 'rankit-agent-ready'); ?>
+                        <?php esc_html_e('Go to my profile to create an App Password', 'rankit-agent-ready'); ?>
                     </a>
                 </p>
                 <p class="rankagre-mcp-step-tip">
-                    <?php esc_html_e('Nom suggéré : « Claude Desktop ». Notez le mot de passe affiché : il ne sera plus jamais visible.', 'rankit-agent-ready'); ?>
+                    <?php esc_html_e('Suggested name: “Claude Desktop”. Write down the password shown: it will never be displayed again.', 'rankit-agent-ready'); ?>
                 </p>
             </li>
 
             <li class="rankagre-mcp-step">
-                <h4><?php esc_html_e('2. Installer le plugin MCP Adapter (optionnel mais recommandé)', 'rankit-agent-ready'); ?></h4>
+                <h4><?php esc_html_e('2. Install the MCP Adapter plugin (optional but recommended)', 'rankit-agent-ready'); ?></h4>
                 <p>
-                    <?php esc_html_e('Le plugin officiel WordPress/mcp-adapter expose les abilities Rankit Agent Ready aux clients MCP comme Claude Desktop. Sans ce plugin, vos abilities restent accessibles uniquement via l\'API REST native.', 'rankit-agent-ready'); ?>
+                    <?php esc_html_e('The official WordPress/mcp-adapter plugin exposes Rankit Agent Ready abilities to MCP clients such as Claude Desktop. Without this plugin, your abilities remain accessible only via the native REST API.', 'rankit-agent-ready'); ?>
                 </p>
                 <p>
                     <a href="https://github.com/WordPress/mcp-adapter/releases" target="_blank" rel="noopener" class="button">
                         <?php echo wp_kses(\RankitAgentReady\icon('arrow-up-right', ['size' => 13]), \RankitAgentReady\kses_svg()); ?>
-                        <?php esc_html_e('Télécharger sur GitHub', 'rankit-agent-ready'); ?>
+                        <?php esc_html_e('Download from GitHub', 'rankit-agent-ready'); ?>
                     </a>
                 </p>
             </li>
 
             <li class="rankagre-mcp-step">
-                <h4><?php esc_html_e('3. Ajouter votre site dans Claude Desktop', 'rankit-agent-ready'); ?></h4>
+                <h4><?php esc_html_e('3. Add your site to Claude Desktop', 'rankit-agent-ready'); ?></h4>
                 <p>
-                    <?php esc_html_e('Ouvrez le fichier de configuration de Claude Desktop et ajoutez votre site WordPress. Sur macOS, le fichier est dans ~/Library/Application Support/Claude/claude_desktop_config.json. Sur Windows, dans %APPDATA%\Claude\claude_desktop_config.json.', 'rankit-agent-ready'); ?>
+                    <?php esc_html_e('Open the Claude Desktop configuration file and add your WordPress site. On macOS, the file is located at ~/Library/Application Support/Claude/claude_desktop_config.json. On Windows, at %APPDATA%\\Claude\\claude_desktop_config.json.', 'rankit-agent-ready'); ?>
                 </p>
                 <p>
-                    <strong><?php esc_html_e('Configuration à ajouter :', 'rankit-agent-ready'); ?></strong>
+                    <strong><?php esc_html_e('Configuration to add:', 'rankit-agent-ready'); ?></strong>
                 </p>
                 <?php // phpcs:disable WordPress.WP.CapitalPDangit.MisspelledInText -- The JSON config snippet below contains lowercase "wordpress" as an MCP server identifier key (convention is lowercase for these keys, not a misspelling of the WordPress project name). ?>
                 <pre class="rankagre-mcp-config-snippet">{
@@ -10056,7 +10259,7 @@ function render_mcp_panel(): void
 }</pre>
                 <?php // phpcs:enable WordPress.WP.CapitalPDangit.MisspelledInText ?>
                 <p class="rankagre-mcp-step-tip">
-                    <?php esc_html_e('Remplacez « votre_login » par votre identifiant WordPress et l\'App Password créé à l\'étape 1. Redémarrez Claude Desktop pour que la configuration soit prise en compte.', 'rankit-agent-ready'); ?>
+                    <?php esc_html_e('Replace “votre_login” with your WordPress username and the App Password created in step 1. Restart Claude Desktop for the configuration to take effect.', 'rankit-agent-ready'); ?>
                 </p>
             </li>
         </ol>
@@ -10066,31 +10269,31 @@ function render_mcp_panel(): void
         <!-- ============================================================ -->
         <h3 class="rankagre-mcp-section-title">
             <?php echo wp_kses(\RankitAgentReady\icon('book-open', ['size' => 18]), \RankitAgentReady\kses_svg()); ?>
-            <?php esc_html_e('Pour aller plus loin', 'rankit-agent-ready'); ?>
+            <?php esc_html_e('Learn more', 'rankit-agent-ready'); ?>
         </h3>
 
         <ul class="rankagre-mcp-links">
             <li>
                 <a href="https://developer.wordpress.org/apis/abilities-api/" target="_blank" rel="noopener">
-                    <?php esc_html_e('Documentation officielle : WordPress Abilities API', 'rankit-agent-ready'); ?>
+                    <?php esc_html_e('Official documentation: WordPress Abilities API', 'rankit-agent-ready'); ?>
                     <?php echo wp_kses(\RankitAgentReady\icon('arrow-up-right', ['size' => 12]), \RankitAgentReady\kses_svg()); ?>
                 </a>
             </li>
             <li>
                 <a href="https://github.com/WordPress/mcp-adapter" target="_blank" rel="noopener">
-                    <?php esc_html_e('Repository : WordPress MCP Adapter', 'rankit-agent-ready'); ?>
+                    <?php esc_html_e('Repository: WordPress MCP Adapter', 'rankit-agent-ready'); ?>
                     <?php echo wp_kses(\RankitAgentReady\icon('arrow-up-right', ['size' => 12]), \RankitAgentReady\kses_svg()); ?>
                 </a>
             </li>
             <li>
                 <a href="https://modelcontextprotocol.io" target="_blank" rel="noopener">
-                    <?php esc_html_e('Spec officielle : Model Context Protocol (Anthropic)', 'rankit-agent-ready'); ?>
+                    <?php esc_html_e('Official spec: Model Context Protocol (Anthropic)', 'rankit-agent-ready'); ?>
                     <?php echo wp_kses(\RankitAgentReady\icon('arrow-up-right', ['size' => 12]), \RankitAgentReady\kses_svg()); ?>
                 </a>
             </li>
             <li>
                 <a href="<?php echo esc_url($rest_base_url); ?>" target="_blank" rel="noopener">
-                    <?php esc_html_e('Endpoint REST de votre site : /wp-json/wp-abilities/v1', 'rankit-agent-ready'); ?>
+                    <?php esc_html_e('Your site\'s REST endpoint: /wp-json/wp-abilities/v1', 'rankit-agent-ready'); ?>
                     <?php echo wp_kses(\RankitAgentReady\icon('arrow-up-right', ['size' => 12]), \RankitAgentReady\kses_svg()); ?>
                 </a>
             </li>
@@ -10121,7 +10324,7 @@ function render_mcp_panel(): void
                 btn.disabled = true;
                 btn.classList.add('is-loading');
                 result.style.display = 'block';
-                result.textContent = '<?php echo esc_js(__('Invocation en cours...', 'rankit-agent-ready')); ?>';
+                result.textContent = '<?php echo esc_js(__('Invoking...', 'rankit-agent-ready')); ?>';
 
                 fetch(restBase + ability + '/run', {
                     method: 'GET',
@@ -10143,7 +10346,7 @@ function render_mcp_panel(): void
                     result.classList.add('is-success');
                 })
                 .catch(function (err) {
-                    result.textContent = '<?php echo esc_js(__('Erreur :', 'rankit-agent-ready')); ?> ' + err.message;
+                    result.textContent = '<?php echo esc_js(__('Error:', 'rankit-agent-ready')); ?> ' + err.message;
                     result.classList.remove('is-success');
                     result.classList.add('is-error');
                 })
@@ -10199,12 +10402,12 @@ function render_mcp_panel(): void
                             row.classList.toggle('is-any-blocked', anyBlocked);
                         }
                     } else {
-                        var msg = (response && response.data && response.data.message) || <?php echo wp_json_encode(__('Erreur', 'rankit-agent-ready')); ?>;
+                        var msg = (response && response.data && response.data.message) || <?php echo wp_json_encode(__('Error', 'rankit-agent-ready')); ?>;
                         window.alert(msg);
                     }
                 })
                 .catch(function () {
-                    window.alert(<?php echo wp_json_encode(__('Erreur de communication avec le serveur.', 'rankit-agent-ready')); ?>);
+                    window.alert(<?php echo wp_json_encode(__('Error communicating with the server.', 'rankit-agent-ready')); ?>);
                 })
                 .finally(function () {
                     btn.classList.remove('is-loading');
@@ -10278,26 +10481,26 @@ function render_dashboard_panel(array $settings): void
 
     <div class="rankagre-quick-actions">
         <div class="rankagre-quick-actions-text">
-            <strong class="rankagre-quick-actions-title"><?php esc_html_e('Configuration en un clic', 'rankit-agent-ready'); ?></strong>
+            <strong class="rankagre-quick-actions-title"><?php esc_html_e('One-click setup', 'rankit-agent-ready'); ?></strong>
             <p class="rankagre-quick-actions-desc">
                 <?php if ($is_pristine) : ?>
-                    <?php esc_html_e('Première installation détectée. Cliquez sur « Appliquer toutes les recommandations » pour activer la configuration optimale d\'un seul coup.', 'rankit-agent-ready'); ?>
+                    <?php esc_html_e('First installation detected. Click “Apply all recommendations” to enable the optimal configuration in one go.', 'rankit-agent-ready'); ?>
                 <?php else : ?>
-                    <?php esc_html_e('Réinitialise toutes les options sur leurs valeurs recommandées, injecte les règles .htaccess et génère l\'index.md. Idéal après un reset ou pour standardiser plusieurs sites.', 'rankit-agent-ready'); ?>
+                    <?php esc_html_e('Resets all options to their recommended values, injects the .htaccess rules and generates index.md. Ideal after a reset or to standardize several sites.', 'rankit-agent-ready'); ?>
                 <?php endif; ?>
             </p>
         </div>
         <div class="rankagre-quick-actions-buttons">
             <button type="button" class="rankagre-btn-apply-recos" data-rankagre-show="rankagre-modal-apply">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:16px;height:16px"><path d="M20 6 9 17l-5-5"/></svg>
-                <?php esc_html_e('Appliquer toutes les recommandations', 'rankit-agent-ready'); ?>
+                <?php esc_html_e('Apply all recommendations', 'rankit-agent-ready'); ?>
             </button>
         </div>
     </div>
 
     <p class="rankagre-destructive-link-wrap">
         <button type="button" class="rankagre-link-destructive" data-rankagre-show="rankagre-modal-reset">
-            <?php esc_html_e('Réinitialiser le plugin comme avant installation', 'rankit-agent-ready'); ?>
+            <?php esc_html_e('Reset the plugin to its pre-installation state', 'rankit-agent-ready'); ?>
         </button>
     </p>
 
@@ -10357,25 +10560,25 @@ function render_dashboard_panel(array $settings): void
             </svg>
         </div>
         <div class="rankagre-branding-card-body">
-            <h3 class="rankagre-branding-card-title"><?php esc_html_e('Vous aimez Rankit Agent Ready ?', 'rankit-agent-ready'); ?></h3>
+            <h3 class="rankagre-branding-card-title"><?php esc_html_e('Enjoying Rankit Agent Ready?', 'rankit-agent-ready'); ?></h3>
             <p class="rankagre-branding-card-desc">
-                <?php esc_html_e('Plugin libre, gratuit, open-source. Aucun tracking, aucune pub. Aidez-le à se faire connaître en affichant une mention discrète « Propulsé par Rankit Agent Ready » sous le widget de résumé IA.', 'rankit-agent-ready'); ?>
+                <?php esc_html_e('Free, open-source plugin. No tracking, no ads. Help spread the word by showing a discreet "Powered by Rankit Agent Ready" mention under the AI summary widget.', 'rankit-agent-ready'); ?>
             </p>
             <div class="rankagre-branding-card-actions">
                 <button type="button" class="rankagre-branding-btn-primary" data-rankagre-branding-action="activate">
                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
-                    <?php esc_html_e('Activer la mention', 'rankit-agent-ready'); ?>
+                    <?php esc_html_e('Enable the credit', 'rankit-agent-ready'); ?>
                 </button>
                 <button type="button" class="rankagre-branding-btn-secondary" data-rankagre-show="rankagre-branding-preview-modal">
                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
-                    <?php esc_html_e('Aperçu', 'rankit-agent-ready'); ?>
+                    <?php esc_html_e('Preview', 'rankit-agent-ready'); ?>
                 </button>
                 <span class="rankagre-branding-card-spacer"></span>
                 <button type="button" class="rankagre-branding-btn-link" data-rankagre-branding-action="later">
-                    <?php esc_html_e('Plus tard', 'rankit-agent-ready'); ?>
+                    <?php esc_html_e('Later', 'rankit-agent-ready'); ?>
                 </button>
                 <button type="button" class="rankagre-branding-btn-link" data-rankagre-branding-action="forever">
-                    <?php esc_html_e('Ne plus afficher', 'rankit-agent-ready'); ?>
+                    <?php esc_html_e('Don\'t show again', 'rankit-agent-ready'); ?>
                 </button>
             </div>
         </div>
@@ -10391,9 +10594,9 @@ function render_dashboard_panel(array $settings): void
             </svg>
         </div>
         <div class="rankagre-branding-card-body">
-            <h3 class="rankagre-branding-card-title"><?php esc_html_e('Merci pour votre soutien !', 'rankit-agent-ready'); ?></h3>
+            <h3 class="rankagre-branding-card-title"><?php esc_html_e('Thank you for your support!', 'rankit-agent-ready'); ?></h3>
             <p class="rankagre-branding-card-desc" style="margin-bottom:0">
-                <?php esc_html_e('La mention « Propulsé par Rankit Agent Ready » apparaît maintenant sous votre widget de résumé IA.', 'rankit-agent-ready'); ?>
+                <?php esc_html_e('The “Powered by Rankit Agent Ready” credit now appears below your AI summary widget.', 'rankit-agent-ready'); ?>
             </p>
         </div>
     </div>
@@ -10417,13 +10620,13 @@ function render_dashboard_panel(array $settings): void
             </svg>
         </span>
         <span class="rankagre-branding-card-compact-text">
-            <?php esc_html_e('Soutenir le projet : activer la mention « Propulsé par » sous le widget IA.', 'rankit-agent-ready'); ?>
+            <?php esc_html_e('Support the project: enable the “Powered by” credit below the AI widget.', 'rankit-agent-ready'); ?>
         </span>
         <button type="button" class="rankagre-branding-btn-primary rankagre-branding-btn-small" data-rankagre-branding-action="activate">
-            <?php esc_html_e('Activer', 'rankit-agent-ready'); ?>
+            <?php esc_html_e('Enable', 'rankit-agent-ready'); ?>
         </button>
         <button type="button" class="rankagre-branding-btn-link rankagre-branding-btn-small" data-rankagre-branding-action="forever">
-            <?php esc_html_e('Masquer', 'rankit-agent-ready'); ?>
+            <?php esc_html_e('Hide', 'rankit-agent-ready'); ?>
         </button>
     </div>
     <?php endif; ?>
@@ -10432,14 +10635,14 @@ function render_dashboard_panel(array $settings): void
     <!-- v1.0.0-rc12 : Modale d'aperçu du widget avec mention -->
     <div id="rankagre-branding-preview-modal" class="rankagre-modal" style="display:none">
         <div class="rankagre-modal-content rankagre-branding-preview-modal-content">
-            <button type="button" class="rankagre-modal-close" data-rankagre-hide="rankagre-branding-preview-modal" aria-label="<?php esc_attr_e('Fermer', 'rankit-agent-ready'); ?>">×</button>
-            <h2 style="margin:0 0 12px;font-size:18px"><?php esc_html_e('Aperçu de la mention sous le widget', 'rankit-agent-ready'); ?></h2>
+            <button type="button" class="rankagre-modal-close" data-rankagre-hide="rankagre-branding-preview-modal" aria-label="<?php esc_attr_e('Close', 'rankit-agent-ready'); ?>">×</button>
+            <h2 style="margin:0 0 12px;font-size:18px"><?php esc_html_e('Preview of the credit below the widget', 'rankit-agent-ready'); ?></h2>
             <p style="font-size:13px;color:#646970;margin:0 0 16px;font-style:italic">
-                <?php esc_html_e('Voici comment la mention apparaîtra sous votre widget « Résumer avec IA » :', 'rankit-agent-ready'); ?>
+                <?php esc_html_e('Here is how the credit will appear below your “Summarize with AI” widget:', 'rankit-agent-ready'); ?>
             </p>
             <div style="background:#f9f9f9;border:1px dashed #ccc;border-radius:6px;padding:16px">
                 <p style="margin:0 0 12px;font-size:13px;font-weight:600;color:#1d2327">
-                    <?php esc_html_e('Résumer cet article avec :', 'rankit-agent-ready'); ?>
+                    <?php esc_html_e('Summarize this post with:', 'rankit-agent-ready'); ?>
                 </p>
                 <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
                     <?php
@@ -10463,12 +10666,12 @@ function render_dashboard_panel(array $settings): void
                     <?php endforeach; ?>
                 </div>
                 <p style="margin:0;padding-top:10px;border-top:1px solid #e5e5e5;font-size:11px;color:#888;text-align:center">
-                    <?php esc_html_e('Propulsé par', 'rankit-agent-ready'); ?>
+                    <?php esc_html_e('Powered by', 'rankit-agent-ready'); ?>
                     <a href="https://wp-agent-ready.com" style="color:#2271b1;text-decoration:none" target="_blank" rel="noopener noreferrer">Rankit Agent Ready</a>
                 </p>
             </div>
             <p style="margin:14px 0 0;font-size:12px;color:#646970;line-height:1.5">
-                <?php esc_html_e('La mention est petite, discrète, alignée au design du widget. Aucun tracking côté wp-agent-ready.com.', 'rankit-agent-ready'); ?>
+                <?php esc_html_e('The credit is small, discreet and matches the widget\'s design. No tracking on the wp-agent-ready.com side.', 'rankit-agent-ready'); ?>
             </p>
         </div>
     </div>
@@ -10520,21 +10723,21 @@ function render_dashboard_panel(array $settings): void
         <div class="rankagre-modal-content">
             <h2 class="rankagre-modal-title">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:20px;height:20px"><path d="M20 6 9 17l-5-5"/></svg>
-                <?php esc_html_e('Appliquer toutes les recommandations', 'rankit-agent-ready'); ?>
+                <?php esc_html_e('Apply all recommendations', 'rankit-agent-ready'); ?>
             </h2>
-            <p class="rankagre-modal-intro"><?php esc_html_e('Les actions suivantes vont être effectuées :', 'rankit-agent-ready'); ?></p>
+            <p class="rankagre-modal-intro"><?php esc_html_e('The following actions will be performed:', 'rankit-agent-ready'); ?></p>
             <ul class="rankagre-modal-list">
-                <li><strong><?php esc_html_e('Réactiver toutes les options par défaut', 'rankit-agent-ready'); ?></strong><br><span class="rankagre-modal-list-detail"><?php esc_html_e('Détection User-Agent, mode strict, URLs .md propres, Vary, génération statique, Content-Signal robots.txt, feed Markdown, llms.txt, articles + pages', 'rankit-agent-ready'); ?></span></li>
-                <li><strong><?php esc_html_e('Bloquer l\'indexation Google des .md', 'rankit-agent-ready'); ?></strong><br><span class="rankagre-modal-list-detail"><?php esc_html_e('Émet X-Robots-Tag: noindex, nofollow pour éviter le duplicate content', 'rankit-agent-ready'); ?></span></li>
-                <li><strong><?php esc_html_e('Injecter les règles .htaccess', 'rankit-agent-ready'); ?></strong><br><span class="rankagre-modal-list-detail"><?php esc_html_e('Bloc entre marqueurs # BEGIN/END WP Agent-Ready (réversible). Filtrage robots HTTP réinjecté uniquement si activé.', 'rankit-agent-ready'); ?></span></li>
-                <li><strong><?php esc_html_e('Générer le fichier index.md', 'rankit-agent-ready'); ?></strong><br><span class="rankagre-modal-list-detail"><?php esc_html_e('Index Markdown structuré dans wp-content/uploads/rankit-agent-ready/, accessible publiquement via /index.md', 'rankit-agent-ready'); ?></span></li>
-                <li><strong><?php esc_html_e('Générer le catalogue API (linkset+json)', 'rankit-agent-ready'); ?></strong><br><span class="rankagre-modal-list-detail"><?php esc_html_e('Régénère api-catalog.json (RFC 9264 + RFC 9727) servi à /.well-known/api-catalog pour la découverte par les agents IA', 'rankit-agent-ready'); ?></span></li>
+                <li><strong><?php esc_html_e('Re-enable all default options', 'rankit-agent-ready'); ?></strong><br><span class="rankagre-modal-list-detail"><?php esc_html_e('User-Agent detection, strict mode, clean .md URLs, Vary, static generation, robots.txt Content-Signal, Markdown feed, llms.txt, posts + pages', 'rankit-agent-ready'); ?></span></li>
+                <li><strong><?php esc_html_e('Block Google indexing of .md files', 'rankit-agent-ready'); ?></strong><br><span class="rankagre-modal-list-detail"><?php esc_html_e('Sends X-Robots-Tag: noindex, nofollow to avoid duplicate content', 'rankit-agent-ready'); ?></span></li>
+                <li><strong><?php esc_html_e('Inject .htaccess rules', 'rankit-agent-ready'); ?></strong><br><span class="rankagre-modal-list-detail"><?php esc_html_e('Block between # BEGIN/END WP Agent-Ready markers (reversible). HTTP bot filtering is re-injected only if enabled.', 'rankit-agent-ready'); ?></span></li>
+                <li><strong><?php esc_html_e('Generate the index.md file', 'rankit-agent-ready'); ?></strong><br><span class="rankagre-modal-list-detail"><?php esc_html_e('Structured Markdown index in wp-content/uploads/rankit-agent-ready/, publicly accessible at /index.md', 'rankit-agent-ready'); ?></span></li>
+                <li><strong><?php esc_html_e('Generate the API catalog (linkset+json)', 'rankit-agent-ready'); ?></strong><br><span class="rankagre-modal-list-detail"><?php esc_html_e('Regenerates api-catalog.json (RFC 9264 + RFC 9727) served at /.well-known/api-catalog for discovery by AI agents', 'rankit-agent-ready'); ?></span></li>
             </ul>
-            <p class="rankagre-modal-footnote"><?php esc_html_e('Aucun fichier .md d\'article n\'est généré ici. Pour cela, allez dans Cache & Statique → Régénérer les .md (par lots de 10) après cette opération. Les Agent Skills (3 SKILL.md sous /.well-known/agent-skills/) sont servis dynamiquement par le plugin, aucune génération n\'est nécessaire.', 'rankit-agent-ready'); ?></p>
+            <p class="rankagre-modal-footnote"><?php esc_html_e('No post .md files are generated here. To do so, go to Cache & Static → Regenerate .md files (in batches of 10) after this operation. Agent Skills (3 SKILL.md files under /.well-known/agent-skills/) are served dynamically by the plugin, so no generation is needed.', 'rankit-agent-ready'); ?></p>
             <div class="rankagre-modal-actions">
-                <button type="button" class="button" data-rankagre-hide="rankagre-modal-apply"><?php esc_html_e('Annuler', 'rankit-agent-ready'); ?></button>
+                <button type="button" class="button" data-rankagre-hide="rankagre-modal-apply"><?php esc_html_e('Cancel', 'rankit-agent-ready'); ?></button>
                 <a href="<?php echo esc_url(wp_nonce_url(admin_url('admin.php?page=rankit-agent-ready&action=rankagre_apply_recos'), 'rankagre_apply_recos')); ?>" class="rankagre-btn-apply-recos">
-                    <?php esc_html_e('Confirmer et appliquer', 'rankit-agent-ready'); ?>
+                    <?php esc_html_e('Confirm and apply', 'rankit-agent-ready'); ?>
                 </a>
             </div>
         </div>
@@ -10546,25 +10749,25 @@ function render_dashboard_panel(array $settings): void
         <div class="rankagre-modal-content">
             <h2 class="rankagre-modal-title">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:20px;height:20px"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
-                <?php esc_html_e('Réinitialiser comme avant installation', 'rankit-agent-ready'); ?>
+                <?php esc_html_e('Reset to pre-installation state', 'rankit-agent-ready'); ?>
             </h2>
             <div class="rankagre-modal-warning">
-                <strong><?php esc_html_e('Action irréversible.', 'rankit-agent-ready'); ?></strong>
-                <?php esc_html_e('Cette opération va supprimer toute trace du plugin sur votre site.', 'rankit-agent-ready'); ?>
+                <strong><?php esc_html_e('This action cannot be undone.', 'rankit-agent-ready'); ?></strong>
+                <?php esc_html_e('This operation will remove every trace of the plugin from your site.', 'rankit-agent-ready'); ?>
             </div>
-            <p class="rankagre-modal-intro"><?php esc_html_e('Les actions suivantes vont être effectuées :', 'rankit-agent-ready'); ?></p>
+            <p class="rankagre-modal-intro"><?php esc_html_e('The following actions will be performed:', 'rankit-agent-ready'); ?></p>
             <ul class="rankagre-modal-list">
-                <li><strong><?php esc_html_e('Supprimer tous les fichiers .md générés', 'rankit-agent-ready'); ?></strong><br><span class="rankagre-modal-list-detail"><?php esc_html_e('Y compris index.md à la racine et les jumeaux Markdown des articles', 'rankit-agent-ready'); ?></span></li>
-                <li><strong><?php esc_html_e('Retirer le bloc .htaccess', 'rankit-agent-ready'); ?></strong><br><span class="rankagre-modal-list-detail"><?php esc_html_e('Tout ce qui est entre les marqueurs # BEGIN/END WP Agent-Ready', 'rankit-agent-ready'); ?></span></li>
-                <li><strong><?php esc_html_e('Retirer le bloc Content-Signal du robots.txt', 'rankit-agent-ready'); ?></strong><br><span class="rankagre-modal-list-detail"><?php esc_html_e('Si un fichier robots.txt physique existe à la racine', 'rankit-agent-ready'); ?></span></li>
-                <li><strong><?php esc_html_e('Désactiver toutes les options du plugin', 'rankit-agent-ready'); ?></strong><br><span class="rankagre-modal-list-detail"><?php esc_html_e('URLs .md, génération statique, Content-Signal, feed Markdown, llms.txt, etc.', 'rankit-agent-ready'); ?></span></li>
-                <li><strong><?php esc_html_e('Vider tous les transients du plugin', 'rankit-agent-ready'); ?></strong><br><span class="rankagre-modal-list-detail"><?php esc_html_e('État de la batch, rate limits, notices admin', 'rankit-agent-ready'); ?></span></li>
+                <li><strong><?php esc_html_e('Delete all generated .md files', 'rankit-agent-ready'); ?></strong><br><span class="rankagre-modal-list-detail"><?php esc_html_e('Including index.md at the root and the Markdown twins of posts', 'rankit-agent-ready'); ?></span></li>
+                <li><strong><?php esc_html_e('Remove the .htaccess block', 'rankit-agent-ready'); ?></strong><br><span class="rankagre-modal-list-detail"><?php esc_html_e('Everything between the # BEGIN/END WP Agent-Ready markers', 'rankit-agent-ready'); ?></span></li>
+                <li><strong><?php esc_html_e('Remove the Content-Signal block from robots.txt', 'rankit-agent-ready'); ?></strong><br><span class="rankagre-modal-list-detail"><?php esc_html_e('If a physical robots.txt file exists at the root', 'rankit-agent-ready'); ?></span></li>
+                <li><strong><?php esc_html_e('Disable all plugin options', 'rankit-agent-ready'); ?></strong><br><span class="rankagre-modal-list-detail"><?php esc_html_e('.md URLs, static generation, Content-Signal, Markdown feed, llms.txt, etc.', 'rankit-agent-ready'); ?></span></li>
+                <li><strong><?php esc_html_e('Clear all plugin transients', 'rankit-agent-ready'); ?></strong><br><span class="rankagre-modal-list-detail"><?php esc_html_e('Batch state, rate limits, admin notices', 'rankit-agent-ready'); ?></span></li>
             </ul>
-            <p class="rankagre-modal-footnote"><?php esc_html_e('Le plugin reste activé. Pour le désinstaller complètement, désactivez-le ensuite via la page Extensions de WordPress.', 'rankit-agent-ready'); ?></p>
+            <p class="rankagre-modal-footnote"><?php esc_html_e('The plugin remains active. To uninstall it completely, then deactivate it from the WordPress Plugins page.', 'rankit-agent-ready'); ?></p>
             <div class="rankagre-modal-actions">
-                <button type="button" class="button" data-rankagre-hide="rankagre-modal-reset"><?php esc_html_e('Annuler', 'rankit-agent-ready'); ?></button>
+                <button type="button" class="button" data-rankagre-hide="rankagre-modal-reset"><?php esc_html_e('Cancel', 'rankit-agent-ready'); ?></button>
                 <a href="<?php echo esc_url(wp_nonce_url(admin_url('admin.php?page=rankit-agent-ready&action=rankagre_full_reset'), 'rankagre_full_reset')); ?>" class="rankagre-btn-reset-confirm">
-                    <?php esc_html_e('Confirmer et tout réinitialiser', 'rankit-agent-ready'); ?>
+                    <?php esc_html_e('Confirm and reset everything', 'rankit-agent-ready'); ?>
                 </a>
             </div>
         </div>
@@ -10595,7 +10798,7 @@ function render_dashboard_panel(array $settings): void
         <div class="rankagre-gauge" role="img" aria-label="<?php
             printf(
                 /* translators: %1$d = critères validés, %2$d = total, %3$d = pourcentage */
-                esc_attr__('Score Agent Ready : %1$d sur %2$d (%3$d%%)', 'rankit-agent-ready'),
+                esc_attr__('Agent Ready score: %1$d out of %2$d (%3$d%%)', 'rankit-agent-ready'),
                 (int) $checklist['done'],
                 (int) $checklist['total'],
                 (int) $checklist['percent']
@@ -10638,7 +10841,7 @@ function render_dashboard_panel(array $settings): void
                     if ($missing_count === 0) {
                         // Tout est fait, on félicite
                         echo '<strong style="color:#15803d">'
-                            . esc_html__('Toutes les étapes sont effectuées', 'rankit-agent-ready')
+                            . esc_html__('All steps are complete', 'rankit-agent-ready')
                             . '</strong>';
                     } else {
                         // 1, 2 ou 3+ manquants : on construit le message proprement
@@ -10648,7 +10851,7 @@ function render_dashboard_panel(array $settings): void
                             $labels_html = array_map(function ($l) {
                                 return '<em>' . esc_html($l) . '</em>';
                             }, $missing_labels);
-                            $msg = esc_html__('Il vous reste :', 'rankit-agent-ready') . ' '
+                            $msg = esc_html__('Remaining:', 'rankit-agent-ready') . ' '
                                 . implode(', ', $labels_html);
                         } else {
                             // 3+ manquants : 2 premiers + "et N autres"
@@ -10660,8 +10863,8 @@ function render_dashboard_panel(array $settings): void
                             $msg = sprintf(
                                 /* translators: %1$s = liste des 2 premiers labels, %2$d = nombre d'autres */
                                 _n(
-                                    'Il vous reste : %1$s et %2$d autre',
-                                    'Il vous reste : %1$s et %2$d autres',
+                                    'Remaining: %1$s and %2$d other',
+                                    'Remaining: %1$s and %2$d others',
                                     $rest_count,
                                     'rankit-agent-ready'
                                 ),
@@ -10713,16 +10916,16 @@ function render_dashboard_panel(array $settings): void
         </ul>
 
         <p class="rankagre-checklist-note">
-            <?php esc_html_e('Étapes calculées en temps réel selon l\'état du site. Le bouton « Lancer l\'audit » dans le banner ouvre isitagentready.com avec les checks pertinents pré-sélectionnés.', 'rankit-agent-ready'); ?>
+            <?php esc_html_e('Steps are calculated in real time based on the site\'s state. The “Run audit” button in the banner opens isitagentready.com with the relevant checks preselected.', 'rankit-agent-ready'); ?>
         </p>
     </div>
 
     <!-- ===== Stats cards ===== -->
-    <p class="rankagre-section-title"><?php esc_html_e('Vue d\'ensemble', 'rankit-agent-ready'); ?></p>
+    <p class="rankagre-section-title"><?php esc_html_e('Overview', 'rankit-agent-ready'); ?></p>
     <div class="rankagre-dashboard-grid">
         <div class="rankagre-stat-card">
             <div class="rankagre-stat-head">
-                <span class="rankagre-stat-label"><?php esc_html_e('Articles en Markdown', 'rankit-agent-ready'); ?></span>
+                <span class="rankagre-stat-label"><?php esc_html_e('Posts in Markdown', 'rankit-agent-ready'); ?></span>
                 <span class="rankagre-stat-icon">
                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:16px;height:16px;flex-shrink:0"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
                 </span>
@@ -10730,18 +10933,18 @@ function render_dashboard_panel(array $settings): void
             <p class="rankagre-stat-value"><?php echo esc_attr((int) $md_files_count); ?> <span style="font-size:14px;color:#787c82;font-weight:400">/ <?php echo esc_attr((int) $total_posts); ?></span></p>
             <p class="rankagre-stat-sub <?php echo esc_attr(($total_posts > 0 && $md_files_count >= $total_posts) ? 'ok' : ($total_posts > 0 ? 'warn' : '')); ?>">
                 <?php if ($total_posts > 0 && $md_files_count >= $total_posts) : ?>
-                    <?php esc_html_e('Tous générés', 'rankit-agent-ready'); ?>
+                    <?php esc_html_e('All generated', 'rankit-agent-ready'); ?>
                 <?php elseif ($total_posts > 0) : ?>
-                    <?php /* translators: %d: dynamic value injected at runtime */ printf(esc_html__('%d à régénérer', 'rankit-agent-ready'), absint($total_posts - $md_files_count)); ?>
+                    <?php /* translators: %d: dynamic value injected at runtime */ printf(esc_html__('%d to regenerate', 'rankit-agent-ready'), absint($total_posts - $md_files_count)); ?>
                 <?php else : ?>
-                    <?php esc_html_e('Aucun article publié', 'rankit-agent-ready'); ?>
+                    <?php esc_html_e('No published posts', 'rankit-agent-ready'); ?>
                 <?php endif; ?>
             </p>
         </div>
 
         <div class="rankagre-stat-card">
             <div class="rankagre-stat-head">
-                <span class="rankagre-stat-label"><?php esc_html_e('User-Agents IA', 'rankit-agent-ready'); ?></span>
+                <span class="rankagre-stat-label"><?php esc_html_e('AI User-Agents', 'rankit-agent-ready'); ?></span>
                 <span class="rankagre-stat-icon">
                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:16px;height:16px;flex-shrink:0"><rect width="18" height="11" x="3" y="11" rx="2"/><circle cx="12" cy="5" r="2"/><path d="M12 7v4"/><line x1="8" y1="16" x2="8" y2="16"/><line x1="16" y1="16" x2="16" y2="16"/></svg>
                 </span>
@@ -10752,7 +10955,7 @@ function render_dashboard_panel(array $settings): void
 
         <div class="rankagre-stat-card">
             <div class="rankagre-stat-head">
-                <span class="rankagre-stat-label"><?php esc_html_e('Plugins de cache', 'rankit-agent-ready'); ?></span>
+                <span class="rankagre-stat-label"><?php esc_html_e('Caching plugins', 'rankit-agent-ready'); ?></span>
                 <span class="rankagre-stat-icon">
                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:16px;height:16px;flex-shrink:0"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275Z"/></svg>
                 </span>
@@ -10760,9 +10963,9 @@ function render_dashboard_panel(array $settings): void
             <p class="rankagre-stat-value"><?php echo esc_html(count($active_caches)); ?></p>
             <p class="rankagre-stat-sub <?php echo esc_attr(empty($active_caches) ? 'ok' : ($htaccess_has_block ? 'ok' : 'warn')); ?>">
                 <?php if (empty($active_caches)) : ?>
-                    <?php esc_html_e('Aucun conflit', 'rankit-agent-ready'); ?>
+                    <?php esc_html_e('No conflicts', 'rankit-agent-ready'); ?>
                 <?php else : ?>
-                    <?php echo esc_html(implode(', ', $active_caches)); ?><?php if (!$htaccess_has_block) : ?> · <?php esc_html_e('action requise', 'rankit-agent-ready'); ?><?php endif; ?>
+                    <?php echo esc_html(implode(', ', $active_caches)); ?><?php if (!$htaccess_has_block) : ?> · <?php esc_html_e('action required', 'rankit-agent-ready'); ?><?php endif; ?>
                 <?php endif; ?>
             </p>
         </div>
@@ -10774,14 +10977,14 @@ function render_dashboard_panel(array $settings): void
             <span class="rankagre-card-head-icon">
                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:16px;height:16px;flex-shrink:0"><rect width="20" height="14" x="2" y="3" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></svg>
             </span>
-            <h3 class="rankagre-card-title"><?php esc_html_e('État du système', 'rankit-agent-ready'); ?></h3>
+            <h3 class="rankagre-card-title"><?php esc_html_e('System status', 'rankit-agent-ready'); ?></h3>
         </div>
         <table class="rankagre-recap-table">
             <tr>
                 <td class="rankagre-recap-key">
                     <span class="rankagre-recap-key-inner">
                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:16px;height:16px;flex-shrink:0"><rect width="20" height="8" x="2" y="2" rx="2"/><rect width="20" height="8" x="2" y="14" rx="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg>
-                        <?php esc_html_e('Serveur HTTP', 'rankit-agent-ready'); ?>
+                        <?php esc_html_e('HTTP server', 'rankit-agent-ready'); ?>
                     </span>
                 </td>
                 <td class="rankagre-recap-val"><code><?php echo esc_html($server_software); ?></code></td>
@@ -10790,7 +10993,7 @@ function render_dashboard_panel(array $settings): void
                 <td class="rankagre-recap-key">
                     <span class="rankagre-recap-key-inner">
                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:16px;height:16px;flex-shrink:0"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
-                        <?php esc_html_e('Modules Apache', 'rankit-agent-ready'); ?>
+                        <?php esc_html_e('Apache modules', 'rankit-agent-ready'); ?>
                     </span>
                 </td>
                 <td class="rankagre-recap-val">
@@ -10814,11 +11017,11 @@ function render_dashboard_panel(array $settings): void
                 </td>
                 <td class="rankagre-recap-val">
                     <?php if (!$htaccess_exists) : ?>
-                        <span class="err"><?php esc_html_e('Fichier introuvable à la racine', 'rankit-agent-ready'); ?></span>
+                        <span class="err"><?php esc_html_e('File not found at the root', 'rankit-agent-ready'); ?></span>
                     <?php elseif (!$htaccess_has_block) : ?>
-                        <span class="warn"><?php esc_html_e('Bloc Rankit Agent Ready non injecté', 'rankit-agent-ready'); ?></span>
+                        <span class="warn"><?php esc_html_e('Rankit Agent Ready block not injected', 'rankit-agent-ready'); ?></span>
                     <?php else : ?>
-                        <span class="ok"><?php esc_html_e('Bloc Rankit Agent Ready actif', 'rankit-agent-ready'); ?></span>
+                        <span class="ok"><?php esc_html_e('Rankit Agent Ready block active', 'rankit-agent-ready'); ?></span>
                     <?php endif; ?>
                 </td>
             </tr>
@@ -10831,11 +11034,11 @@ function render_dashboard_panel(array $settings): void
                 </td>
                 <td class="rankagre-recap-val">
                     <?php if (!$robots_info['exists']) : ?>
-                        <span class="ok"><?php esc_html_e('Virtuel WordPress (Content-Signal géré par le plugin)', 'rankit-agent-ready'); ?></span>
+                        <span class="ok"><?php esc_html_e('WordPress virtual (Content-Signal managed by the plugin)', 'rankit-agent-ready'); ?></span>
                     <?php elseif (!empty($robots_info['has_content_signal'])) : ?>
-                        <span class="ok"><?php /* translators: %d: dynamic value injected at runtime */ printf(esc_html__('Fichier physique avec %d directives Content-Signal', 'rankit-agent-ready'), (int) ($robots_info['signal_count'] ?? 0)); ?></span>
+                        <span class="ok"><?php /* translators: %d: dynamic value injected at runtime */ printf(esc_html__('Physical file with %d Content-Signal directives', 'rankit-agent-ready'), (int) ($robots_info['signal_count'] ?? 0)); ?></span>
                     <?php else : ?>
-                        <span class="warn"><?php esc_html_e('Fichier physique sans Content-Signal', 'rankit-agent-ready'); ?></span>
+                        <span class="warn"><?php esc_html_e('Physical file without Content-Signal', 'rankit-agent-ready'); ?></span>
                     <?php endif; ?>
                 </td>
             </tr>
@@ -10848,9 +11051,9 @@ function render_dashboard_panel(array $settings): void
                 </td>
                 <td class="rankagre-recap-val">
                     <?php if ($is_cloudflare) : ?>
-                        <span class="ok"><?php esc_html_e('Détecté devant le site', 'rankit-agent-ready'); ?></span>
+                        <span class="ok"><?php esc_html_e('Detected in front of the site', 'rankit-agent-ready'); ?></span>
                     <?php else : ?>
-                        <span style="color:#787c82"><?php esc_html_e('Non détecté', 'rankit-agent-ready'); ?></span>
+                        <span style="color:#787c82"><?php esc_html_e('Not detected', 'rankit-agent-ready'); ?></span>
                     <?php endif; ?>
                 </td>
             </tr>
@@ -10858,15 +11061,15 @@ function render_dashboard_panel(array $settings): void
     </div>
 
     <!-- ===== Ressources et accompagnement Rankit ===== -->
-    <p class="rankagre-section-title"><?php esc_html_e('Ressources et accompagnement', 'rankit-agent-ready'); ?></p>
+    <p class="rankagre-section-title"><?php esc_html_e('Resources and support', 'rankit-agent-ready'); ?></p>
     <div class="rankagre-resources-grid">
         <a href="https://www.rankit.fr/geo-markdown-content-negotiation-apache-gratuit" target="_blank" rel="noopener" class="rankagre-resource-card">
             <div class="rankagre-resource-icon">
                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:16px;height:16px;flex-shrink:0"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
             </div>
             <div class="rankagre-resource-info">
-                <p class="rankagre-resource-title"><?php esc_html_e('Article complet sur la méthode', 'rankit-agent-ready'); ?></p>
-                <p class="rankagre-resource-sub"><?php esc_html_e('3 stratégies WordPress pour atteindre 100/100, par Frédéric Jézégou', 'rankit-agent-ready'); ?></p>
+                <p class="rankagre-resource-title"><?php esc_html_e('Full article on the method', 'rankit-agent-ready'); ?></p>
+                <p class="rankagre-resource-sub"><?php esc_html_e('3 WordPress strategies to reach 100/100, by Frédéric Jézégou', 'rankit-agent-ready'); ?></p>
             </div>
             <span class="rankagre-resource-arrow">
                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:16px;height:16px;flex-shrink:0"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg>
@@ -10878,8 +11081,8 @@ function render_dashboard_panel(array $settings): void
                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:16px;height:16px;flex-shrink:0"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></svg>
             </div>
             <div class="rankagre-resource-info">
-                <p class="rankagre-resource-title"><?php esc_html_e('Convertisseur HTML → Markdown', 'rankit-agent-ready'); ?></p>
-                <p class="rankagre-resource-sub"><?php esc_html_e('Outil rapide pour tester la conversion d\'une page sans installer le plugin', 'rankit-agent-ready'); ?></p>
+                <p class="rankagre-resource-title"><?php esc_html_e('HTML → Markdown converter', 'rankit-agent-ready'); ?></p>
+                <p class="rankagre-resource-sub"><?php esc_html_e('Quick tool to test the conversion of a page without installing the plugin', 'rankit-agent-ready'); ?></p>
             </div>
             <span class="rankagre-resource-arrow">
                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:16px;height:16px;flex-shrink:0"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg>
@@ -10891,8 +11094,8 @@ function render_dashboard_panel(array $settings): void
                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:16px;height:16px;flex-shrink:0"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
             </div>
             <div class="rankagre-resource-info">
-                <p class="rankagre-resource-title"><?php esc_html_e('Accompagnement GEO sur mesure', 'rankit-agent-ready'); ?></p>
-                <p class="rankagre-resource-sub"><?php esc_html_e('Audit, stratégie et mise en œuvre par un consultant SEO/GEO senior', 'rankit-agent-ready'); ?></p>
+                <p class="rankagre-resource-title"><?php esc_html_e('Tailored GEO consulting', 'rankit-agent-ready'); ?></p>
+                <p class="rankagre-resource-sub"><?php esc_html_e('Audit, strategy and implementation by a senior SEO/GEO consultant', 'rankit-agent-ready'); ?></p>
             </div>
             <span class="rankagre-resource-arrow">
                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:16px;height:16px;flex-shrink:0"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg>
@@ -10922,34 +11125,34 @@ function render_dashboard_panel(array $settings): void
                 <?php echo wp_kses(\RankitAgentReady\icon('coffee', ['size' => 22]), \RankitAgentReady\kses_svg()); ?>
             </div>
             <div>
-                <h3 class="rankagre-support-title"><?php esc_html_e('Soutenir le plugin', 'rankit-agent-ready'); ?></h3>
-                <p class="rankagre-support-subtitle"><?php esc_html_e('Rankit Agent Ready est 100% gratuit et open source. Aucun upgrade Pro à acheter, aucune publicité dans l\'admin.', 'rankit-agent-ready'); ?></p>
+                <h3 class="rankagre-support-title"><?php esc_html_e('Support the plugin', 'rankit-agent-ready'); ?></h3>
+                <p class="rankagre-support-subtitle"><?php esc_html_e('Rankit Agent Ready is 100% free and open source. No Pro upgrade to buy, no ads in the admin.', 'rankit-agent-ready'); ?></p>
             </div>
         </div>
         <p class="rankagre-support-body">
-            <?php esc_html_e('Si le plugin vous est utile, vous pouvez soutenir son développement de plusieurs manières.', 'rankit-agent-ready'); ?>
+            <?php esc_html_e('If you find the plugin useful, there are several ways you can support its development.', 'rankit-agent-ready'); ?>
         </p>
         <div class="rankagre-support-actions">
             <a href="<?php echo esc_url(defined('RANKAGRE_DONATE_URL') ? RANKAGRE_DONATE_URL : 'https://wp-agent-ready.com/donate'); ?>" target="_blank" rel="noopener" class="rankagre-support-btn rankagre-support-btn-primary">
                 <?php echo wp_kses(\RankitAgentReady\icon('coffee', ['size' => 14]), \RankitAgentReady\kses_svg()); ?>
-                <?php esc_html_e('Soutenir le projet', 'rankit-agent-ready'); ?>
+                <?php esc_html_e('Support us', 'rankit-agent-ready'); ?>
                 <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:11px;height:11px;flex-shrink:0;opacity:0.7"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
             </a>
             <a href="https://wordpress.org/support/plugin/rankit-agent-ready/reviews/#new-post" target="_blank" rel="noopener" class="rankagre-support-btn rankagre-support-btn-secondary">
                 <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:14px;height:14px;flex-shrink:0"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-                <?php esc_html_e('Laisser une review 5 étoiles', 'rankit-agent-ready'); ?>
+                <?php esc_html_e('Leave a 5-star review', 'rankit-agent-ready'); ?>
             </a>
             <a href="https://wp-agent-ready.com" target="_blank" rel="noopener" class="rankagre-support-btn rankagre-support-btn-tertiary">
-                <?php esc_html_e('Documentation complète', 'rankit-agent-ready'); ?>
+                <?php esc_html_e('Full documentation', 'rankit-agent-ready'); ?>
             </a>
         </div>
         <p class="rankagre-support-footnote">
-            <?php esc_html_e('Une review 5 étoiles sur WordPress.org aide énormément à faire connaître le plugin. C\'est gratuit et ça prend 2 minutes.', 'rankit-agent-ready'); ?>
+            <?php esc_html_e('A 5-star review on WordPress.org goes a long way toward spreading the word about the plugin. It\'s free and takes 2 minutes.', 'rankit-agent-ready'); ?>
         </p>
     </div>
 
     <p style="margin-top:14px;font-size:11px;color:#787c82;font-style:italic">
-        <?php esc_html_e('Plugin développé par Frédéric Jézégou, Rankit.fr (consultant SEO/GEO senior, Pornichet, France).', 'rankit-agent-ready'); ?>
+        <?php esc_html_e('Plugin developed by Frédéric Jézégou, Rankit.fr (senior SEO/GEO consultant, Pornichet, France).', 'rankit-agent-ready'); ?>
     </p>
 
     <?php
@@ -11057,7 +11260,7 @@ function render_observatory_panel_nonmember(
                 printf(
                     wp_kses(
                         /* translators: 1: site count, 2: total hits, 3: active bots count */
-                        __('Cette semaine, l\'observatoire suit <strong>%1$d sites contributeurs</strong>, <strong>%2$d hits IA</strong> et <strong>%3$d bots actifs</strong>.', 'rankit-agent-ready'),
+                        __('This week, the observatory is tracking <strong>%1$d contributing sites</strong>, <strong>%2$d AI hits</strong> and <strong>%3$d active bots</strong>.', 'rankit-agent-ready'),
                         ['strong' => []]
                     ),
                     absint($contributors),
@@ -11066,18 +11269,18 @@ function render_observatory_panel_nonmember(
                 );
                 ?>
             </h2>
-            <p><?php esc_html_e('Un projet indépendant, communautaire et 100% transparent. Vos données restent les vôtres : vous choisissez si vous partagez, et quoi.', 'rankit-agent-ready'); ?></p>
+            <p><?php esc_html_e('An independent, community-driven and 100% transparent project. Your data stays yours: you choose whether to share, and what.', 'rankit-agent-ready'); ?></p>
             <div class="obs-hero-meta">
                 <span>
                     <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px;margin-right:3px"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
                     <?php
                     /* translators: %s: date when observatory was last updated */
-                    echo esc_html(sprintf(__('Mis à jour le %s', 'rankit-agent-ready'), date_i18n('j F Y')));
+                    echo esc_html(sprintf(__('Updated %s', 'rankit-agent-ready'), date_i18n('j F Y')));
                     ?>
                 </span>
                 <span>
                     <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px;margin-right:3px"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-                    <a href="https://wp-agent-ready.com/dashboard" target="_blank" rel="noopener"><?php esc_html_e('Voir le dashboard public', 'rankit-agent-ready'); ?></a>
+                    <a href="https://wp-agent-ready.com/dashboard" target="_blank" rel="noopener"><?php esc_html_e('View the public dashboard', 'rankit-agent-ready'); ?></a>
                 </span>
             </div>
         </div>
@@ -11105,15 +11308,15 @@ function render_observatory_panel_nonmember(
         <a href="<?php echo esc_url($enable_share_url); ?>"
            class="obs-share-row obs-share-row--inactive"
            role="button"
-           aria-label="<?php esc_attr_e('Activer le partage observatoire', 'rankit-agent-ready'); ?>">
+           aria-label="<?php esc_attr_e('Enable observatory sharing', 'rankit-agent-ready'); ?>">
             <span class="obs-share-row-icon" aria-hidden="true">
                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>
             </span>
-            <span class="obs-share-row-badge"><?php esc_html_e('INACTIF', 'rankit-agent-ready'); ?></span>
-            <span class="obs-share-row-label"><?php esc_html_e('Activer le partage à la communauté', 'rankit-agent-ready'); ?></span>
+            <span class="obs-share-row-badge"><?php esc_html_e('INACTIVE', 'rankit-agent-ready'); ?></span>
+            <span class="obs-share-row-label"><?php esc_html_e('Enable sharing with the community', 'rankit-agent-ready'); ?></span>
             <?php if (!$tracking_active) : ?>
-                <span class="obs-share-row-hint" title="<?php esc_attr_e('Le partage à la communauté nécessite le suivi local des bots IA. Les deux seront activés simultanément.', 'rankit-agent-ready'); ?>">
-                    <?php esc_html_e('+ suivi local', 'rankit-agent-ready'); ?>
+                <span class="obs-share-row-hint" title="<?php esc_attr_e('Sharing with the community requires local AI bot tracking. Both will be enabled at the same time.', 'rankit-agent-ready'); ?>">
+                    <?php esc_html_e('+ local tracking', 'rankit-agent-ready'); ?>
                 </span>
             <?php endif; ?>
         </a>
@@ -11122,7 +11325,7 @@ function render_observatory_panel_nonmember(
     <!-- Preview cards : ce que les membres voient -->
     <h2 class="obs-section-title">
         <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
-        <?php esc_html_e('Ce que vous verrez en devenant contributeur', 'rankit-agent-ready'); ?>
+        <?php esc_html_e('What you will see as a contributor', 'rankit-agent-ready'); ?>
     </h2>
 
     <div class="obs-preview-grid">
@@ -11130,12 +11333,12 @@ function render_observatory_panel_nonmember(
             <div class="obs-preview-icon">
                 <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
             </div>
-            <h3><?php esc_html_e('Votre positionnement face à la communauté', 'rankit-agent-ready'); ?></h3>
-            <p><?php esc_html_e('Combien de hits IA recevez-vous par rapport aux autres sites de votre catégorie ? Êtes-vous au-dessus de la médiane ?', 'rankit-agent-ready'); ?></p>
+            <h3><?php esc_html_e('How you compare to the community', 'rankit-agent-ready'); ?></h3>
+            <p><?php esc_html_e('How many AI hits do you get compared to other sites in your category? Are you above the median?', 'rankit-agent-ready'); ?></p>
             <div class="obs-preview-example">
                 <?php
                 echo wp_kses(
-                    __('Exemple : <strong>« Votre site reçoit 148 hits IA, vous êtes dans le top 25% des blogs personnels contributeurs. »</strong>', 'rankit-agent-ready'),
+                    __('Example: <strong>“Your site receives 148 AI hits, which puts you in the top 25% of contributing personal blogs.”</strong>', 'rankit-agent-ready'),
                     ['strong' => []]
                 );
                 ?>
@@ -11146,12 +11349,12 @@ function render_observatory_panel_nonmember(
             <div class="obs-preview-icon">
                 <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
             </div>
-            <h3><?php esc_html_e('Les bots émergents que vous ratez', 'rankit-agent-ready'); ?></h3>
-            <p><?php esc_html_e('Quand un nouveau bot IA commence à crawler la communauté, vous êtes prévenu — même si lui n\'a pas encore trouvé votre site.', 'rankit-agent-ready'); ?></p>
+            <h3><?php esc_html_e('Emerging bots you are missing', 'rankit-agent-ready'); ?></h3>
+            <p><?php esc_html_e('When a new AI bot starts crawling the community, you get notified — even if it hasn\'t found your site yet.', 'rankit-agent-ready'); ?></p>
             <div class="obs-preview-example">
                 <?php
                 echo wp_kses(
-                    __('Exemple : <strong>« Grok a commencé à crawler 3 sites de la communauté cette semaine. Pas encore le vôtre. »</strong>', 'rankit-agent-ready'),
+                    __('Example: <strong>“Grok started crawling 3 community sites this week. Not yours yet.”</strong>', 'rankit-agent-ready'),
                     ['strong' => []]
                 );
                 ?>
@@ -11162,12 +11365,12 @@ function render_observatory_panel_nonmember(
             <div class="obs-preview-icon">
                 <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>
             </div>
-            <h3><?php esc_html_e('Les blocages involontaires détectés', 'rankit-agent-ready'); ?></h3>
-            <p><?php esc_html_e('Si votre serveur, Cloudflare ou un autre plugin bloque un bot IA sans que vous le sachiez, notre sonde HTTP le détecte.', 'rankit-agent-ready'); ?></p>
+            <h3><?php esc_html_e('Unintentional blocks detected', 'rankit-agent-ready'); ?></h3>
+            <p><?php esc_html_e('If your server, Cloudflare or another plugin is blocking an AI bot without your knowledge, our HTTP probe detects it.', 'rankit-agent-ready'); ?></p>
             <div class="obs-preview-example">
                 <?php
                 echo wp_kses(
-                    __('Exemple : <strong>« Votre serveur retourne 403 sur ChatGPT-User alors que vous ne l\'avez pas configuré côté plugin. »</strong>', 'rankit-agent-ready'),
+                    __('Example: <strong>“Your server returns 403 to ChatGPT-User even though you haven\'t configured that in the plugin.”</strong>', 'rankit-agent-ready'),
                     ['strong' => []]
                 );
                 ?>
@@ -11179,15 +11382,15 @@ function render_observatory_panel_nonmember(
     <div class="obs-trust">
         <h3>
             <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color:#007a39"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-            <?php esc_html_e('Pourquoi vous pouvez faire confiance', 'rankit-agent-ready'); ?>
+            <?php esc_html_e('Why you can trust us', 'rankit-agent-ready'); ?>
         </h3>
         <ul>
-            <li><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg> <?php esc_html_e('Code source intégral disponible : vous pouvez auditer le payload exact dans contribute.php', 'rankit-agent-ready'); ?></li>
-            <li><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg> <?php esc_html_e('Conforme RGPD : aucune donnée personnelle ne quitte votre serveur', 'rankit-agent-ready'); ?></li>
-            <li><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg> <?php esc_html_e('Désactivable à tout moment, sans aucune conséquence sur le plugin', 'rankit-agent-ready'); ?></li>
-            <li><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg> <?php esc_html_e('Vos données ne servent qu\'à l\'observatoire public et anonyme', 'rankit-agent-ready'); ?></li>
-            <li><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg> <?php esc_html_e('Pas de tracking individuel, pas de revente, pas de publicité, jamais', 'rankit-agent-ready'); ?></li>
-            <li><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg> <?php esc_html_e('Rate-limit serveur de 6 jours : 1 seul envoi par semaine maximum', 'rankit-agent-ready'); ?></li>
+            <li><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg> <?php esc_html_e('Full source code available: you can audit the exact payload in contribute.php', 'rankit-agent-ready'); ?></li>
+            <li><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg> <?php esc_html_e('GDPR compliant: no personal data ever leaves your server', 'rankit-agent-ready'); ?></li>
+            <li><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg> <?php esc_html_e('Can be disabled at any time, with no impact on the plugin', 'rankit-agent-ready'); ?></li>
+            <li><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg> <?php esc_html_e('Your data is used only for the public, anonymous observatory', 'rankit-agent-ready'); ?></li>
+            <li><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg> <?php esc_html_e('No individual tracking, no reselling, no advertising, ever', 'rankit-agent-ready'); ?></li>
+            <li><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg> <?php esc_html_e('6-day server rate limit: at most 1 submission per week', 'rankit-agent-ready'); ?></li>
         </ul>
     </div>
     <?php
@@ -11209,7 +11412,7 @@ function render_observatory_panel_member(
     $category_hint = (string) ($settings['community_category_hint'] ?? '');
     $last_send     = get_option('rankagre_community_last_send', null);
     $last_send_ts  = is_array($last_send) ? (int) ($last_send['timestamp'] ?? 0) : 0;
-    $last_send_ago = $last_send_ts > 0 ? human_time_diff($last_send_ts, current_time('U', true)) : __('jamais', 'rankit-agent-ready');
+    $last_send_ago = $last_send_ts > 0 ? human_time_diff($last_send_ts, current_time('U', true)) : __('never', 'rankit-agent-ready');
     ?>
 
     <!-- Hero participation -->
@@ -11218,13 +11421,13 @@ function render_observatory_panel_member(
             <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
         </div>
         <div>
-            <h2><?php esc_html_e('Vous contribuez à l\'observatoire', 'rankit-agent-ready'); ?></h2>
+            <h2><?php esc_html_e('You contribute to the observatory', 'rankit-agent-ready'); ?></h2>
             <p>
                 <?php
                 printf(
                     wp_kses(
                         /* translators: %1$d: contributors count, %2$s: last send time ago */
-                        __('Grâce à vous et <strong>%1$d autres sites</strong>, ces comparaisons existent. <em>Plus la communauté grandit, plus les chiffres deviennent fiables : parlez-en autour de vous.</em> Dernier envoi : il y a %2$s.', 'rankit-agent-ready'),
+                        __('Thanks to you and <strong>%1$d other sites</strong>, these comparisons exist. <em>The bigger the community, the more reliable the numbers: spread the word.</em> Last submission: %2$s ago.', 'rankit-agent-ready'),
                         ['strong' => [], 'em' => []]
                     ),
                     absint(max(0, $contributors - 1)),
@@ -11249,15 +11452,15 @@ function render_observatory_panel_member(
             <a href="<?php echo esc_url($disable_share_url); ?>"
                class="obs-share-row obs-share-row--active"
                role="button"
-               aria-label="<?php esc_attr_e('Désactiver le partage observatoire', 'rankit-agent-ready'); ?>">
+               aria-label="<?php esc_attr_e('Disable observatory sharing', 'rankit-agent-ready'); ?>">
                 <span class="obs-share-row-icon" aria-hidden="true">
                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
                 </span>
-                <span class="obs-share-row-badge"><?php esc_html_e('ACTIF', 'rankit-agent-ready'); ?></span>
-                <span class="obs-share-row-label"><?php esc_html_e('Vous contribuez à l\'observatoire', 'rankit-agent-ready'); ?></span>
+                <span class="obs-share-row-badge"><?php esc_html_e('ACTIVE', 'rankit-agent-ready'); ?></span>
+                <span class="obs-share-row-label"><?php esc_html_e('You contribute to the observatory', 'rankit-agent-ready'); ?></span>
             </a>
             <a href="#rankagre-tab-config" class="obs-share-row-details" data-rankagre-goto-tab="config">
-                <?php esc_html_e('Détails', 'rankit-agent-ready'); ?>
+                <?php esc_html_e('Details', 'rankit-agent-ready'); ?>
             </a>
         </div>
     </section>
@@ -11266,10 +11469,10 @@ function render_observatory_panel_member(
     <section class="obs-news-card">
         <div class="obs-news-label">
             <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
-            <?php esc_html_e('Cette semaine dans l\'observatoire', 'rankit-agent-ready'); ?>
+            <?php esc_html_e('This week in the observatory', 'rankit-agent-ready'); ?>
         </div>
-        <h2 class="obs-news-title"><?php esc_html_e('Données comparatives en cours de calibrage', 'rankit-agent-ready'); ?></h2>
-        <p class="obs-news-detail"><?php esc_html_e('Les insights "vous vs communauté" s\'affineront automatiquement au fur et à mesure que des sites de votre catégorie rejoignent l\'observatoire. Aucune action de votre part nécessaire.', 'rankit-agent-ready'); ?></p>
+        <h2 class="obs-news-title"><?php esc_html_e('Comparative data being calibrated', 'rankit-agent-ready'); ?></h2>
+        <p class="obs-news-detail"><?php esc_html_e('The "you vs. community" insights will refine automatically as more sites in your category join the observatory. No action needed on your part.', 'rankit-agent-ready'); ?></p>
     </section>
 
     <!-- Carte d'identité IA -->
@@ -11277,34 +11480,34 @@ function render_observatory_panel_member(
         <header class="obs-card-header">
             <h2 class="obs-card-title">
                 <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10.065 12.493-6.18 1.318a.934.934 0 0 1-1.108-.702l-.537-2.15a1.07 1.07 0 0 1 .691-1.265l13.504-4.44"/><circle cx="12" cy="13" r="2"/></svg>
-                <?php esc_html_e('Votre site face aux IA', 'rankit-agent-ready'); ?>
+                <?php esc_html_e('Your site and AI', 'rankit-agent-ready'); ?>
             </h2>
         </header>
         <div class="obs-card-body">
             <p class="obs-signature">
-                <em><?php esc_html_e('« Un site contributeur de l\'observatoire Rankit Agent Ready. Vos statistiques personnelles enrichiront progressivement cette carte d\'identité à mesure que les agrégations communautaires sont calibrées. »', 'rankit-agent-ready'); ?></em>
+                <em><?php esc_html_e('“A contributing site of the Rankit Agent Ready observatory. Your personal stats will gradually enrich this ID card as community aggregates are calibrated.”', 'rankit-agent-ready'); ?></em>
             </p>
-            <p class="obs-mock-notice"><?php esc_html_e('Aperçu : les valeurs ci-dessous seront calculées sur vos vraies données et celles de votre catégorie au prochain cycle d\'agrégation.', 'rankit-agent-ready'); ?></p>
+            <p class="obs-mock-notice"><?php esc_html_e('Preview: the values below will be calculated from your real data and your category\'s data at the next aggregation cycle.', 'rankit-agent-ready'); ?></p>
             <div class="obs-kpi-row" style="margin-top:10px">
                 <div class="obs-kpi positive">
                     <div class="obs-kpi-icon"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg></div>
-                    <div class="obs-kpi-value"><?php esc_html_e('À calibrer', 'rankit-agent-ready'); ?></div>
-                    <div class="obs-kpi-label"><?php esc_html_e('Votre volume IA vs médiane', 'rankit-agent-ready'); ?></div>
+                    <div class="obs-kpi-value"><?php esc_html_e('To be calibrated', 'rankit-agent-ready'); ?></div>
+                    <div class="obs-kpi-label"><?php esc_html_e('Your AI volume vs. median', 'rankit-agent-ready'); ?></div>
                 </div>
                 <div class="obs-kpi">
                     <div class="obs-kpi-icon"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></svg></div>
                     <div class="obs-kpi-value">—</div>
-                    <div class="obs-kpi-label"><?php esc_html_e('Bots bloqués volontairement', 'rankit-agent-ready'); ?></div>
+                    <div class="obs-kpi-label"><?php esc_html_e('Intentionally blocked bots', 'rankit-agent-ready'); ?></div>
                 </div>
                 <div class="obs-kpi warning">
                     <div class="obs-kpi-icon"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg></div>
                     <div class="obs-kpi-value">—</div>
-                    <div class="obs-kpi-label"><?php esc_html_e('Bots bloqués involontairement', 'rankit-agent-ready'); ?></div>
+                    <div class="obs-kpi-label"><?php esc_html_e('Unintentionally blocked bots', 'rankit-agent-ready'); ?></div>
                 </div>
                 <div class="obs-kpi">
                     <div class="obs-kpi-icon"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg></div>
                     <div class="obs-kpi-value"><?php echo esc_html((string) $contributors); ?></div>
-                    <div class="obs-kpi-label"><?php esc_html_e('Sites contributeurs au total', 'rankit-agent-ready'); ?></div>
+                    <div class="obs-kpi-label"><?php esc_html_e('Total contributing sites', 'rankit-agent-ready'); ?></div>
                 </div>
             </div>
         </div>
@@ -11315,19 +11518,19 @@ function render_observatory_panel_member(
         <header class="obs-card-header">
             <h2 class="obs-card-title">
                 <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></svg>
-                <?php esc_html_e('Bots IA · vous et la communauté', 'rankit-agent-ready'); ?>
+                <?php esc_html_e('AI bots · you and the community', 'rankit-agent-ready'); ?>
             </h2>
             <p class="obs-mock-notice" style="margin:0 0 0 22px">
-                <?php esc_html_e('Aperçu : la colonne « Médiane communauté » sera renseignée au prochain cycle d\'agrégation.', 'rankit-agent-ready'); ?>
+                <?php esc_html_e('Preview: the “Community median” column will be filled in at the next aggregation cycle.', 'rankit-agent-ready'); ?>
             </p>
         </header>
         <table class="obs-bots">
             <thead>
                 <tr>
                     <th><?php esc_html_e('Bot', 'rankit-agent-ready'); ?></th>
-                    <th class="num"><?php esc_html_e('Vous', 'rankit-agent-ready'); ?></th>
-                    <th class="num"><?php esc_html_e('Médiane', 'rankit-agent-ready'); ?></th>
-                    <th><?php esc_html_e('Statut', 'rankit-agent-ready'); ?></th>
+                    <th class="num"><?php esc_html_e('You', 'rankit-agent-ready'); ?></th>
+                    <th class="num"><?php esc_html_e('Median', 'rankit-agent-ready'); ?></th>
+                    <th><?php esc_html_e('Status', 'rankit-agent-ready'); ?></th>
                 </tr>
             </thead>
             <tbody>
@@ -11349,7 +11552,7 @@ function render_observatory_panel_member(
                         <td>
                             <span class="obs-status active">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
-                                <?php esc_html_e('À calibrer', 'rankit-agent-ready'); ?>
+                                <?php esc_html_e('To be calibrated', 'rankit-agent-ready'); ?>
                             </span>
                         </td>
                     </tr>
@@ -11362,7 +11565,7 @@ function render_observatory_panel_member(
         <?php
         printf(
             /* translators: %s: link to dashboard */
-            esc_html__('Pour consulter le tableau de bord communautaire complet : %s', 'rankit-agent-ready'),
+            esc_html__('To view the full community dashboard: %s', 'rankit-agent-ready'),
             '<a href="https://wp-agent-ready.com/dashboard" target="_blank" rel="noopener" style="color:#2271b1">wp-agent-ready.com/dashboard ↗</a>'
         );
         ?>
@@ -11382,11 +11585,11 @@ function compute_readiness_checklist(array $settings): array
     $is_indexable = (int) get_option('blog_public', 1) === 1;
     $items[] = [
         'id' => 'site_indexable',
-        'label' => __('Site indexable par les moteurs et les IA', 'rankit-agent-ready'),
+        'label' => __('Site indexable by search engines and AI', 'rankit-agent-ready'),
         'done' => $is_indexable,
         'critical' => true,
         'tab' => 'config',
-        'action_label' => __('Réglages → Lecture', 'rankit-agent-ready'),
+        'action_label' => __('Settings → Reading', 'rankit-agent-ready'),
         'action_url' => $is_indexable ? null : admin_url('options-reading.php'),
     ];
 
@@ -11398,19 +11601,19 @@ function compute_readiness_checklist(array $settings): array
     $maint_state = rankagre_detect_maintenance_state();
     $no_maintenance = ($maint_state === null);
     $maint_action_url = null;
-    $maint_action_label = __('Lever le mode maintenance', 'rankit-agent-ready');
+    $maint_action_label = __('Exit maintenance mode', 'rankit-agent-ready');
     if (!$no_maintenance) {
         if ($maint_state['type'] === 'core') {
-            $maint_action_label = __('Supprimer .maintenance par FTP', 'rankit-agent-ready');
+            $maint_action_label = __('Delete .maintenance via FTP', 'rankit-agent-ready');
             $maint_action_url = null; // pas d'URL admin pour gérer ça
         } else {
-            $maint_action_label = __('Liste des extensions', 'rankit-agent-ready');
+            $maint_action_label = __('Plugins list', 'rankit-agent-ready');
             $maint_action_url = admin_url('plugins.php');
         }
     }
     $items[] = [
         'id' => 'no_maintenance_mode',
-        'label' => __('Site pas en mode maintenance', 'rankit-agent-ready'),
+        'label' => __('Site not in maintenance mode', 'rankit-agent-ready'),
         'done' => $no_maintenance,
         'critical' => true,
         'tab' => 'config',
@@ -11429,41 +11632,41 @@ function compute_readiness_checklist(array $settings): array
         // On affiche l'item comme "done" pour ne pas créer de faux négatif
         $items[] = [
             'id' => 'no_homepage_noindex',
-            'label' => __('Pas de noindex sur la homepage', 'rankit-agent-ready'),
+            'label' => __('No noindex on the homepage', 'rankit-agent-ready'),
             'done' => true,
             'critical' => true,
             'tab' => 'config',
-            'action_label' => __('Sonde non applicable', 'rankit-agent-ready'),
+            'action_label' => __('Probe not applicable', 'rankit-agent-ready'),
         ];
     } else {
         $no_noindex = !$noindex_check['detected'];
         $items[] = [
             'id' => 'no_homepage_noindex',
-            'label' => __('Pas de noindex sur la homepage', 'rankit-agent-ready'),
+            'label' => __('No noindex on the homepage', 'rankit-agent-ready'),
             'done' => $no_noindex,
             'critical' => true,
             'tab' => 'config',
-            'action_label' => __('Identifier la source du noindex', 'rankit-agent-ready'),
+            'action_label' => __('Identify the noindex source', 'rankit-agent-ready'),
         ];
     }
 
     // === Configuration de base (3 étapes) ===
     $items[] = [
         'id' => 'detect_user_agent',
-        'label' => __('Détection automatique des User-Agents IA', 'rankit-agent-ready'),
+        'label' => __('Automatic AI User-Agent detection', 'rankit-agent-ready'),
         'done' => !empty($settings['detect_by_user_agent']),
         'critical' => true,
         'tab' => 'config',
-        'action_label' => __('Activer dans Configuration', 'rankit-agent-ready'),
+        'action_label' => __('Enable in Configuration', 'rankit-agent-ready'),
     ];
 
     $items[] = [
         'id' => 'md_urls',
-        'label' => __('URLs .md propres activées', 'rankit-agent-ready'),
+        'label' => __('Clean .md URLs enabled', 'rankit-agent-ready'),
         'done' => !empty($settings['md_url_enabled']),
         'critical' => true,
         'tab' => 'config',
-        'action_label' => __('Activer dans Configuration', 'rankit-agent-ready'),
+        'action_label' => __('Enable in Configuration', 'rankit-agent-ready'),
     ];
 
     /* v0.9.978 : l'item "Génération statique des .md activée" a été retiré
@@ -11487,12 +11690,12 @@ function compute_readiness_checklist(array $settings): array
         'id' => 'md_files_generated',
         'label' => $total_posts > 0
             /* translators: %d: dynamic value injected at runtime */
-            ? sprintf(__('Fichiers .md générés (%1$d sur %2$d contenus)', 'rankit-agent-ready'), $md_count, $total_posts)
-            : __('Fichiers .md générés', 'rankit-agent-ready'),
+            ? sprintf(__('.md files generated (%1$d of %2$d items)', 'rankit-agent-ready'), $md_count, $total_posts)
+            : __('.md files generated', 'rankit-agent-ready'),
         'done' => $all_md_generated,
         'critical' => true,
         'tab' => 'cache',
-        'action_label' => __('Régénérer dans Cache &amp; Statique', 'rankit-agent-ready'),
+        'action_label' => __('Regenerate in Cache &amp; Static', 'rankit-agent-ready'),
     ];
 
     // Détection plugins de cache critiques
@@ -11517,24 +11720,24 @@ function compute_readiness_checklist(array $settings): array
             'id' => 'htaccess_injected',
             'label' => sprintf(
                 /* translators: %s: dynamic value injected at runtime */
-                __('Règles .htaccess injectées (cache critique détecté : %s)', 'rankit-agent-ready'),
+                __('.htaccess rules injected (critical cache detected: %s)', 'rankit-agent-ready'),
                 implode(', ', $active_critical_caches)
             ),
             'done' => $htaccess_has_block,
             'critical' => true,
             'tab' => 'cache',
-            'action_label' => __('Injecter dans Cache &amp; Statique', 'rankit-agent-ready'),
+            'action_label' => __('Inject in Cache &amp; Static', 'rankit-agent-ready'),
             'action_url' => wp_nonce_url(admin_url('admin.php?page=rankit-agent-ready&action=rankagre_inject_htaccess'), 'rankagre_inject_htaccess'),
         ];
     } else {
         // Pas de cache critique : bloc .htaccess optionnel mais utile pour MIME .md
         $items[] = [
             'id' => 'htaccess_injected_optional',
-            'label' => __('Règles .htaccess injectées (MIME type .md, recommandé)', 'rankit-agent-ready'),
+            'label' => __('.htaccess rules injected (.md MIME type, recommended)', 'rankit-agent-ready'),
             'done' => $htaccess_has_block,
             'critical' => false,
             'tab' => 'cache',
-            'action_label' => __('Injecter (recommandé)', 'rankit-agent-ready'),
+            'action_label' => __('Inject (recommended)', 'rankit-agent-ready'),
             'action_url' => wp_nonce_url(admin_url('admin.php?page=rankit-agent-ready&action=rankagre_inject_htaccess'), 'rankagre_inject_htaccess'),
         ];
     }
@@ -11555,10 +11758,10 @@ function compute_readiness_checklist(array $settings): array
 
     if ($robots_ok) {
         // Cas 1 ou 2 : tout va bien
-        $robots_label = __('robots.txt enrichi avec Content-Signal', 'rankit-agent-ready');
+        $robots_label = __('robots.txt enriched with Content-Signal', 'rankit-agent-ready');
     } else {
         // Cas 3 : libellé explicite expliquant le problème
-        $robots_label = __('robots.txt physique présent mais sans Content-Signal', 'rankit-agent-ready');
+        $robots_label = __('Physical robots.txt present but without Content-Signal', 'rankit-agent-ready');
     }
 
     $items[] = [
@@ -11567,7 +11770,7 @@ function compute_readiness_checklist(array $settings): array
         'done' => $robots_ok,
         'critical' => true,
         'tab' => 'discovery',
-        'action_label' => __('Voir le contenu à copier', 'rankit-agent-ready'),
+        'action_label' => __('See the content to copy', 'rankit-agent-ready'),
         'action_url' => $robots_info['exists']
             ? admin_url('admin.php?page=rankit-agent-ready#rankagre-physical-robots')
             : null,
@@ -11575,11 +11778,11 @@ function compute_readiness_checklist(array $settings): array
 
     $items[] = [
         'id' => 'feed_markdown',
-        'label' => __('Feed Markdown /feed/markdown/ activé', 'rankit-agent-ready'),
+        'label' => __('Markdown feed /feed/markdown/ enabled', 'rankit-agent-ready'),
         'done' => !empty($settings['markdown_feed_enabled'] ?? 1),
         'critical' => false,
         'tab' => 'discovery',
-        'action_label' => __('Activer dans Découverte IA', 'rankit-agent-ready'),
+        'action_label' => __('Enable in AI Discovery', 'rankit-agent-ready'),
     ];
 
     $items[] = [
@@ -11596,16 +11799,16 @@ function compute_readiness_checklist(array $settings): array
             $owner = function_exists(__NAMESPACE__ . '\\detect_llms_txt_owner') ? detect_llms_txt_owner() : ['owner' => ''];
             if ($owner['owner'] !== '') {
                 /* translators: %s: nom de l'extension ou de l'outil qui fournit le fichier */
-                return sprintf(__('/llms.txt présent, fourni par %s (celui de Rankit Agent Ready est masqué)', 'rankit-agent-ready'), $owner['label']);
+                return sprintf(__('/llms.txt available, provided by %s (the Rankit Agent Ready one is hidden)', 'rankit-agent-ready'), $owner['label']);
             }
             return !empty($settings['llms_txt_enabled'] ?? 1)
-                ? __('Endpoint /llms.txt activé (par défaut)', 'rankit-agent-ready')
-                : __('Endpoint /llms.txt activé', 'rankit-agent-ready');
+                ? __('/llms.txt endpoint enabled (default)', 'rankit-agent-ready')
+                : __('/llms.txt endpoint enabled', 'rankit-agent-ready');
         })(),
         'done' => !empty($settings['llms_txt_enabled'] ?? 1),
         'critical' => true,
         'tab' => 'discovery',
-        'action_label' => __('Activer dans Découverte IA', 'rankit-agent-ready'),
+        'action_label' => __('Enable in AI Discovery', 'rankit-agent-ready'),
     ];
 
     $items[] = [
@@ -11614,17 +11817,17 @@ function compute_readiness_checklist(array $settings): array
         'done' => apply_filters('rankagre_web_bot_auth_enabled', true),
         'critical' => true,
         'tab' => 'discovery',
-        'action_label' => __('Activer dans Découverte IA', 'rankit-agent-ready'),
+        'action_label' => __('Enable in AI Discovery', 'rankit-agent-ready'),
     ];
 
     // === Robots.txt directives AI rules (1 étape) ===
     $items[] = [
         'id' => 'robots_ai_rules',
-        'label' => __('robots.txt liste les User-Agents IA', 'rankit-agent-ready'),
+        'label' => __('robots.txt lists AI User-Agents', 'rankit-agent-ready'),
         'done' => !empty($settings['extend_robots_txt']),
         'critical' => true,
         'tab' => 'discovery',
-        'action_label' => __('Activer dans Découverte IA', 'rankit-agent-ready'),
+        'action_label' => __('Enable in AI Discovery', 'rankit-agent-ready'),
     ];
 
     // === Sitemap (1 étape) ===
@@ -11644,11 +11847,11 @@ function compute_readiness_checklist(array $settings): array
 
     $items[] = [
         'id' => 'sitemap',
-        'label' => __('Sitemap XML accessible', 'rankit-agent-ready'),
+        'label' => __('XML sitemap accessible', 'rankit-agent-ready'),
         'done' => $sitemap_ok,
         'critical' => false,
         'tab' => 'tools',
-        'action_label' => __('Vérifier, le sitemap est géré par WordPress ou un plugin SEO', 'rankit-agent-ready'),
+        'action_label' => __('Check: the sitemap is handled by WordPress or an SEO plugin', 'rankit-agent-ready'),
     ];
 
     /* v0.9.977 : la 12ème étape "Audit officiel isitagentready.com lancé" a été
@@ -11674,19 +11877,19 @@ function compute_readiness_checklist(array $settings): array
     // Niveau (couleur du chiffre + border-left) basé sur les étapes critiques
     if ($critical_done === $critical_total && $done === $total) {
         $level = 'complete';
-        $level_label = __('Site agent-native complet', 'rankit-agent-ready');
+        $level_label = __('Fully agent-native site', 'rankit-agent-ready');
         $color = '#16a34a';
     } elseif ($critical_done === $critical_total) {
         $level = 'good';
-        $level_label = __('Toutes les étapes critiques effectuées', 'rankit-agent-ready');
+        $level_label = __('All critical steps completed', 'rankit-agent-ready');
         $color = '#16a34a';
     } elseif ($critical_done >= $critical_total * 0.75) {
         $level = 'warn';
-        $level_label = __('Configuration partielle, étapes critiques restantes', 'rankit-agent-ready');
+        $level_label = __('Partial configuration, critical steps remaining', 'rankit-agent-ready');
         $color = '#d97706';
     } else {
         $level = 'todo';
-        $level_label = __('Configuration initiale à compléter', 'rankit-agent-ready');
+        $level_label = __('Initial configuration to complete', 'rankit-agent-ready');
         $color = '#dc2626';
     }
 
@@ -11753,7 +11956,7 @@ function estimate_cloudflare_score(array $settings): array
     // Génération statique
     if (!empty($settings['static_generation'])) {
         $score += 8;
-        $reasons[] = __('génération statique', 'rankit-agent-ready');
+        $reasons[] = __('static generation', 'rankit-agent-ready');
     }
 
     // Vary header
@@ -11772,23 +11975,23 @@ function estimate_cloudflare_score(array $settings): array
     if ($score >= 100) {
         $level = 'Level 5 Agent-Native';
         $color = '#16a34a';
-        $note = __('Score maximal possible. Ajoutez le bloc .htaccess en complément (Apache mutualisé).', 'rankit-agent-ready');
+        $note = __('Highest possible score. Add the .htaccess block as well (shared Apache hosting).', 'rankit-agent-ready');
     } elseif ($score >= 92) {
         $level = 'Level 5';
         $color = '#16a34a';
-        $note = __('Excellent. Ajoutez le bloc .htaccess pour atteindre 100/100.', 'rankit-agent-ready');
+        $note = __('Excellent. Add the .htaccess block to go further.', 'rankit-agent-ready');
     } elseif ($score >= 83) {
         $level = 'Level 4';
         $color = '#ca8a04';
-        $note = __('Très bon. Activez la génération statique pour gagner des points.', 'rankit-agent-ready');
+        $note = __('Very good. Turn on static generation to gain points.', 'rankit-agent-ready');
     } elseif ($score >= 67) {
         $level = 'Level 3';
         $color = '#ca8a04';
-        $note = __('Activez Content-Signal dans le robots.txt pour franchir le palier suivant.', 'rankit-agent-ready');
+        $note = __('Turn on Content-Signal in robots.txt to reach the next level.', 'rankit-agent-ready');
     } else {
         $level = 'Level 1-2';
         $color = '#dc2626';
-        $note = __('Cochez plus d\'options pour améliorer votre score.', 'rankit-agent-ready');
+        $note = __('Check more options to improve your score.', 'rankit-agent-ready');
     }
 
     return [
@@ -11929,7 +12132,7 @@ function apply_all_recommendations(bool $preserve_user_choices = true): array
         $steps['options'] = true;
     } catch (\Throwable $e) {
         $steps['options'] = false;
-        $errors[] = __('Impossible de mettre à jour les options.', 'rankit-agent-ready');
+        $errors[] = __('Unable to update options.', 'rankit-agent-ready');
     }
 
     // ÉTAPE 2 : Injecter les règles .htaccess (bloc principal)
@@ -11940,20 +12143,20 @@ function apply_all_recommendations(bool $preserve_user_choices = true): array
         if (empty($diag['success'])) {
             $errors[] = sprintf(
                 /* translators: %s: dynamic value injected at runtime */
-                __('.htaccess : %s', 'rankit-agent-ready'),
-                $diag['error'] ?? __('erreur inconnue', 'rankit-agent-ready')
+                __('.htaccess: %s', 'rankit-agent-ready'),
+                $diag['error'] ?? __('unknown error', 'rankit-agent-ready')
             );
         }
     } else {
         $steps['htaccess'] = false;
-        $errors[] = __('.htaccess : fonction d\'injection indisponible.', 'rankit-agent-ready');
+        $errors[] = __('.htaccess: injection function unavailable.', 'rankit-agent-ready');
     }
 
     // ÉTAPE 3 : Générer index.md
     if (function_exists(__NAMESPACE__ . '\\regenerate_homepage_md')) {
         $steps['index_md'] = regenerate_homepage_md();
         if (!$steps['index_md']) {
-            $errors[] = __('index.md : impossible de générer le fichier (permissions ?).', 'rankit-agent-ready');
+            $errors[] = __('index.md: unable to generate the file (permissions?).', 'rankit-agent-ready');
         }
     } else {
         $steps['index_md'] = false;
@@ -11998,7 +12201,7 @@ function apply_all_recommendations(bool $preserve_user_choices = true): array
         if (empty($diag['success']) && !empty($diag['error'])) {
             $errors[] = sprintf(
                 /* translators: %s: dynamic value injected at runtime */
-                __('api-catalog.json : %s', 'rankit-agent-ready'),
+                __('api-catalog.json: %s', 'rankit-agent-ready'),
                 $diag['error']
             );
         }
@@ -12026,7 +12229,7 @@ function apply_all_recommendations(bool $preserve_user_choices = true): array
             if (empty($diag['success']) && !empty($diag['error'])) {
                 $errors[] = sprintf(
                     /* translators: %s: dynamic value injected at runtime */
-                    __('Filtrage robots .htaccess : %s', 'rankit-agent-ready'),
+                    __('.htaccess robots filtering: %s', 'rankit-agent-ready'),
                     $diag['error']
                 );
             }
@@ -12040,15 +12243,15 @@ function apply_all_recommendations(bool $preserve_user_choices = true): array
     $success = $success_count === $total_count;
 
     if ($success) {
-        $message = '<strong>' . esc_html__('Configuration appliquée avec succès.', 'rankit-agent-ready') . '</strong><br>';
-        $message .= esc_html__('Toutes les options recommandées sont actives, le bloc .htaccess est injecté, et index.md est généré.', 'rankit-agent-ready') . ' ';
+        $message = '<strong>' . esc_html__('Configuration applied successfully.', 'rankit-agent-ready') . '</strong><br>';
+        $message .= esc_html__('All recommended options are active, the .htaccess block is injected, and index.md is generated.', 'rankit-agent-ready') . ' ';
         $message .= '<a href="' . esc_url(admin_url('admin.php?page=rankit-agent-ready&tab=cache')) . '">';
-        $message .= esc_html__('Cliquez ici pour générer les .md de tous vos articles', 'rankit-agent-ready') . '</a>.';
+        $message .= esc_html__('Click here to generate .md files for all your posts', 'rankit-agent-ready') . '</a>.';
     } else {
-        $message = '<strong>' . esc_html__('Configuration partiellement appliquée.', 'rankit-agent-ready') . '</strong> ';
+        $message = '<strong>' . esc_html__('Configuration partially applied.', 'rankit-agent-ready') . '</strong> ';
         $message .= sprintf(
             /* translators: %d: dynamic value injected at runtime */
-            esc_html__('%1$d étape(s) sur %2$d réussie(s).', 'rankit-agent-ready'),
+            esc_html__('%1$d of %2$d step(s) succeeded.', 'rankit-agent-ready'),
             $success_count,
             $total_count
         );
@@ -12130,29 +12333,29 @@ function perform_full_reset(): array
     }
 
     // Message récapitulatif
-    $message = '<strong>' . esc_html__('Site réinitialisé.', 'rankit-agent-ready') . '</strong> ';
+    $message = '<strong>' . esc_html__('Site reset.', 'rankit-agent-ready') . '</strong> ';
     $details = [];
     $details[] = sprintf(
         /* translators: %d: dynamic value injected at runtime */
-        _n('%d fichier .md supprimé', '%d fichiers .md supprimés', $cleaned_md, 'rankit-agent-ready'),
+        _n('%d .md file deleted', '%d .md files deleted', $cleaned_md, 'rankit-agent-ready'),
         $cleaned_md
     );
     if ($htaccess_removed) {
-        $details[] = esc_html__('bloc .htaccess retiré', 'rankit-agent-ready');
+        $details[] = esc_html__('.htaccess block removed', 'rankit-agent-ready');
     }
     if ($robots_removed) {
-        $details[] = esc_html__('Content-Signal retiré du robots.txt', 'rankit-agent-ready');
+        $details[] = esc_html__('Content-Signal removed from robots.txt', 'rankit-agent-ready');
     }
-    $details[] = esc_html__('options remises à zéro', 'rankit-agent-ready');
+    $details[] = esc_html__('options reset', 'rankit-agent-ready');
     if ($transients_cleared > 0) {
         $details[] = sprintf(
             /* translators: %d: dynamic value injected at runtime */
-            esc_html__('%d transient(s) vidé(s)', 'rankit-agent-ready'),
+            esc_html__('%d transient(s) cleared', 'rankit-agent-ready'),
             $transients_cleared
         );
     }
     $message .= esc_html(implode(' · ', $details)) . '.';
-    $message .= '<br><span style="font-size:12px">' . esc_html__('Le plugin est maintenant désactivé fonctionnellement. Vous pouvez le désinstaller via Extensions, ou cliquer « Appliquer toutes les recommandations » pour réactiver la configuration optimale.', 'rankit-agent-ready') . '</span>';
+    $message .= '<br><span style="font-size:12px">' . esc_html__('The plugin is now functionally disabled. You can uninstall it from Plugins, or click “Apply all recommendations” to restore the optimal configuration.', 'rankit-agent-ready') . '</span>';
 
     return ['message' => $message];
 }
@@ -12196,7 +12399,7 @@ function export_plugin_settings(): void
 
     $json = wp_json_encode($payload, JSON_PRETTY_PRINT);
     if ($json === false) {
-        wp_die(esc_html__('Erreur lors de la sérialisation des réglages.', 'rankit-agent-ready'));
+        wp_die(esc_html__('Error while serializing settings.', 'rankit-agent-ready'));
     }
 
     // Filename incluant le host et la date pour identification facile
@@ -12232,7 +12435,7 @@ function import_plugin_settings(): array
     if (empty($_FILES['rankagre_import_file']) || !is_array($_FILES['rankagre_import_file'])) {
         return [
             'success' => false,
-            'message' => __('Aucun fichier reçu.', 'rankit-agent-ready'),
+            'message' => __('No file received.', 'rankit-agent-ready'),
             'is_html' => false,
         ];
     }
@@ -12257,7 +12460,7 @@ function import_plugin_settings(): array
             'success' => false,
             'message' => sprintf(
                 /* translators: %d: PHP upload error code (UPLOAD_ERR_*) */
-                __('Erreur d\'upload : code %d.', 'rankit-agent-ready'),
+                __('Upload error: code %d.', 'rankit-agent-ready'),
                 (int) ($file['error'] ?? 0)
             ),
             'is_html' => false,
@@ -12269,7 +12472,7 @@ function import_plugin_settings(): array
     if (($file['size'] ?? 0) > $max_size) {
         return [
             'success' => false,
-            'message' => __('Fichier trop volumineux (max 1 Mo).', 'rankit-agent-ready'),
+            'message' => __('File too large (max 1 MB).', 'rankit-agent-ready'),
             'is_html' => false,
         ];
     }
@@ -12279,7 +12482,7 @@ function import_plugin_settings(): array
     if (strtolower(pathinfo($name, PATHINFO_EXTENSION)) !== 'json') {
         return [
             'success' => false,
-            'message' => __('Le fichier doit avoir l\'extension .json.', 'rankit-agent-ready'),
+            'message' => __('The file must have a .json extension.', 'rankit-agent-ready'),
             'is_html' => false,
         ];
     }
@@ -12292,7 +12495,7 @@ function import_plugin_settings(): array
             'success' => false,
             'message' => sprintf(
                 /* translators: %s: rejected MIME type detected on the uploaded file */
-                __('Type MIME non autorisé : %s.', 'rankit-agent-ready'),
+                __('MIME type not allowed: %s.', 'rankit-agent-ready'),
                 esc_html($mime)
             ),
             'is_html' => false,
@@ -12304,7 +12507,7 @@ function import_plugin_settings(): array
     if (!is_uploaded_file($tmp)) {
         return [
             'success' => false,
-            'message' => __('Fichier temporaire invalide.', 'rankit-agent-ready'),
+            'message' => __('Invalid temporary file.', 'rankit-agent-ready'),
             'is_html' => false,
         ];
     }
@@ -12313,7 +12516,7 @@ function import_plugin_settings(): array
     if ($raw === false || $raw === '') {
         return [
             'success' => false,
-            'message' => __('Impossible de lire le fichier importé.', 'rankit-agent-ready'),
+            'message' => __('Unable to read the imported file.', 'rankit-agent-ready'),
             'is_html' => false,
         ];
     }
@@ -12324,7 +12527,7 @@ function import_plugin_settings(): array
         return [
             'success' => false,
             /* translators: %s: dynamic value injected at runtime */
-            'message' => sprintf(__('JSON invalide : %s.', 'rankit-agent-ready'), json_last_error_msg()),
+            'message' => sprintf(__('Invalid JSON: %s.', 'rankit-agent-ready'), json_last_error_msg()),
             'is_html' => false,
         ];
     }
@@ -12333,7 +12536,7 @@ function import_plugin_settings(): array
     if (!isset($data['settings']) || !is_array($data['settings'])) {
         return [
             'success' => false,
-            'message' => __('Format invalide : la clé "settings" est absente.', 'rankit-agent-ready'),
+            'message' => __('Invalid format: the "settings" key is missing.', 'rankit-agent-ready'),
             'is_html' => false,
         ];
     }
@@ -12412,36 +12615,36 @@ function import_plugin_settings(): array
     // chaque entrée est donc déjà du HTML safe. Re-passer le résultat dans esc_html()
     // produisait un double-escape (& → &amp;amp;) cosmétiquement gênant à l'affichage.
     // Le rendu final passe de toute façon par wp_kses_post() à la ligne 1119.
-    $message = '<strong>' . esc_html__('Réglages importés avec succès.', 'rankit-agent-ready') . '</strong>';
+    $message = '<strong>' . esc_html__('Settings imported successfully.', 'rankit-agent-ready') . '</strong>';
     $details = [];
     /* translators: %s: dynamic value injected at runtime */
-    $details[] = sprintf(esc_html__('version source : %s', 'rankit-agent-ready'), esc_html($source_version));
+    $details[] = sprintf(esc_html__('source version: %s', 'rankit-agent-ready'), esc_html($source_version));
     if ($source_url !== '') {
         /* translators: %s: dynamic value injected at runtime */
-        $details[] = sprintf(esc_html__('exporté depuis : %s', 'rankit-agent-ready'), esc_html($source_url));
+        $details[] = sprintf(esc_html__('exported from: %s', 'rankit-agent-ready'), esc_html($source_url));
     }
     if ($source_version !== $current_version && $source_version !== 'inconnue') {
         /* translators: %s: dynamic value injected at runtime */
-        $details[] = sprintf(esc_html__('version actuelle : %s', 'rankit-agent-ready'), esc_html($current_version));
+        $details[] = sprintf(esc_html__('current version: %s', 'rankit-agent-ready'), esc_html($current_version));
     }
     $message .= '<br><span style="font-size:12px">' . implode(' · ', $details) . '</span>';
 
     /* v0.9.146 : récapitulatif des artefacts régénérés (transparence utilisateur) */
     $actions_taken = [];
     if ($htaccess_regenerated) {
-        $actions_taken[] = esc_html__('Bloc .htaccess principal réinjecté', 'rankit-agent-ready');
+        $actions_taken[] = esc_html__('Main .htaccess block re-injected', 'rankit-agent-ready');
     }
     if ($linkset_regenerated) {
-        $actions_taken[] = esc_html__('Catalogue API (linkset+json) régénéré', 'rankit-agent-ready');
+        $actions_taken[] = esc_html__('API catalog (linkset+json) regenerated', 'rankit-agent-ready');
     }
     if ($bot_filter_applied === true) {
-        $actions_taken[] = esc_html__('Bloc .htaccess filtrage robots réinjecté', 'rankit-agent-ready');
+        $actions_taken[] = esc_html__('.htaccess robots filtering block re-injected', 'rankit-agent-ready');
     } elseif ($bot_filter_applied === false) {
-        $actions_taken[] = esc_html__('Bloc .htaccess filtrage robots : échec (voir logs)', 'rankit-agent-ready');
+        $actions_taken[] = esc_html__('.htaccess robots filtering block: failed (see logs)', 'rankit-agent-ready');
     }
     if (!empty($actions_taken)) {
         $message .= '<br><span style="font-size:12px;color:#646970">';
-        $message .= esc_html__('Actions automatiques :', 'rankit-agent-ready') . ' ';
+        $message .= esc_html__('Automatic actions:', 'rankit-agent-ready') . ' ';
         $message .= implode(' · ', $actions_taken);
         $message .= '</span>';
     }
@@ -12465,7 +12668,7 @@ add_action('admin_init', function () {
         set_transient('rankagre_admin_notice', [
             'type' => 'success',
             /* translators: %d: dynamic value injected at runtime */
-            'message' => sprintf(__('%d fichiers .md supprimés.', 'rankit-agent-ready'), $count),
+            'message' => sprintf(__('%d .md files deleted.', 'rankit-agent-ready'), $count),
         ], 60);
         wp_safe_redirect(admin_url('admin.php?page=rankit-agent-ready'));
         exit;
@@ -12476,8 +12679,8 @@ add_action('admin_init', function () {
         set_transient('rankagre_admin_notice', [
             'type' => $ok ? 'success' : 'error',
             'message' => $ok
-                ? __('Fichier index.md régénéré avec succès.', 'rankit-agent-ready')
-                : __('Erreur lors de la régénération de index.md (permissions ?).', 'rankit-agent-ready'),
+                ? __('index.md file regenerated successfully.', 'rankit-agent-ready')
+                : __('Error while regenerating index.md (permissions?).', 'rankit-agent-ready'),
         ], 60);
         wp_safe_redirect(admin_url('admin.php?page=rankit-agent-ready'));
         exit;
@@ -12495,7 +12698,7 @@ add_action('admin_init', function () {
         if (empty($current['community_stats_enabled'])) {
             set_transient('rankagre_admin_notice', [
                 'type'    => 'error',
-                'message' => esc_html__('Erreur : l\'opt-in observatoire n\'est pas activé. Cochez la case « Partager des statistiques anonymes » avant de tester l\'envoi.', 'rankit-agent-ready'),
+                'message' => esc_html__('Error: observatory opt-in is not enabled. Check the “Share anonymous statistics” box before testing the submission.', 'rankit-agent-ready'),
                 'is_html' => false,
             ], 120);
             wp_safe_redirect(admin_url('admin.php?page=rankit-agent-ready'));
@@ -12514,29 +12717,29 @@ add_action('admin_init', function () {
         $error     = is_array($last_send) ? (string) ($last_send['error'] ?? '') : '';
 
         if ($status === 204) {
-            $html = '<strong>✓ ' . esc_html__('Envoi réussi vers l\'observatoire communautaire.', 'rankit-agent-ready') . '</strong>';
+            $html = '<strong>✓ ' . esc_html__('Successfully sent to the community observatory.', 'rankit-agent-ready') . '</strong>';
             $html .= '<br><span style="font-size:12px">' . esc_html(sprintf(
                 /* translators: %d: nombre d'octets */
-                __('Payload envoyé : %d octets · Statut HTTP : 204 No Content', 'rankit-agent-ready'),
+                __('Payload sent: %d bytes · HTTP status: 204 No Content', 'rankit-agent-ready'),
                 $bytes
             )) . '</span>';
             $notice_type = 'success';
         } elseif ($status === 429) {
-            $html = '<strong>⏱ ' . esc_html__('Rate-limit déclenché (HTTP 429).', 'rankit-agent-ready') . '</strong>';
-            $html .= '<br><span style="font-size:12px">' . esc_html__('C\'est le comportement attendu : le serveur n\'accepte qu\'un envoi tous les 6 jours par site. Votre prochain envoi automatique est prévu dans 7 jours via le cron hebdomadaire.', 'rankit-agent-ready') . '</span>';
+            $html = '<strong>⏱ ' . esc_html__('Rate limit triggered (HTTP 429).', 'rankit-agent-ready') . '</strong>';
+            $html .= '<br><span style="font-size:12px">' . esc_html__('This is the expected behavior: the server only accepts one submission every 6 days per site. Your next automatic submission is scheduled in 7 days via the weekly cron.', 'rankit-agent-ready') . '</span>';
             $notice_type = 'info';
         } elseif ($status === 0) {
-            $html = '<strong>✗ ' . esc_html__('Erreur réseau.', 'rankit-agent-ready') . '</strong>';
+            $html = '<strong>✗ ' . esc_html__('Network error.', 'rankit-agent-ready') . '</strong>';
             $html .= '<br><span style="font-size:12px">' . esc_html(sprintf(
                 /* translators: %s: message d'erreur */
-                __('Détail : %s', 'rankit-agent-ready'),
+                __('Details: %s', 'rankit-agent-ready'),
                 $error
             )) . '</span>';
             $notice_type = 'error';
         } else {
             $html = '<strong>✗ ' . esc_html(sprintf(
                 /* translators: %d: code HTTP */
-                __('Erreur HTTP %d retournée par l\'endpoint.', 'rankit-agent-ready'),
+                __('HTTP error %d returned by the endpoint.', 'rankit-agent-ready'),
                 $status
             )) . '</strong>';
             if ($error !== '') {
@@ -12574,13 +12777,13 @@ add_action('admin_init', function () {
             $linkset_diag = generate_api_catalog_linkset();
         }
 
-        $html = '<strong>' . esc_html__('Règles .htaccess :', 'rankit-agent-ready') . '</strong><br>';
+        $html = '<strong>' . esc_html__('.htaccess rules:', 'rankit-agent-ready') . '</strong><br>';
         if ($diag['success']) {
             $action_label = match($diag['action']) {
-                'inserted_before_wp' => __('Bloc inséré AVANT # BEGIN WordPress (priorité d\'exécution maximale).', 'rankit-agent-ready'),
-                'replaced' => __('Bloc existant remplacé par la version à jour.', 'rankit-agent-ready'),
-                'prepended' => __('Bloc préfixé en début de fichier.', 'rankit-agent-ready'),
-                default => __('Bloc écrit.', 'rankit-agent-ready'),
+                'inserted_before_wp' => __('Block inserted BEFORE # BEGIN WordPress (highest execution priority).', 'rankit-agent-ready'),
+                'replaced' => __('Existing block replaced with the current version.', 'rankit-agent-ready'),
+                'prepended' => __('Block added at the top of the file.', 'rankit-agent-ready'),
+                default => __('Block written.', 'rankit-agent-ready'),
             };
             $html .= '✓ ' . esc_html($action_label);
             // Durcissement I9 (v0.6.2) : on n'expose que le path RELATIF à ABSPATH
@@ -12592,22 +12795,22 @@ add_action('admin_init', function () {
                 // Si le path n'est pas sous ABSPATH (cas rare), on ne montre que le basename
                 $rel_path = basename((string) $diag['path']);
             }
-            $html .= '<br><span style="font-size:11px;color:#646970">' . esc_html__('Fichier :', 'rankit-agent-ready') . ' <code>' . esc_html($rel_path) . '</code></span>';
+            $html .= '<br><span style="font-size:11px;color:#646970">' . esc_html__('File:', 'rankit-agent-ready') . ' <code>' . esc_html($rel_path) . '</code></span>';
 
             /* v0.9.145 : ligne supplémentaire pour le statut du linkset */
             if ($linkset_diag !== null) {
                 if (!empty($linkset_diag['success'])) {
                     $html .= '<br><br><strong>Catalogue API (linkset+json) :</strong><br>';
-                    $html .= '✓ ' . esc_html__('Fichier api-catalog.json régénéré pour /.well-known/api-catalog', 'rankit-agent-ready');
+                    $html .= '✓ ' . esc_html__('api-catalog.json file regenerated for /.well-known/api-catalog', 'rankit-agent-ready');
                 } else {
                     $html .= '<br><br><strong>Catalogue API (linkset+json) :</strong><br>';
-                    $html .= '✗ ' . esc_html($linkset_diag['error'] ?? __('erreur inconnue', 'rankit-agent-ready'));
+                    $html .= '✗ ' . esc_html($linkset_diag['error'] ?? __('unknown error', 'rankit-agent-ready'));
                 }
             }
 
-            $html .= '<p style="margin:10px 0 0;font-size:13px">→ <strong>' . esc_html__('Étape suivante :', 'rankit-agent-ready') . '</strong> ' . esc_html__('videz tous les caches (plugin de cache et LSCache si présent), puis relancez les tests.', 'rankit-agent-ready') . '</p>';
+            $html .= '<p style="margin:10px 0 0;font-size:13px">→ <strong>' . esc_html__('Next step:', 'rankit-agent-ready') . '</strong> ' . esc_html__('clear all caches (cache plugin and LSCache if present), then run the tests again.', 'rankit-agent-ready') . '</p>';
         } else {
-            $html .= '✗ ' . esc_html__('Échec :', 'rankit-agent-ready') . ' ' . esc_html($diag['error']);
+            $html .= '✗ ' . esc_html__('Failed:', 'rankit-agent-ready') . ' ' . esc_html($diag['error']);
         }
 
         set_transient('rankagre_admin_notice', [
@@ -12625,8 +12828,8 @@ add_action('admin_init', function () {
         set_transient('rankagre_admin_notice', [
             'type' => $ok ? 'success' : 'error',
             'message' => $ok
-                ? __('Bloc .htaccess Rankit Agent Ready retiré avec succès.', 'rankit-agent-ready')
-                : __('Erreur lors du retrait du bloc .htaccess (permissions ?).', 'rankit-agent-ready'),
+                ? __('Rankit Agent Ready .htaccess block removed successfully.', 'rankit-agent-ready')
+                : __('Error while removing the .htaccess block (permissions?).', 'rankit-agent-ready'),
         ], 60);
         wp_safe_redirect(admin_url('admin.php?page=rankit-agent-ready'));
         exit;
@@ -12672,12 +12875,12 @@ add_action('admin_init', function () {
             && (int) wp_remote_retrieve_response_code($response) === 200
             && stripos((string) wp_remote_retrieve_header($response, 'content-type'), 'text/markdown') !== false;
 
-        $html = '<strong>' . esc_html__('Rewrite rules régénérées.', 'rankit-agent-ready') . '</strong><br>';
+        $html = '<strong>' . esc_html__('Rewrite rules regenerated.', 'rankit-agent-ready') . '</strong><br>';
         $html .= '<span style="font-size:12px">';
         if ($feed_works) {
-            $html .= '✓ ' . esc_html__('Le feed Markdown répond correctement :', 'rankit-agent-ready') . ' <a href="' . esc_url($feed_url) . '" target="_blank" rel="noopener">' . esc_html($feed_url) . '</a>';
+            $html .= '✓ ' . esc_html__('The Markdown feed responds correctly:', 'rankit-agent-ready') . ' <a href="' . esc_url($feed_url) . '" target="_blank" rel="noopener">' . esc_html($feed_url) . '</a>';
         } else {
-            $html .= '⚠ ' . esc_html__('Le feed Markdown ne répond toujours pas correctement. Vérifiez : (1) que les permaliens WordPress sont définis sur autre chose que « Plain », (2) qu\'aucun cache n\'intercepte cette URL. URL testée :', 'rankit-agent-ready') . ' <code>' . esc_html($feed_url) . '</code>';
+            $html .= '⚠ ' . esc_html__('The Markdown feed still does not respond correctly. Check: (1) that WordPress permalinks are set to something other than "Plain", (2) that no cache intercepts this URL. Tested URL:', 'rankit-agent-ready') . ' <code>' . esc_html($feed_url) . '</code>';
         }
         $html .= '</span>';
 
@@ -12706,7 +12909,7 @@ add_action('admin_init', function () {
     if ($action === 'rankagre_relaunch_wizard' && check_admin_referer('rankagre_relaunch_wizard')) {
         // Sécurité : seuls les admins peuvent relancer le wizard
         if (!current_user_can('manage_options')) {
-            wp_die(esc_html__('Vous n\'avez pas les permissions nécessaires.', 'rankit-agent-ready'));
+            wp_die(esc_html__('You do not have the required permissions.', 'rankit-agent-ready'));
         }
 
         delete_option('rankagre_wizard_completed');
@@ -12813,7 +13016,7 @@ add_action('admin_init', function () {
         || !wp_verify_nonce(sanitize_key(wp_unslash($_POST['rankagre_import_nonce'])), 'rankagre_import_settings')) {
         set_transient('rankagre_admin_notice', [
             'type' => 'error',
-            'message' => __('Nonce invalide. Recommencez l\'import depuis la page.', 'rankit-agent-ready'),
+            'message' => __('Invalid nonce. Restart the import from the page.', 'rankit-agent-ready'),
         ], 60);
         wp_safe_redirect(admin_url('admin.php?page=rankit-agent-ready'));
         exit;
@@ -12902,7 +13105,7 @@ add_action('wp_ajax_rankagre_batch_generate', function () {
         $total += (int) wp_count_posts($pt)->publish;
     }
 
-    $posts = get_posts([
+    $rankagre_batch_query = [
         'post_type' => $post_types,
         'post_status' => 'publish',
         'numberposts' => $batch_size,
@@ -12912,19 +13115,63 @@ add_action('wp_ajax_rankagre_batch_generate', function () {
         'no_found_rows' => true,
         'update_post_meta_cache' => false,
         'update_post_term_cache' => false,
-    ]);
+    ];
+
+    /* 1.1.0 : journal des contenus restés sans fichier. Remis à zéro au
+       lancement d'une régénération (fresh=1, envoyé par le bouton uniquement). */
+    if (!empty($_POST['fresh'])) {
+        rankagre_md_skip_log_reset();
+    }
+
+    /* 1.1.0 : reprise après un plantage. Quand une requête traitant un seul
+       contenu n'a jamais répondu, la page passe au suivant et signale ici la
+       position du contenu fautif, pour qu'il figure dans le journal. */
+    if (isset($_POST['crashed_offset'])) {
+        $rankagre_crashed = get_posts(array_merge($rankagre_batch_query, [
+            'numberposts' => 1,
+            'offset'      => absint(wp_unslash($_POST['crashed_offset'])),
+            'fields'      => 'ids',
+        ]));
+        if ($rankagre_crashed) {
+            $rankagre_crashed_id = (int) $rankagre_crashed[0];
+            if (!isset(rankagre_md_skip_log_get()[$rankagre_crashed_id])) {
+                rankagre_md_skip_log_add($rankagre_crashed_id, 'crash');
+            }
+        }
+    }
+
+    $posts = get_posts($rankagre_batch_query);
+
+    /* 1.1.0 : si PHP s'arrête sur une erreur fatale (mémoire, temps), on note
+       le contenu en cours et le message, pour pouvoir l'afficher ensuite. */
+    $rankagre_current_id = 0;
+    register_shutdown_function(function () use (&$rankagre_current_id) {
+        if ($rankagre_current_id <= 0) return;
+        $error = error_get_last();
+        if (!is_array($error) || !in_array($error['type'], [E_ERROR, E_PARSE, E_CORE_ERROR, E_COMPILE_ERROR, E_USER_ERROR, E_RECOVERABLE_ERROR], true)) return;
+        rankagre_md_skip_log_add($rankagre_current_id, 'crash', (string) $error['message']);
+    });
+    $rankagre_front_id = (get_option('show_on_front') === 'page') ? (int) get_option('page_on_front', 0) : 0;
 
     $batch_count = 0;
     foreach ($posts as $post) {
+        $rankagre_current_id = (int) $post->ID;
         /* generate_md_for_post() applique toutes les règles : exclusions
            (article, catégorie, rôle, type), contenus protégés, collisions de
            chemin ; il supprime le jumeau existant d'un contenu exclu. */
         try {
             if (generate_md_for_post((int) $post->ID)) {
                 $batch_count++;
+            } elseif ((int) $post->ID !== $rankagre_front_id) {
+                // La page d'accueil a son propre fichier (index.md), généré en fin de traitement.
+                $rankagre_fail = rankagre_md_fail();
+                if ($rankagre_fail['code'] !== '') {
+                    rankagre_md_skip_log_add((int) $post->ID, $rankagre_fail['code'], $rankagre_fail['detail']);
+                }
             }
         } catch (\Throwable $e) {
             // Skip cet article mais continue le batch (un échec ne doit pas tout bloquer)
+            rankagre_md_skip_log_add((int) $post->ID, 'build', $e->getMessage());
         }
 
         /* Durcissement C4 (v0.6.2) : on remplace wp_cache_flush() par clean_post_cache().
@@ -12936,6 +13183,7 @@ add_action('wp_ajax_rankagre_batch_generate', function () {
            au cache des autres entités. */
         clean_post_cache($post->ID);
     }
+    $rankagre_current_id = 0;
 
     $processed_total = $offset + count($posts);
     $done = count($posts) < $batch_size || $processed_total >= $total;
@@ -12955,6 +13203,7 @@ add_action('wp_ajax_rankagre_batch_generate', function () {
         'total' => $total,
         'last_batch_count' => $batch_count,
         'done' => $done,
+        'skipped' => count(rankagre_md_skip_items_for_display()),
         'homepage_generated' => $homepage_generated,
     ]);
 });
@@ -13265,7 +13514,7 @@ add_action('wp_ajax_rankagre_fetch_htaccess_block', function () {
     if (!isset($known_blocks[$block_id])) {
         wp_send_json_error([
             'code'    => 'unknown_block',
-            'message' => __('Identifiant de bloc inconnu.', 'rankit-agent-ready'),
+            'message' => __('Unknown block identifier.', 'rankit-agent-ready'),
         ], 400);
     }
 
@@ -13276,7 +13525,7 @@ add_action('wp_ajax_rankagre_fetch_htaccess_block', function () {
     if (!file_exists($path)) {
         wp_send_json_success([
             'state'   => 'no_file',
-            'message' => __('Aucun fichier .htaccess à la racine du site.', 'rankit-agent-ready'),
+            'message' => __('No .htaccess file at the site root.', 'rankit-agent-ready'),
             'path'    => '.htaccess',
         ]);
     }
@@ -13284,14 +13533,14 @@ add_action('wp_ajax_rankagre_fetch_htaccess_block', function () {
     if (!is_readable($path)) {
         wp_send_json_error([
             'code'    => 'not_readable',
-            'message' => __('Fichier .htaccess non accessible en lecture (vérifiez les permissions).', 'rankit-agent-ready'),
+            'message' => __('.htaccess file is not readable (check permissions).', 'rankit-agent-ready'),
         ], 403);
     }
 
     if (!function_exists(__NAMESPACE__ . '\\safe_read_file')) {
         wp_send_json_error([
             'code'    => 'helper_missing',
-            'message' => __('Helper interne indisponible.', 'rankit-agent-ready'),
+            'message' => __('Internal helper unavailable.', 'rankit-agent-ready'),
         ], 500);
     }
 
@@ -13299,7 +13548,7 @@ add_action('wp_ajax_rankagre_fetch_htaccess_block', function () {
     if ($content === null) {
         wp_send_json_error([
             'code'    => 'read_failed',
-            'message' => __('Lecture du .htaccess impossible (fichier illisible ou anormalement volumineux).', 'rankit-agent-ready'),
+            'message' => __('Unable to read .htaccess (file unreadable or abnormally large).', 'rankit-agent-ready'),
         ], 500);
     }
 
@@ -13311,8 +13560,8 @@ add_action('wp_ajax_rankagre_fetch_htaccess_block', function () {
         wp_send_json_success([
             'state'   => 'absent',
             'message' => $block_id === 'filter'
-                ? __('Aucun bloc de filtrage actuellement injecté. Le master switch est probablement désactivé, ou aucun bot n\'est sélectionné pour blocage.', 'rankit-agent-ready')
-                : __('Aucun bloc plugin actuellement injecté.', 'rankit-agent-ready'),
+                ? __('No filtering block currently injected. The master switch is probably disabled, or no bot is selected for blocking.', 'rankit-agent-ready')
+                : __('No plugin block currently injected.', 'rankit-agent-ready'),
             'block_id' => $block_id,
         ]);
     }
@@ -13611,10 +13860,21 @@ function run_self_tests(): void
 
     $home = home_url('/');
     $sample_post_url = '';
-    $latest = get_posts(['numberposts' => 1, 'post_status' => 'publish']);
-    if (!empty($latest)) {
-        $sample_post_url = get_permalink($latest[0]);
+    /* 1.1.0 : on prend l'article publié le plus récent QUI est réellement servi
+       en Markdown. Avant, un dernier article exclu ou protégé par mot de passe
+       faisait échouer les tests 2 à 5 alors que tout fonctionnait. */
+    $latest = get_posts(['numberposts' => 20, 'post_status' => 'publish', 'has_password' => false]);
+    foreach ($latest as $rankagre_candidate) {
+        if (function_exists(__NAMESPACE__ . '\\rankagre_should_expose_markdown')
+            && !\RankitAgentReady\rankagre_should_expose_markdown($rankagre_candidate)) {
+            continue;
+        }
+        $sample_post_url = get_permalink($rankagre_candidate);
+        $rankagre_sample_post = $rankagre_candidate;
+        break;
     }
+    // La suite de la page (chemin du .md attendu, test 5) porte sur ce même article.
+    $latest = isset($rankagre_sample_post) ? [$rankagre_sample_post] : [];
     $test_url = $sample_post_url ?: $home;
 
     // Pour la version .md, on ajoute .md à l'URL en gérant le cas .html
@@ -13626,14 +13886,14 @@ function run_self_tests(): void
 
     $tests = [
         [
-            'label' => __('Test 1 : Un humain reçoit du HTML', 'rankit-agent-ready'),
+            'label' => __('Test 1: a human receives HTML', 'rankit-agent-ready'),
             'url' => $test_url,
             'headers' => ['User-Agent' => 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15'],
             'expected_content_type' => 'text/html',
-            'tip_fail' => __('Si ce test échoue, votre site WordPress est dans un état très inhabituel. Vérifiez que le site répond normalement aux visiteurs.', 'rankit-agent-ready'),
+            'tip_fail' => __('If this test fails, your WordPress site is in a very unusual state. Check that the site responds normally to visitors.', 'rankit-agent-ready'),
         ],
         [
-            'label' => __('Test 2 : ClaudeBot reçoit du Markdown (servi en text/plain)', 'rankit-agent-ready'),
+            'label' => __('Test 2: ClaudeBot receives Markdown (served as text/plain)', 'rankit-agent-ready'),
             'url' => $test_url,
             'headers' => ['User-Agent' => 'Mozilla/5.0 (compatible; ClaudeBot/1.0; +claudebot@anthropic.com)'],
             /* v1.0.0-rc28 : le forçage par User-Agent est servi en text/plain
@@ -13641,22 +13901,22 @@ function run_self_tests(): void
                (ChatGPT) rejettent un text/markdown non demandé. Seule la
                négociation EXPLICITE (Accept, .md, ?format) reçoit text/markdown. */
             'expected_content_type' => 'text/plain',
-            'tip_fail' => __('La détection User-Agent ne fonctionne pas. Vérifiez : (1) que l\'option « Détection par User-Agent » est cochée, (2) qu\'aucun plugin de cache (WP Rocket, LiteSpeed Cache, etc.) ne sert une version cachée du HTML sans considérer le User-Agent, (3) que votre serveur ne filtre pas les User-Agents au niveau Apache/Nginx (mod_security, fail2ban), (4) qu\'un module anti-bots (SecuPress « Bloquer les faux bots SEO » / « mauvais User-Agents », Wordfence) ne bloque pas ce test — NOTE : ce test loopback simule un bot depuis votre serveur, donc un module anti-faux-bots peut légitimement le bloquer SANS affecter les vrais bots IA (qui viennent des bonnes adresses IP). Juge de paix : demandez à ChatGPT ou Perplexity de lire un article par son URL.', 'rankit-agent-ready'),
+            'tip_fail' => __('User-Agent detection is not working. Check: (1) that the "User-Agent detection" option is checked, (2) that no cache plugin (WP Rocket, LiteSpeed Cache, etc.) serves a cached HTML version regardless of the User-Agent, (3) that your server does not filter User-Agents at Apache/Nginx level (mod_security, fail2ban), (4) that an anti-bot module (SecuPress "Block fake SEO bots" / "bad User-Agents", Wordfence) does not block this test. NOTE: this loopback test simulates a bot from your own server, so an anti-fake-bot module may legitimately block it WITHOUT affecting real AI bots (which come from the right IP addresses). Final check: ask ChatGPT or Perplexity to read a post from its URL.', 'rankit-agent-ready'),
         ],
         [
-            'label' => __('Test 3 : Accept: text/markdown fonctionne', 'rankit-agent-ready'),
+            'label' => __('Test 3: Accept: text/markdown works', 'rankit-agent-ready'),
             'url' => $test_url,
             'headers' => ['Accept' => 'text/markdown'],
             'expected_content_type' => 'text/markdown',
-            'tip_fail' => __('La négociation Accept ne fonctionne pas. Vérifiez : (1) que les permaliens WordPress sont définis sur autre chose que « Plain » (Réglages → Permaliens), (2) qu\'aucun plugin de cache ne cache la version HTML sans considérer le header Accept, (3) que les options « URLs .md propres » et « Header Vary » sont activées.', 'rankit-agent-ready'),
+            'tip_fail' => __('Accept negotiation is not working. Check: (1) that WordPress permalinks are set to something other than "Plain" (Settings → Permalinks), (2) that no cache plugin caches the HTML version regardless of the Accept header, (3) that the "Clean .md URLs" and "Vary header" options are enabled.', 'rankit-agent-ready'),
         ],
         [
-            'label' => __('Test 4 : URL .md directe (HTTP)', 'rankit-agent-ready'),
+            'label' => __('Test 4: direct .md URL (HTTP)', 'rankit-agent-ready'),
             'url' => $md_url,
             'headers' => [],
             'expected_content_type' => 'text/markdown',
             'expected_status' => 200,
-            'tip_fail' => __('L\'URL .md ne répond pas en 200. Causes possibles : (1) une redirection (redirect_canonical d\'une autre extension), (2) votre .htaccess intercepte les .md AVANT WordPress, (3) les permaliens n\'ont pas été rafraîchis. Solution : Réglages → Permaliens → Enregistrer.', 'rankit-agent-ready'),
+            'tip_fail' => __('The .md URL does not answer with 200. Possible causes: (1) a redirect (redirect_canonical from another plugin), (2) your .htaccess intercepts .md URLs BEFORE WordPress, (3) permalinks have not been refreshed. Fix: Settings → Permalinks → Save.', 'rankit-agent-ready'),
         ],
     ];
 
@@ -13665,41 +13925,41 @@ function run_self_tests(): void
     <html <?php language_attributes(); ?>>
     <head>
         <meta charset="UTF-8">
-        <title><?php esc_html_e('Tests Rankit Agent Ready', 'rankit-agent-ready'); ?></title>
+        <title><?php esc_html_e('Rankit Agent Ready tests', 'rankit-agent-ready'); ?></title>
         <?php
         wp_register_style('rankagre-admin-tests', plugins_url('assets/css/admin-tests.css', RANKAGRE_PLUGIN_FILE), [], RANKAGRE_VERSION);
         wp_print_styles(['rankagre-admin-tests']);
         ?>
     </head>
     <body>
-        <h1><?php esc_html_e('Diagnostic Rankit Agent Ready', 'rankit-agent-ready'); ?></h1>
-        <p><?php esc_html_e('5 tests : 4 requêtes HTTP lancées depuis votre serveur vers lui-même pour vérifier la négociation de contenu, puis la présence du fichier .md sur le disque.', 'rankit-agent-ready'); ?></p>
+        <h1><?php esc_html_e('Rankit Agent Ready diagnostics', 'rankit-agent-ready'); ?></h1>
+        <p><?php esc_html_e('5 tests: 4 HTTP requests sent from your server to itself to check content negotiation, then a check that the .md file exists on disk.', 'rankit-agent-ready'); ?></p>
 
         <!-- Environnement -->
         <div class="env-info">
-            <h3><?php esc_html_e('Environnement détecté', 'rankit-agent-ready'); ?></h3>
+            <h3><?php esc_html_e('Detected environment', 'rankit-agent-ready'); ?></h3>
             <dl>
-                <dt><?php esc_html_e('URL du site', 'rankit-agent-ready'); ?></dt><dd><?php echo esc_html($home); ?></dd>
-                <dt><?php esc_html_e('URL de test', 'rankit-agent-ready'); ?></dt><dd><?php echo esc_html($test_url); ?></dd>
-                <dt><?php esc_html_e('URL .md attendue (test 4)', 'rankit-agent-ready'); ?></dt><dd><?php echo esc_html($md_url); ?></dd>
-                <dt><?php esc_html_e('Structure permaliens', 'rankit-agent-ready'); ?></dt><dd><code><?php echo esc_html(get_option('permalink_structure') ?: __('(plain, peut poser problème)', 'rankit-agent-ready')); ?></code></dd>
-                <dt><?php esc_html_e('Plugin actif', 'rankit-agent-ready'); ?></dt><dd>v<?php echo esc_html(RANKAGRE_VERSION); ?></dd>
-                <dt><?php esc_html_e('Diagnostic de la requête', 'rankit-agent-ready'); ?></dt><dd><a href="<?php echo esc_url(wp_nonce_url(home_url('/?rankagre_debug=1'), 'rankagre_debug')); ?>" target="_blank" rel="noopener"><?php esc_html_e('Ouvrir le diagnostic JSON (administrateurs uniquement)', 'rankit-agent-ready'); ?></a></dd>
+                <dt><?php esc_html_e('Site URL', 'rankit-agent-ready'); ?></dt><dd><?php echo esc_html($home); ?></dd>
+                <dt><?php esc_html_e('Test URL', 'rankit-agent-ready'); ?></dt><dd><?php echo esc_html($test_url); ?></dd>
+                <dt><?php esc_html_e('Expected .md URL (test 4)', 'rankit-agent-ready'); ?></dt><dd><?php echo esc_html($md_url); ?></dd>
+                <dt><?php esc_html_e('Permalink structure', 'rankit-agent-ready'); ?></dt><dd><code><?php echo esc_html(get_option('permalink_structure') ?: __('(plain, may cause problems)', 'rankit-agent-ready')); ?></code></dd>
+                <dt><?php esc_html_e('Active plugin', 'rankit-agent-ready'); ?></dt><dd>v<?php echo esc_html(RANKAGRE_VERSION); ?></dd>
+                <dt><?php esc_html_e('Request diagnostics', 'rankit-agent-ready'); ?></dt><dd><a href="<?php echo esc_url(wp_nonce_url(home_url('/?rankagre_debug=1'), 'rankagre_debug')); ?>" target="_blank" rel="noopener"><?php esc_html_e('Open the JSON diagnostics (administrators only)', 'rankit-agent-ready'); ?></a></dd>
                 <dt>PHP</dt><dd><?php echo esc_html(PHP_VERSION); ?></dd>
                 <dt>WordPress</dt><dd><?php echo esc_html(get_bloginfo('version')); ?></dd>
-                <dt><?php esc_html_e('Génération statique active', 'rankit-agent-ready'); ?></dt><dd><?php echo esc_html(get_plugin_setting('static_generation') ? __('Oui', 'rankit-agent-ready') : __('Non', 'rankit-agent-ready')); ?></dd>
-                <dt><?php esc_html_e('Détection User-Agent active', 'rankit-agent-ready'); ?></dt><dd><?php echo esc_html(get_plugin_setting('detect_by_user_agent') ? __('Oui', 'rankit-agent-ready') : __('Non', 'rankit-agent-ready')); ?></dd>
-                <dt><?php esc_html_e('Fichiers .md générés', 'rankit-agent-ready'); ?></dt><dd><?php echo absint(count_md_files()); ?></dd>
+                <dt><?php esc_html_e('Static generation enabled', 'rankit-agent-ready'); ?></dt><dd><?php echo esc_html(get_plugin_setting('static_generation') ? __('Yes', 'rankit-agent-ready') : __('No', 'rankit-agent-ready')); ?></dd>
+                <dt><?php esc_html_e('User-Agent detection enabled', 'rankit-agent-ready'); ?></dt><dd><?php echo esc_html(get_plugin_setting('detect_by_user_agent') ? __('Yes', 'rankit-agent-ready') : __('No', 'rankit-agent-ready')); ?></dd>
+                <dt><?php esc_html_e('.md files generated', 'rankit-agent-ready'); ?></dt><dd><?php echo absint(count_md_files()); ?></dd>
                 <?php if (!empty($latest)) :
                     $expected_md_path = static_md_path_for_post($latest[0]);
                     $md_exists = $expected_md_path && file_exists($expected_md_path);
                     ?>
-                <dt><?php esc_html_e('.md du dernier article', 'rankit-agent-ready'); ?></dt>
+                <dt><?php esc_html_e('.md of the latest post', 'rankit-agent-ready'); ?></dt>
                 <dd>
                     <?php if ($expected_md_path) : ?>
                         <code><?php echo esc_html(str_replace(wp_normalize_path(WP_CONTENT_DIR), '/wp-content', wp_normalize_path($expected_md_path))); ?></code>
                         <span style="color: <?php echo esc_attr($md_exists ? '#16a34a' : '#dc2626'); ?>; font-weight:600">
-                            <?php echo esc_html($md_exists ? __('✓ existe', 'rankit-agent-ready') : __('✗ MANQUANT (cliquez sur « Régénérer »)', 'rankit-agent-ready')); ?>
+                            <?php echo esc_html($md_exists ? __('✓ exists', 'rankit-agent-ready') : __('✗ MISSING (click "Regenerate")', 'rankit-agent-ready')); ?>
                         </span>
                     <?php endif; ?>
                 </dd>
@@ -13709,18 +13969,18 @@ function run_self_tests(): void
 
         <!-- Diagnostic serveur -->
         <div class="env-info">
-            <h3><?php esc_html_e('Diagnostic serveur', 'rankit-agent-ready'); ?></h3>
+            <h3><?php esc_html_e('Server diagnostics', 'rankit-agent-ready'); ?></h3>
             <dl>
                 <?php
-                $server_software = isset($_SERVER['SERVER_SOFTWARE']) ? sanitize_text_field(wp_unslash($_SERVER['SERVER_SOFTWARE'])) : __('(inconnu)', 'rankit-agent-ready');
+                $server_software = isset($_SERVER['SERVER_SOFTWARE']) ? sanitize_text_field(wp_unslash($_SERVER['SERVER_SOFTWARE'])) : __('(unknown)', 'rankit-agent-ready');
                 ?>
-                <dt><?php esc_html_e('Serveur HTTP', 'rankit-agent-ready'); ?></dt><dd><code><?php echo esc_html($server_software); ?></code></dd>
+                <dt><?php esc_html_e('HTTP server', 'rankit-agent-ready'); ?></dt><dd><code><?php echo esc_html($server_software); ?></code></dd>
 
                 <?php if (function_exists('apache_get_modules')) :
                     $modules = apache_get_modules();
                     $needed = ['mod_rewrite', 'mod_headers', 'mod_mime'];
                     ?>
-                <dt><?php esc_html_e('Modules Apache requis', 'rankit-agent-ready'); ?></dt>
+                <dt><?php esc_html_e('Required Apache modules', 'rankit-agent-ready'); ?></dt>
                 <dd>
                     <?php foreach ($needed as $mod) :
                         $present = in_array($mod, $modules, true);
@@ -13731,7 +13991,7 @@ function run_self_tests(): void
                     <?php endforeach; ?>
                 </dd>
                 <?php else : ?>
-                <dt><?php esc_html_e('Modules Apache', 'rankit-agent-ready'); ?></dt><dd><?php esc_html_e('(apache_get_modules indisponible, probablement nginx, LiteSpeed, ou PHP-FPM)', 'rankit-agent-ready'); ?></dd>
+                <dt><?php esc_html_e('Apache modules', 'rankit-agent-ready'); ?></dt><dd><?php esc_html_e('(apache_get_modules unavailable, probably nginx, LiteSpeed or PHP-FPM)', 'rankit-agent-ready'); ?></dd>
                 <?php endif; ?>
 
                 <?php
@@ -13744,10 +14004,10 @@ function run_self_tests(): void
                     if ($p['level'] === 'configurable') $has_configurable = true;
                 }
                 ?>
-                <dt><?php esc_html_e('Plugins de cache actifs', 'rankit-agent-ready'); ?></dt>
+                <dt><?php esc_html_e('Active cache plugins', 'rankit-agent-ready'); ?></dt>
                 <dd>
                     <?php if (empty($detected_caches)) : ?>
-                        <span style="color: #16a34a;">✓ <?php esc_html_e('Aucun plugin de cache détecté', 'rankit-agent-ready'); ?></span>
+                        <span style="color: #16a34a;">✓ <?php esc_html_e('No cache plugin detected', 'rankit-agent-ready'); ?></span>
                     <?php else : ?>
                         <?php foreach ($detected_caches as $p) :
                             $color = match($p['level']) {
@@ -13770,11 +14030,11 @@ function run_self_tests(): void
 
                         <?php if ($has_critical || $has_configurable) : ?>
                             <div style="font-size:12px;color:#1d2327;background:#fff8e1;border-left:3px solid #ca8a04;padding:10px 14px;margin-top:10px;border-radius:0 4px 4px 0">
-                                <?php echo wp_kses(__('<strong>Pourquoi c\'est important.</strong> Tous les plugins de cache HTML, par nature, servent une version pré-générée du contenu sans considérer le User-Agent ni le header Accept. C\'est ce qui cause typiquement l\'échec des tests 2 et 3 (ClaudeBot et Accept: text/markdown reçoivent du HTML mis en cache).', 'rankit-agent-ready'), ['code' => [], 'strong' => [], 'br' => []]); ?>
+                                <?php echo wp_kses(__('<strong>Why it matters.</strong> HTML cache plugins, by nature, serve a pre-generated version of the content without looking at the User-Agent or the Accept header. This is what typically makes tests 2 and 3 fail (ClaudeBot and Accept: text/markdown receive cached HTML).', 'rankit-agent-ready'), ['code' => [], 'strong' => [], 'br' => []]); ?>
                                 <br><br>
-                                <?php echo wp_kses(__('<strong>Solution.</strong> Exclure les User-Agents IA (GPTBot, ClaudeBot, PerplexityBot, etc.) de la liste des User-Agents mis en cache, pour que ces requêtes traversent le cache et soient traitées par PHP.', 'rankit-agent-ready'), ['code' => [], 'strong' => [], 'br' => []]); ?>
+                                <?php echo wp_kses(__('<strong>Solution.</strong> Exclude AI User-Agents (GPTBot, ClaudeBot, PerplexityBot, etc.) from caching, so these requests go through the cache and are handled by PHP.', 'rankit-agent-ready'), ['code' => [], 'strong' => [], 'br' => []]); ?>
                                 <br><br>
-                                <?php echo wp_kses(__('<strong>Note rassurante.</strong> Même si les tests 2 et 3 échouent à cause d\'un cache, l\'URL <code>.md</code> directe (test 4) fonctionne car c\'est une URL différente, non mise en cache. Les crawlers IA la trouvent grâce à la balise <code>&lt;link rel="alternate"&gt;</code> placée dans le <code>&lt;head&gt;</code>.', 'rankit-agent-ready'), ['code' => [], 'strong' => [], 'br' => []]); ?>
+                                <?php echo wp_kses(__('<strong>Good to know.</strong> Even if tests 2 and 3 fail because of a cache, the direct <code>.md</code> URL (test 4) works, because it is a different, uncached URL. AI crawlers find it through the <code>&lt;link rel="alternate"&gt;</code> tag placed in the <code>&lt;head&gt;</code>.', 'rankit-agent-ready'), ['code' => [], 'strong' => [], 'br' => []]); ?>
                             </div>
 
                             <?php
@@ -13791,7 +14051,7 @@ function run_self_tests(): void
                                         <li><strong><?php echo esc_html($p['name']); ?></strong> : <?php echo esc_html($p['manual_note']); ?></li>
                                     <?php endforeach; ?>
                                 </ul>
-                                <p style="margin:8px 0 4px;font-size:12px"><strong><?php esc_html_e('User-Agents IA à exclure du cache (un par ligne) :', 'rankit-agent-ready'); ?></strong></p>
+                                <p style="margin:8px 0 4px;font-size:12px"><strong><?php esc_html_e('AI User-Agents to exclude from the cache (one per line):', 'rankit-agent-ready'); ?></strong></p>
                                 <textarea readonly rows="6" class="large-text code" data-rankagre-select><?php echo esc_textarea(implode("\n", ai_user_agents())); ?></textarea>
                             <?php endif; ?>
 
@@ -13808,42 +14068,42 @@ function run_self_tests(): void
                             ?>
 
                             <div style="margin-top:14px;border-top:1px solid #ddd;padding-top:14px">
-                                <strong style="font-size:13px"><?php esc_html_e('Règles .htaccess Apache (recommandé)', 'rankit-agent-ready'); ?></strong>
+                                <strong style="font-size:13px"><?php esc_html_e('Apache .htaccess rules (recommended)', 'rankit-agent-ready'); ?></strong>
                                 <p style="font-size:12px;color:#646970;margin:6px 0 8px">
                                     <?php if ($is_litespeed_server) : ?>
-                                        <strong style="color:#dc2626"><?php esc_html_e('Serveur LiteSpeed détecté.', 'rankit-agent-ready'); ?></strong>
-                                        <?php esc_html_e('LSCache (le cache niveau serveur de LiteSpeed) s\'exécute AVANT PHP, donc les exclusions WP Fastest Cache et LiteSpeed Cache plugin ne suffisent pas. Une directive .htaccess est nécessaire pour que LSCache ignore les requêtes des bots IA.', 'rankit-agent-ready'); ?>
+                                        <strong style="color:#dc2626"><?php esc_html_e('LiteSpeed server detected.', 'rankit-agent-ready'); ?></strong>
+                                        <?php esc_html_e('LSCache (LiteSpeed\'s server-level cache) runs BEFORE PHP, so the WP Fastest Cache and LiteSpeed Cache plugin exclusions are not enough. An .htaccess directive is required for LSCache to ignore AI bot requests.', 'rankit-agent-ready'); ?>
                                     <?php elseif ($has_critical) : ?>
-                                        <?php esc_html_e('Si la configuration du plugin de cache ne suffit pas (cas typique : cache niveau serveur), un bloc .htaccess force tous les caches à ignorer les bots IA.', 'rankit-agent-ready'); ?>
+                                        <?php esc_html_e('If the cache plugin configuration is not enough (typical case: server-level cache), an .htaccess block forces all caches to ignore AI bots.', 'rankit-agent-ready'); ?>
                                     <?php else : ?>
-                                        <?php esc_html_e('Le bloc .htaccess injecte les MIME types pour les .md, les headers HTTP de protection (X-Robots-Tag, Content-Disposition), les Link headers RFC 8288, et les exclusions de cache pour les bots IA. Recommandé même sans plugin de cache, car il garantit que tous les headers sont émis au niveau Apache (donc présents même quand un .md statique est servi sans passer par PHP).', 'rankit-agent-ready'); ?>
+                                        <?php esc_html_e('The .htaccess block injects MIME types for .md files, protective HTTP headers (X-Robots-Tag, Content-Disposition), RFC 8288 Link headers, and cache exclusions for AI bots. Recommended even without a cache plugin, as it ensures all headers are sent at the Apache level (so they are present even when a static .md file is served without going through PHP).', 'rankit-agent-ready'); ?>
                                     <?php endif; ?>
                                 </p>
 
                                 <?php if (!$htaccess_writable) : ?>
                                     <div style="background:#fef2f2;border-left:3px solid #dc2626;padding:8px 12px;font-size:12px">
-                                        <?php esc_html_e('Le fichier .htaccess racine n\'est pas accessible en écriture. Demandez à votre hébergeur de modifier les permissions, ou ajoutez le bloc manuellement (voir documentation).', 'rankit-agent-ready'); ?>
+                                        <?php esc_html_e('The root .htaccess file is not writable. Ask your host to change the permissions, or add the block manually (see documentation).', 'rankit-agent-ready'); ?>
                                     </div>
                                 <?php else : ?>
                                     <p style="margin:8px 0">
                                         <?php if ($htaccess_has_block) : ?>
-                                            <span style="color:#16a34a;font-size:12px;font-weight:600">✓ <?php esc_html_e('Bloc .htaccess actif', 'rankit-agent-ready'); ?></span><br>
-                                            <a href="<?php echo esc_url(wp_nonce_url(admin_url('admin.php?page=rankit-agent-ready&action=rankagre_inject_htaccess'), 'rankagre_inject_htaccess')); ?>" class="button"><?php esc_html_e('Mettre à jour les règles .htaccess', 'rankit-agent-ready'); ?></a>
+                                            <span style="color:#16a34a;font-size:12px;font-weight:600">✓ <?php esc_html_e('.htaccess block active', 'rankit-agent-ready'); ?></span><br>
+                                            <a href="<?php echo esc_url(wp_nonce_url(admin_url('admin.php?page=rankit-agent-ready&action=rankagre_inject_htaccess'), 'rankagre_inject_htaccess')); ?>" class="button"><?php esc_html_e('Update .htaccess rules', 'rankit-agent-ready'); ?></a>
                                         <?php else : ?>
                                             <a href="<?php echo esc_url(wp_nonce_url(admin_url('admin.php?page=rankit-agent-ready&action=rankagre_inject_htaccess'), 'rankagre_inject_htaccess')); ?>" class="button button-primary">
-                                                <?php esc_html_e('Injecter les règles .htaccess', 'rankit-agent-ready'); ?>
+                                                <?php esc_html_e('Inject .htaccess rules', 'rankit-agent-ready'); ?>
                                             </a>
                                         <?php endif; ?>
                                     </p>
                                     <?php if ($htaccess_has_block) : ?>
                                         <p class="rankagre-destructive-link-wrap" style="text-align:left;margin-top:6px">
                                             <button type="button" class="rankagre-link-destructive" data-rankagre-show="rankagre-modal-remove-htaccess">
-                                                <?php esc_html_e('Retirer le bloc .htaccess', 'rankit-agent-ready'); ?>
+                                                <?php esc_html_e('Remove the .htaccess block', 'rankit-agent-ready'); ?>
                                             </button>
                                         </p>
                                     <?php endif; ?>
                                     <p style="font-size:11px;color:#646970;margin:6px 0 0">
-                                        <?php esc_html_e('Le bloc est ajouté entre des marqueurs # BEGIN / # END pour pouvoir être retiré proprement. Aucune modification permanente du .htaccess.', 'rankit-agent-ready'); ?>
+                                        <?php esc_html_e('The block is added between # BEGIN / # END markers so it can be removed cleanly. No permanent change to .htaccess.', 'rankit-agent-ready'); ?>
                                     </p>
                                 <?php endif; ?>
                             </div>
@@ -13860,16 +14120,16 @@ function run_self_tests(): void
                     && function_exists('\\RankitAgentReady\\rankagre_htaccess_has_main_block')
                     && \RankitAgentReady\rankagre_htaccess_has_main_block($htaccess_block_content_2);
                 ?>
-                <dt><?php esc_html_e('Bloc .htaccess Rankit Agent Ready', 'rankit-agent-ready'); ?></dt>
+                <dt><?php esc_html_e('Rankit Agent Ready .htaccess block', 'rankit-agent-ready'); ?></dt>
                 <dd>
                     <?php if (!$htaccess_writable_2) : ?>
-                        <span style="color:#dc2626">⚠ <?php esc_html_e('Fichier .htaccess non accessible en écriture', 'rankit-agent-ready'); ?></span>
+                        <span style="color:#dc2626">⚠ <?php esc_html_e('.htaccess file not writable', 'rankit-agent-ready'); ?></span>
                     <?php elseif ($htaccess_has_block_2) : ?>
-                        <span style="color:#16a34a">✓ <?php esc_html_e('Bloc actif', 'rankit-agent-ready'); ?></span>
-                        <span style="font-size:12px;color:#646970"> · <?php esc_html_e('Gérer dans l\'onglet Cache & Statique', 'rankit-agent-ready'); ?></span>
+                        <span style="color:#16a34a">✓ <?php esc_html_e('Block active', 'rankit-agent-ready'); ?></span>
+                        <span style="font-size:12px;color:#646970"> · <?php esc_html_e('Manage in the Cache & Static tab', 'rankit-agent-ready'); ?></span>
                     <?php else : ?>
-                        <span style="color:#646970">○ <?php esc_html_e('Non injecté', 'rankit-agent-ready'); ?></span>
-                        <span style="font-size:12px;color:#646970"> · <?php esc_html_e('À injecter dans l\'onglet Cache & Statique', 'rankit-agent-ready'); ?></span>
+                        <span style="color:#646970">○ <?php esc_html_e('Not injected', 'rankit-agent-ready'); ?></span>
+                        <span style="font-size:12px;color:#646970"> · <?php esc_html_e('To be injected in the Cache & Static tab', 'rankit-agent-ready'); ?></span>
                     <?php endif; ?>
                 </dd>
 
@@ -13877,12 +14137,12 @@ function run_self_tests(): void
                 // Détection Cloudflare via headers ou DNS
                 $is_cloudflare = !empty($_SERVER['HTTP_CF_RAY']) || !empty($_SERVER['HTTP_CF_CONNECTING_IP']);
                 ?>
-                <dt><?php esc_html_e('Cloudflare devant le site', 'rankit-agent-ready'); ?></dt>
+                <dt><?php esc_html_e('Cloudflare in front of the site', 'rankit-agent-ready'); ?></dt>
                 <dd>
                     <?php if ($is_cloudflare) : ?>
-                        <span style="color: #ca8a04;">⚠ <?php esc_html_e('Détecté, vérifiez que les Cache Rules ne masquent pas la négociation Accept', 'rankit-agent-ready'); ?></span>
+                        <span style="color: #ca8a04;">⚠ <?php esc_html_e('Detected: check that Cache Rules do not hide Accept negotiation', 'rankit-agent-ready'); ?></span>
                     <?php else : ?>
-                        <span style="color: #16a34a;">✓ <?php esc_html_e('Non détecté (sur cette requête admin)', 'rankit-agent-ready'); ?></span>
+                        <span style="color: #16a34a;">✓ <?php esc_html_e('Not detected (on this admin request)', 'rankit-agent-ready'); ?></span>
                     <?php endif; ?>
                 </dd>
 
@@ -13892,13 +14152,13 @@ function run_self_tests(): void
                 $htaccess_exists = file_exists($htaccess_path);
                 $htaccess_writable = $htaccess_exists && fs_is_writable($htaccess_path);
                 ?>
-                <dt><?php esc_html_e('.htaccess racine', 'rankit-agent-ready'); ?></dt>
+                <dt><?php esc_html_e('Root .htaccess', 'rankit-agent-ready'); ?></dt>
                 <dd>
                     <?php if ($htaccess_exists) : ?>
-                        <span style="color: #16a34a;">✓ <?php esc_html_e('Présent', 'rankit-agent-ready'); ?></span>
-                        <?php if ($htaccess_writable) : ?><span style="color: #16a34a;"> · <?php esc_html_e('accessible en écriture', 'rankit-agent-ready'); ?></span><?php else : ?><span style="color: #ca8a04;"> · <?php esc_html_e('lecture seule (normal sur certains hébergeurs)', 'rankit-agent-ready'); ?></span><?php endif; ?>
+                        <span style="color: #16a34a;">✓ <?php esc_html_e('Present', 'rankit-agent-ready'); ?></span>
+                        <?php if ($htaccess_writable) : ?><span style="color: #16a34a;"> · <?php esc_html_e('writable', 'rankit-agent-ready'); ?></span><?php else : ?><span style="color: #ca8a04;"> · <?php esc_html_e('read-only (normal on some hosts)', 'rankit-agent-ready'); ?></span><?php endif; ?>
                     <?php else : ?>
-                        <span style="color: #ca8a04;"><?php esc_html_e('Absent (probablement nginx ou hébergement managé sans .htaccess)', 'rankit-agent-ready'); ?></span>
+                        <span style="color: #ca8a04;"><?php esc_html_e('Missing (probably nginx or managed hosting without .htaccess)', 'rankit-agent-ready'); ?></span>
                     <?php endif; ?>
                 </dd>
             </dl>
@@ -13965,20 +14225,20 @@ function run_self_tests(): void
                         $disk_test_preview = $content ?: '';
                         $disk_test_message = sprintf(
                             /* translators: %s: file size in bytes */
-                            __('Fichier présent et lisible (%s octets).', 'rankit-agent-ready'),
+                            __('File present and readable (%s bytes).', 'rankit-agent-ready'),
                             number_format($disk_test_size)
                         );
                     } else {
-                        $disk_test_message = sprintf(/* translators: %d: file size in bytes */ __('Fichier présent mais suspect (taille = %d octets, probablement vide ou corrompu). Régénérez les .md (onglet Cache & Statique) pour le recréer.', 'rankit-agent-ready'), (int) $disk_test_size);
+                        $disk_test_message = sprintf(/* translators: %d: file size in bytes */ __('File present but suspicious (size = %d bytes, probably empty or corrupted). Regenerate the .md files (Cache & Static tab) to recreate it.', 'rankit-agent-ready'), (int) $disk_test_size);
                     }
                 } else {
-                    $disk_test_message = __('Fichier .md MANQUANT à l\'emplacement attendu. La génération statique n\'a pas écrit le fichier. Causes possibles : (1) génération désactivée dans les réglages, (2) permissions insuffisantes sur le dossier, (3) le bouton « Régénérer » n\'a jamais été cliqué.', 'rankit-agent-ready');
+                    $disk_test_message = __('.md file MISSING at the expected location. Static generation did not write the file. Possible causes: (1) generation disabled in the settings, (2) insufficient permissions on the folder, (3) the "Regenerate" button was never clicked.', 'rankit-agent-ready');
                 }
             } else {
-                $disk_test_message = __('Impossible de calculer le chemin disque attendu (post sans permalink valide).', 'rankit-agent-ready');
+                $disk_test_message = __('Cannot compute the expected disk path (post without a valid permalink).', 'rankit-agent-ready');
             }
         } else {
-            $disk_test_message = __('Aucun article publié pour tester.', 'rankit-agent-ready');
+            $disk_test_message = __('No published post to test.', 'rankit-agent-ready');
         }
 
         if ($disk_test_passed) $passed++;
@@ -13989,22 +14249,22 @@ function run_self_tests(): void
         ?>
 
         <div class="summary <?php echo esc_attr($summary_class); ?>">
-            <strong><?php echo esc_html(sprintf(/* translators: 1: number of passed tests, 2: total number of tests */ __('Résultat : %1$d / %2$d tests réussis', 'rankit-agent-ready'), (int) $passed, (int) $total)); ?></strong>
+            <strong><?php echo esc_html(sprintf(/* translators: 1: number of passed tests, 2: total number of tests */ __('Result: %1$d / %2$d tests passed', 'rankit-agent-ready'), (int) $passed, (int) $total)); ?></strong>
             <?php
             // Test 4 (URL .md HTTP) est l'index 3 dans $results
             $test4_passed = isset($results[3]) && $results[3]['passed_test'];
             $test1_passed = isset($results[0]) && $results[0]['passed_test'];
             ?>
             <?php if ($passed === $total) : ?>
-                <p style="margin: 8px 0 0"><?php esc_html_e('Votre installation est correctement configurée. Les crawlers IA reçoivent bien le Markdown.', 'rankit-agent-ready'); ?></p>
+                <p style="margin: 8px 0 0"><?php esc_html_e('Your installation is correctly configured. AI crawlers receive Markdown.', 'rankit-agent-ready'); ?></p>
             <?php elseif ($test4_passed && $test1_passed) : ?>
                 <p style="margin: 8px 0 0">
-                    <?php echo wp_kses(__('<strong>Bonne nouvelle :</strong> les tests les plus importants (1 et 4) passent. Votre site sert correctement le HTML aux humains et le Markdown via les URL <code>.md</code>. Les tests 2 et 3 échouent probablement à cause d\'un plugin de cache qui sert la version HTML statique avant que Rankit Agent Ready ne puisse intervenir. Ce n\'est pas bloquant : la balise <code>&lt;link rel="alternate" type="text/markdown"&gt;</code> du <code>&lt;head&gt;</code> indique aux crawlers IA l\'URL <code>.md</code> à utiliser.', 'rankit-agent-ready'), ['code' => [], 'strong' => [], 'br' => []]); ?>
+                    <?php echo wp_kses(__('<strong>Good news:</strong> the most important tests (1 and 4) pass. Your site correctly serves HTML to humans and Markdown through <code>.md</code> URLs. Tests 2 and 3 probably fail because a cache plugin serves the static HTML version before Rankit Agent Ready can step in. This is not blocking: the <code>&lt;link rel="alternate" type="text/markdown"&gt;</code> tag in the <code>&lt;head&gt;</code> tells AI crawlers which <code>.md</code> URL to use.', 'rankit-agent-ready'), ['code' => [], 'strong' => [], 'br' => []]); ?>
                 </p>
             <?php elseif ($passed === 0) : ?>
-                <p style="margin: 8px 0 0"><?php esc_html_e('Aucun test ne passe. Le plugin ne sert pas le Markdown du tout. Vérifiez les conseils sous chaque test ci-dessous.', 'rankit-agent-ready'); ?></p>
+                <p style="margin: 8px 0 0"><?php esc_html_e('No test passes. The plugin is not serving Markdown at all. Check the tips under each test below.', 'rankit-agent-ready'); ?></p>
             <?php else : ?>
-                <p style="margin: 8px 0 0"><?php esc_html_e('Configuration partielle. Suivez les conseils sous les tests en échec ci-dessous.', 'rankit-agent-ready'); ?></p>
+                <p style="margin: 8px 0 0"><?php esc_html_e('Partial configuration. Follow the tips under the failed tests below.', 'rankit-agent-ready'); ?></p>
             <?php endif; ?>
         </div>
 
@@ -14018,40 +14278,40 @@ function run_self_tests(): void
             <div class="test <?php echo esc_attr($class); ?>">
                 <h3><?php echo esc_html($t['label']); ?> <span class="badge <?php echo esc_attr($class); ?>"><?php echo esc_html($badge); ?></span></h3>
 
-                <div class="meta"><strong><?php esc_html_e('URL :', 'rankit-agent-ready'); ?></strong> <code><?php echo esc_html($t['url']); ?></code></div>
+                <div class="meta"><strong><?php esc_html_e('URL:', 'rankit-agent-ready'); ?></strong> <code><?php echo esc_html($t['url']); ?></code></div>
 
                 <?php if (!empty($t['headers'])) : ?>
-                <div class="meta"><strong><?php esc_html_e('Headers envoyés :', 'rankit-agent-ready'); ?></strong>
+                <div class="meta"><strong><?php esc_html_e('Headers sent:', 'rankit-agent-ready'); ?></strong>
                     <?php foreach ($t['headers'] as $k => $v) : ?>
                         <code><?php echo esc_html($k . ': ' . $v); ?></code>
                     <?php endforeach; ?>
                 </div>
                 <?php endif; ?>
 
-                <div class="meta"><strong><?php esc_html_e('Attendu :', 'rankit-agent-ready'); ?></strong> <code>HTTP <?php echo esc_attr((int) ($t['expected_status'] ?? 200)); ?> · Content-Type: <?php echo esc_html($t['expected_content_type']); ?></code></div>
+                <div class="meta"><strong><?php esc_html_e('Expected:', 'rankit-agent-ready'); ?></strong> <code>HTTP <?php echo esc_attr((int) ($t['expected_status'] ?? 200)); ?> · Content-Type: <?php echo esc_html($t['expected_content_type']); ?></code></div>
 
-                <div class="meta"><strong><?php esc_html_e('Obtenu :', 'rankit-agent-ready'); ?></strong>
+                <div class="meta"><strong><?php esc_html_e('Received:', 'rankit-agent-ready'); ?></strong>
                     <?php if ($r['is_error']) : ?>
-                        <code><?php esc_html_e('ERREUR :', 'rankit-agent-ready'); ?> <?php echo esc_html($r['response']->get_error_message()); ?></code>
+                        <code><?php esc_html_e('ERROR:', 'rankit-agent-ready'); ?> <?php echo esc_html($r['response']->get_error_message()); ?></code>
                     <?php else : ?>
-                        <code>HTTP <?php echo esc_attr((int) $r['status']); ?> · Content-Type: <?php echo esc_html($r['content_type'] ?: __('(absent)', 'rankit-agent-ready')); ?></code>
+                        <code>HTTP <?php echo esc_attr((int) $r['status']); ?> · Content-Type: <?php echo esc_html($r['content_type'] ?: __('(missing)', 'rankit-agent-ready')); ?></code>
                     <?php endif; ?>
                 </div>
 
                 <?php if (!$passed_test && !empty($t['tip_fail'])) : ?>
-                    <div class="tip"><strong><?php esc_html_e('Astuce :', 'rankit-agent-ready'); ?></strong> <?php echo esc_html($t['tip_fail']); ?></div>
+                    <div class="tip"><strong><?php esc_html_e('Tip:', 'rankit-agent-ready'); ?></strong> <?php echo esc_html($t['tip_fail']); ?></div>
                 <?php endif; ?>
 
                 <?php if (!$r['is_error']) : ?>
                 <details>
-                    <summary><?php esc_html_e('Voir tous les headers de réponse + début du body', 'rankit-agent-ready'); ?></summary>
+                    <summary><?php esc_html_e('Show all response headers + start of the body', 'rankit-agent-ready'); ?></summary>
                     <pre><?php
                         echo esc_html("HTTP/{$r['status']}\n");
                         foreach ($r['headers_response'] as $k => $v) {
                             if (is_array($v)) $v = implode(', ', $v);
                             echo esc_html($k . ': ' . $v) . "\n";
                         }
-                        echo "\n--- " . esc_html__('DÉBUT DU BODY (300 premiers caractères)', 'rankit-agent-ready') . " ---\n";
+                        echo "\n--- " . esc_html__('START OF BODY (first 300 characters)', 'rankit-agent-ready') . " ---\n";
                         echo esc_html($r['body_preview']);
                     ?></pre>
                 </details>
@@ -14061,27 +14321,27 @@ function run_self_tests(): void
 
         <!-- Test 5 : vérification disque du .md jumeau -->
         <div class="test <?php echo esc_attr($disk_test_passed ? 'pass' : 'fail'); ?>">
-            <h3><?php esc_html_e('Test 5 : Fichier .md présent sur le disque', 'rankit-agent-ready'); ?> <span class="badge <?php echo esc_attr($disk_test_passed ? 'pass' : 'fail'); ?>"><?php echo esc_attr($disk_test_passed ? 'PASS' : 'FAIL'); ?></span></h3>
+            <h3><?php esc_html_e('Test 5: .md file present on disk', 'rankit-agent-ready'); ?> <span class="badge <?php echo esc_attr($disk_test_passed ? 'pass' : 'fail'); ?>"><?php echo esc_attr($disk_test_passed ? 'PASS' : 'FAIL'); ?></span></h3>
 
             <?php if ($disk_test_path) : ?>
-            <div class="meta"><strong><?php esc_html_e('Chemin attendu :', 'rankit-agent-ready'); ?></strong> <code><?php echo esc_html($disk_test_path); ?></code></div>
+            <div class="meta"><strong><?php esc_html_e('Expected path:', 'rankit-agent-ready'); ?></strong> <code><?php echo esc_html($disk_test_path); ?></code></div>
             <?php endif; ?>
 
-            <div class="meta"><strong><?php esc_html_e('Résultat :', 'rankit-agent-ready'); ?></strong> <?php echo esc_html($disk_test_message); ?></div>
+            <div class="meta"><strong><?php esc_html_e('Result:', 'rankit-agent-ready'); ?></strong> <?php echo esc_html($disk_test_message); ?></div>
 
             <?php if ($disk_test_passed && $disk_test_preview) : ?>
             <details>
-                <summary><?php esc_html_e('Voir les 250 premiers caractères du fichier .md', 'rankit-agent-ready'); ?></summary>
+                <summary><?php esc_html_e('Show the first 250 characters of the .md file', 'rankit-agent-ready'); ?></summary>
                 <pre><?php echo esc_html($disk_test_preview); ?></pre>
             </details>
             <?php endif; ?>
 
             <?php if (!$disk_test_passed) : ?>
-                <div class="tip"><strong><?php esc_html_e('Astuce :', 'rankit-agent-ready'); ?></strong> <?php esc_html_e('Ce test vérifie directement le fichier sur le disque (sans passer par HTTP). Si le test 4 échoue MAIS que ce test 5 passe, le fichier existe mais Apache/nginx ne le sert pas correctement (routage serveur ou .htaccess). Si ce test 5 échoue, la génération statique n\'a pas eu lieu : régénérez les .md dans l\'onglet Cache & Statique.', 'rankit-agent-ready'); ?></div>
+                <div class="tip"><strong><?php esc_html_e('Tip:', 'rankit-agent-ready'); ?></strong> <?php esc_html_e('This test checks the file directly on disk (without HTTP). If test 4 fails BUT this test 5 passes, the file exists but Apache/nginx does not serve it correctly (server routing or .htaccess). If this test 5 fails, static generation did not run: regenerate the .md files in the Cache & Static tab.', 'rankit-agent-ready'); ?></div>
             <?php endif; ?>
         </div>
 
-        <a class="back" href="<?php echo esc_url(admin_url('admin.php?page=rankit-agent-ready')); ?>">← <?php esc_html_e('Retour aux réglages', 'rankit-agent-ready'); ?></a>
+        <a class="back" href="<?php echo esc_url(admin_url('admin.php?page=rankit-agent-ready')); ?>">← <?php esc_html_e('Back to settings', 'rankit-agent-ready'); ?></a>
     </body>
     </html>
     <?php

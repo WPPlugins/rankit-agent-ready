@@ -220,7 +220,7 @@ function render_post_meta_box(\WP_Post $post): void
         <a href="<?php echo esc_url(defined('RANKAGRE_DONATE_URL') ? RANKAGRE_DONATE_URL : 'https://wp-agent-ready.com/donate'); ?>"
            target="_blank" rel="noopener"
            style="color:#1d4ed8;text-decoration:underline;text-underline-offset:2px">
-            <?php esc_html_e('Soutenir ce projet open source', 'rankit-agent-ready'); ?>
+            <?php esc_html_e('Support this open source project', 'rankit-agent-ready'); ?>
         </a>
         →
     </p>
@@ -229,21 +229,21 @@ function render_post_meta_box(\WP_Post $post): void
         <label class="rankagre-mb-checkbox">
             <input type="checkbox" name="rankagre_exclude" value="1" <?php checked($exclude, true); ?>>
             <span>
-                <strong><?php esc_html_e('Exclure cet article', 'rankit-agent-ready'); ?></strong>
-                <p class="rankagre-mb-help"><?php esc_html_e('Si coché, aucun fichier .md ne sera généré et les bots IA recevront du HTML comme un visiteur humain.', 'rankit-agent-ready'); ?></p>
+                <strong><?php esc_html_e('Exclude this post', 'rankit-agent-ready'); ?></strong>
+                <p class="rankagre-mb-help"><?php esc_html_e('If checked, no .md file will be generated and AI bots will receive HTML, just like a human visitor.', 'rankit-agent-ready'); ?></p>
             </span>
         </label>
     </div>
 
     <div class="rankagre-mb-section">
-        <label class="rankagre-mb-label" for="rankagre_custom_md"><?php esc_html_e('Markdown personnalisé', 'rankit-agent-ready'); ?></label>
-        <p class="rankagre-mb-help"><?php esc_html_e('Optionnel. Si rempli, ce contenu remplace la conversion automatique. Utile pour les articles complexes ou pour fournir un résumé optimisé pour les IA.', 'rankit-agent-ready'); ?></p>
-        <textarea name="rankagre_custom_md" id="rankagre_custom_md" rows="6" placeholder="# Mon article&#10;&#10;Résumé optimisé pour les IA..."><?php echo esc_textarea($custom_md); ?></textarea>
+        <label class="rankagre-mb-label" for="rankagre_custom_md"><?php esc_html_e('Custom Markdown', 'rankit-agent-ready'); ?></label>
+        <p class="rankagre-mb-help"><?php esc_html_e('Optional. If filled in, this content replaces the automatic conversion. Useful for complex posts or to provide an AI-optimized summary.', 'rankit-agent-ready'); ?></p>
+        <textarea name="rankagre_custom_md" id="rankagre_custom_md" rows="6" placeholder="<?php echo esc_attr__('# My post', 'rankit-agent-ready'); ?>&#10;&#10;<?php echo esc_attr__('AI-optimized summary...', 'rankit-agent-ready'); ?>"><?php echo esc_textarea($custom_md); ?></textarea>
     </div>
 
     <div class="rankagre-mb-section">
-        <label class="rankagre-mb-label"><?php esc_html_e('Bots à exclure spécifiquement', 'rankit-agent-ready'); ?></label>
-        <p class="rankagre-mb-help"><?php esc_html_e('Ces bots recevront du HTML pour cet article uniquement. Les autres bots IA continueront de recevoir du Markdown.', 'rankit-agent-ready'); ?></p>
+        <label class="rankagre-mb-label"><?php esc_html_e('Bots to exclude specifically', 'rankit-agent-ready'); ?></label>
+        <p class="rankagre-mb-help"><?php esc_html_e('These bots will receive HTML for this post only. Other AI bots will keep receiving Markdown.', 'rankit-agent-ready'); ?></p>
         <div class="rankagre-mb-bots-list">
             <?php foreach ($available_bots as $bot) :
                 $bot_id = 'rankagre_excluded_bot_' . sanitize_title($bot);
@@ -259,35 +259,35 @@ function render_post_meta_box(\WP_Post $post): void
 
     <?php // v1.0.0-rc1 : section widget "Résumer avec une IA" ?>
     <div class="rankagre-mb-section">
-        <label class="rankagre-mb-label"><?php esc_html_e('Widget « Résumer avec une IA »', 'rankit-agent-ready'); ?></label>
-        <p class="rankagre-mb-help"><?php esc_html_e('Réglages spécifiques à cet article. Ces options surchargent les réglages globaux du plugin.', 'rankit-agent-ready'); ?></p>
+        <label class="rankagre-mb-label"><?php esc_html_e('“Summarize with AI” widget', 'rankit-agent-ready'); ?></label>
+        <p class="rankagre-mb-help"><?php esc_html_e('Settings specific to this post. These options override the plugin\'s global settings.', 'rankit-agent-ready'); ?></p>
 
         <label class="rankagre-mb-checkbox" style="margin-bottom:10px">
             <input type="checkbox" name="rankagre_exclude_summarize" value="1" <?php checked($exclude_summarize, true); ?>>
-            <span><?php esc_html_e('Masquer le widget sur cet article', 'rankit-agent-ready'); ?></span>
+            <span><?php esc_html_e('Hide the widget on this post', 'rankit-agent-ready'); ?></span>
         </label>
 
         <label class="rankagre-mb-checkbox" style="margin-bottom:10px">
             <input type="checkbox" name="rankagre_hide_google_source" value="1" <?php checked($hide_google_source, true); ?>>
-            <span><?php esc_html_e('Masquer le bouton « Sources préférées Google »', 'rankit-agent-ready'); ?></span>
+            <span><?php esc_html_e('Hide the “Google preferred sources” button', 'rankit-agent-ready'); ?></span>
         </label>
 
-        <label class="rankagre-mb-label" for="rankagre_custom_summarize_label" style="margin-top:8px"><?php esc_html_e('Phrase d\'introduction personnalisée', 'rankit-agent-ready'); ?></label>
-        <p class="rankagre-mb-help"><?php esc_html_e('Optionnel. Si rempli, remplace « Résumer cet article avec : ». Exemple : « Résumer ce contenu avec : »', 'rankit-agent-ready'); ?></p>
+        <label class="rankagre-mb-label" for="rankagre_custom_summarize_label" style="margin-top:8px"><?php esc_html_e('Custom introductory sentence', 'rankit-agent-ready'); ?></label>
+        <p class="rankagre-mb-help"><?php esc_html_e('Optional. If filled in, replaces “Summarize this post with:”. Example: “Summarize this content with:”', 'rankit-agent-ready'); ?></p>
         <input type="text"
                name="rankagre_custom_summarize_label"
                id="rankagre_custom_summarize_label"
                value="<?php echo esc_attr($custom_summarize_label); ?>"
                maxlength="200"
                style="width:100%;font-size:11px;padding:4px 6px"
-               placeholder="<?php esc_attr_e('Laissez vide pour utiliser le réglage global', 'rankit-agent-ready'); ?>">
+               placeholder="<?php esc_attr_e('Leave empty to use the global setting', 'rankit-agent-ready'); ?>">
     </div>
 
     <?php if ($md_url) : ?>
         <div class="rankagre-mb-section">
             <a href="<?php echo esc_url($md_url); ?>" target="_blank" rel="noopener" class="rankagre-mb-md-link">
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
-                <?php esc_html_e('Voir le .md de cet article', 'rankit-agent-ready'); ?>
+                <?php esc_html_e('View this post\'s .md', 'rankit-agent-ready'); ?>
             </a>
             <?php
             // v0.6.7 : bouton "Voir en mode Reader" conditionnel
@@ -299,7 +299,7 @@ function render_post_meta_box(\WP_Post $post): void
                 <br>
                 <a href="<?php echo esc_url($reader_url); ?>" target="_blank" rel="noopener" class="rankagre-mb-md-link">
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>
-                    <?php esc_html_e('Voir en mode Reader', 'rankit-agent-ready'); ?>
+                    <?php esc_html_e('View in Reader mode', 'rankit-agent-ready'); ?>
                 </a>
             <?php endif; ?>
         </div>

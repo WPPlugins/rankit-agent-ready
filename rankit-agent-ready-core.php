@@ -8,7 +8,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('RANKAGRE_VERSION', '1.0.1');
+define('RANKAGRE_VERSION', '1.1.0');
 
 /**
  * URL de don / sponsoring pour soutenir le développement du plugin (v0.7.9).
@@ -259,6 +259,12 @@ if (file_exists(__DIR__ . '/class-security-plugins.php')) {
    invalidé automatiquement à chaque publication. Désactivé par défaut. */
 if (file_exists(__DIR__ . '/class-okf-publish.php')) {
     require_once __DIR__ . '/class-okf-publish.php';
+}
+
+/* 1.1.0 : recherche pour les agents IA (/.well-known/search), compatible
+   avec la convention « Search for Agents ». Désactivée par défaut. */
+if (file_exists(__DIR__ . '/class-agent-search.php')) {
+    require_once __DIR__ . '/class-agent-search.php';
 }
 
 /* v1.0.0-rc34 — Préférences d'usage IA : signal partagé __usage_ai-training
@@ -746,7 +752,7 @@ function ai_category_display(string $category): array
 {
     $map = [
         'training' => [
-            'label' => __('Entraînement', 'rankit-agent-ready'),
+            'label' => __('Training', 'rankit-agent-ready'),
             'color' => '#dc2626', // rouge
             'emoji' => '🔴',
         ],
@@ -756,23 +762,23 @@ function ai_category_display(string $category): array
             'emoji' => '🟣',
         ],
         'user-request' => [
-            'label' => __('Requête utilisateur', 'rankit-agent-ready'),
+            'label' => __('User query', 'rankit-agent-ready'),
             'color' => '#d97706', // orange
             'emoji' => '🟠',
         ],
         'search' => [
-            'label' => __('Recherche', 'rankit-agent-ready'),
+            'label' => __('Search', 'rankit-agent-ready'),
             'color' => '#0369a1', // bleu
             'emoji' => '🔵',
         ],
         'hybrid' => [
-            'label' => __('Hybride', 'rankit-agent-ready'),
+            'label' => __('Hybrid', 'rankit-agent-ready'),
             'color' => '#ea580c', // orange foncé
             'emoji' => '🟧',
         ],
     ];
     return $map[$category] ?? [
-        'label' => __('Inconnu', 'rankit-agent-ready'),
+        'label' => __('Unknown', 'rankit-agent-ready'),
         'color' => '#6b7280',
         'emoji' => '⚫',
     ];
@@ -1143,82 +1149,82 @@ function rankagre_i18n_bot_text(string $text): string
     static $map = null;
     if ($map === null) {
         $map = [
-            'Crawler officiel OpenAI pour entraîner les modèles GPT' => __('Crawler officiel OpenAI pour entraîner les modèles GPT', 'rankit-agent-ready'),
-            'Crawler Anthropic pour entraîner les modèles Claude' => __('Crawler Anthropic pour entraîner les modèles Claude', 'rankit-agent-ready'),
-            'User-Agent legacy Anthropic (pré-ClaudeBot)' => __('User-Agent legacy Anthropic (pré-ClaudeBot)', 'rankit-agent-ready'),
-            'Crawler Meta pour entraîner les modèles Llama' => __('Crawler Meta pour entraîner les modèles Llama', 'rankit-agent-ready'),
-            'Fetcher Meta associé à Meta-ExternalAgent' => __('Fetcher Meta associé à Meta-ExternalAgent', 'rankit-agent-ready'),
-            'Crawler ByteDance/TikTok pour entraîner Doubao/Cici' => __('Crawler ByteDance/TikTok pour entraîner Doubao/Cici', 'rankit-agent-ready'),
-            'Crawler DeepSeek pour entraîner les modèles DeepSeek' => __('Crawler DeepSeek pour entraîner les modèles DeepSeek', 'rankit-agent-ready'),
-            'Extension Apple Intelligence pour Apple Foundation Models' => __('Extension Apple Intelligence pour Apple Foundation Models', 'rankit-agent-ready'),
-            'Crawler Cohere pour entraîner les modèles Command' => __('Crawler Cohere pour entraîner les modèles Command', 'rankit-agent-ready'),
-            'Common Crawl, alimente indirectement GPT, Claude, Mistral, Llama' => __('Common Crawl, alimente indirectement GPT, Claude, Mistral, Llama', 'rankit-agent-ready'),
-            'Extension Gemini : entraînement (distinct du SEO Googlebot)' => __('Extension Gemini : entraînement (distinct du SEO Googlebot)', 'rankit-agent-ready'),
-            'Webz.io (anciennement omgili), agrégateur de datasets' => __('Webz.io (anciennement omgili), agrégateur de datasets', 'rankit-agent-ready'),
-            'Crawler Amazon pour Alexa+ et Amazon Q' => __('Crawler Amazon pour Alexa+ et Amazon Q', 'rankit-agent-ready'),
-            'Crawler ChatGPT Search (RAG, pas d\'entraînement)' => __('Crawler ChatGPT Search (RAG, pas d\'entraînement)', 'rankit-agent-ready'),
-            'Crawler de recherche Claude (RAG)' => __('Crawler de recherche Claude (RAG)', 'rankit-agent-ready'),
-            'Crawler Perplexity pour la recherche en temps réel' => __('Crawler Perplexity pour la recherche en temps réel', 'rankit-agent-ready'),
-            'Crawler DuckAssist (DuckDuckGo) pour réponses IA' => __('Crawler DuckAssist (DuckDuckGo) pour réponses IA', 'rankit-agent-ready'),
-            'Crawler You.com pour la recherche assistée par IA' => __('Crawler You.com pour la recherche assistée par IA', 'rankit-agent-ready'),
-            'Accès à la demande explicite d\'un utilisateur ChatGPT' => __('Accès à la demande explicite d\'un utilisateur ChatGPT', 'rankit-agent-ready'),
-            'Accès à la demande explicite d\'un utilisateur Claude' => __('Accès à la demande explicite d\'un utilisateur Claude', 'rankit-agent-ready'),
-            'Accès à la demande explicite d\'un utilisateur Perplexity' => __('Accès à la demande explicite d\'un utilisateur Perplexity', 'rankit-agent-ready'),
-            'Accès à la demande explicite d\'un utilisateur Le Chat' => __('Accès à la demande explicite d\'un utilisateur Le Chat', 'rankit-agent-ready'),
-            'Accès à la demande explicite d\'un utilisateur Gemini' => __('Accès à la demande explicite d\'un utilisateur Gemini', 'rankit-agent-ready'),
-            'Agent Google pour requêtes utilisateur (NotebookLM, Project Mariner)' => __('Agent Google pour requêtes utilisateur (NotebookLM, Project Mariner)', 'rankit-agent-ready'),
-            'Crawler NotebookLM, accès aux sources ajoutées par l\'utilisateur' => __('Crawler NotebookLM, accès aux sources ajoutées par l\'utilisateur', 'rankit-agent-ready'),
-            'User-Agent legacy Claude pour navigation web utilisateur' => __('User-Agent legacy Claude pour navigation web utilisateur', 'rankit-agent-ready'),
-            'Crawler Google Search (SEO classique, ne jamais bloquer)' => __('Crawler Google Search (SEO classique, ne jamais bloquer)', 'rankit-agent-ready'),
-            'Crawler Bing Search (SEO classique, ne jamais bloquer)' => __('Crawler Bing Search (SEO classique, ne jamais bloquer)', 'rankit-agent-ready'),
-            'Crawler xAI/Grok, training et recherche live mêlés' => __('Crawler xAI/Grok, training et recherche live mêlés', 'rankit-agent-ready'),
-            'Diffbot Knowledge Graph, datasets B2B et inférence' => __('Diffbot Knowledge Graph, datasets B2B et inférence', 'rankit-agent-ready'),
-            'Crawler du moteur de recherche européen Ibou (Babbar), index web indépendant servant aussi de socle aux LLMs' => __('Crawler du moteur de recherche européen Ibou (Babbar), index web indépendant servant aussi de socle aux LLMs', 'rankit-agent-ready'),
-            'Crawler Facebook pour previews et signalement IA' => __('Crawler Facebook pour previews et signalement IA', 'rankit-agent-ready'),
-            'Crawler LinkedIn pour previews et alimentation Microsoft AI' => __('Crawler LinkedIn pour previews et alimentation Microsoft AI', 'rankit-agent-ready'),
-            'Analyse de backlinks et audit SEO commercial' => __('Analyse de backlinks et audit SEO commercial', 'rankit-agent-ready'),
-            'Outil SEO commercial : monitoring positions et concurrence' => __('Outil SEO commercial : monitoring positions et concurrence', 'rankit-agent-ready'),
-            'Site Audit de Semrush (vérifie les problèmes techniques)' => __('Site Audit de Semrush (vérifie les problèmes techniques)', 'rankit-agent-ready'),
-            'Audit technique Semrush (variante)' => __('Audit technique Semrush (variante)', 'rankit-agent-ready'),
-            'Crawler Majestic SEO pour analyse de backlinks' => __('Crawler Majestic SEO pour analyse de backlinks', 'rankit-agent-ready'),
-            'Crawler Moz pour Link Explorer et autres outils' => __('Crawler Moz pour Link Explorer et autres outils', 'rankit-agent-ready'),
-            'Crawler Moz pour Site Crawl (audit de site)' => __('Crawler Moz pour Site Crawl (audit de site)', 'rankit-agent-ready'),
-            'Crawler WebMeUp Backlink Tool' => __('Crawler WebMeUp Backlink Tool', 'rankit-agent-ready'),
-            'API SEO commerciale (utilisée par de nombreux outils tiers)' => __('API SEO commerciale (utilisée par de nombreux outils tiers)', 'rankit-agent-ready'),
-            'Outil SEO commercial (analyse concurrentielle)' => __('Outil SEO commercial (analyse concurrentielle)', 'rankit-agent-ready'),
-            'Outil SEO commercial allemand (Visibility Index)' => __('Outil SEO commercial allemand (Visibility Index)', 'rankit-agent-ready'),
-            'Analyse de backlinks (russe, faible volume)' => __('Analyse de backlinks (russe, faible volume)', 'rankit-agent-ready'),
-            'Outil SEO desktop : seulement si quelqu\'un crawle votre site avec Screaming Frog' => __('Outil SEO desktop : seulement si quelqu\'un crawle votre site avec Screaming Frog', 'rankit-agent-ready'),
-            'Crawler Huawei pour le moteur de recherche Petal Search' => __('Crawler Huawei pour le moteur de recherche Petal Search', 'rankit-agent-ready'),
-            'Moteur de recherche chinois (faible visibilité hors Chine)' => __('Moteur de recherche chinois (faible visibilité hors Chine)', 'rankit-agent-ready'),
-            'Moteur de recherche chinois 360 (Qihoo)' => __('Moteur de recherche chinois 360 (Qihoo)', 'rankit-agent-ready'),
-            'Crawler chinois utilisé pour scraping commercial' => __('Crawler chinois utilisé pour scraping commercial', 'rankit-agent-ready'),
-            'Scrape les contenus pour alimenter sa base de traduction' => __('Scrape les contenus pour alimenter sa base de traduction', 'rankit-agent-ready'),
-            'Scrape pour alimenter base de données B2B (prospection)' => __('Scrape pour alimenter base de données B2B (prospection)', 'rankit-agent-ready'),
-            'Scrapy Cloud, scraping commercial à la demande' => __('Scrapy Cloud, scraping commercial à la demande', 'rankit-agent-ready'),
-            'Pattern générique de scraping non identifié' => __('Pattern générique de scraping non identifié', 'rankit-agent-ready'),
-            'Moteur de recherche tchèque (utile uniquement si trafic tchèque)' => __('Moteur de recherche tchèque (utile uniquement si trafic tchèque)', 'rankit-agent-ready'),
-            'Search engine majeur' => __('Search engine majeur', 'rankit-agent-ready'),
-            'Bloquer = mort SEO Google' => __('Bloquer = mort SEO Google', 'rankit-agent-ready'),
-            'Bloquer = pas d\'images dans Google Images' => __('Bloquer = pas d\'images dans Google Images', 'rankit-agent-ready'),
-            'Bloquer = pas d\'apparition dans Google News' => __('Bloquer = pas d\'apparition dans Google News', 'rankit-agent-ready'),
-            'Bloquer = pas d\'apparition dans Google Vidéos' => __('Bloquer = pas d\'apparition dans Google Vidéos', 'rankit-agent-ready'),
-            'Bloquer = mort SEO Bing/Microsoft (et donc Copilot search)' => __('Bloquer = mort SEO Bing/Microsoft (et donc Copilot search)', 'rankit-agent-ready'),
-            'Aperçus pour résultats Bing' => __('Aperçus pour résultats Bing', 'rankit-agent-ready'),
-            'Search engine respectueux de la vie privée' => __('Search engine respectueux de la vie privée', 'rankit-agent-ready'),
-            'Bloquer = mort visibilité DuckDuckGo' => __('Bloquer = mort visibilité DuckDuckGo', 'rankit-agent-ready'),
-            'Search engine Yahoo' => __('Search engine Yahoo', 'rankit-agent-ready'),
-            'Bloquer = mort SEO Yahoo (toujours utilisé dans certains pays)' => __('Bloquer = mort SEO Yahoo (toujours utilisé dans certains pays)', 'rankit-agent-ready'),
-            'Search engine russe majeur' => __('Search engine russe majeur', 'rankit-agent-ready'),
-            'Bloquer = mort SEO en Russie et CEI' => __('Bloquer = mort SEO en Russie et CEI', 'rankit-agent-ready'),
-            'Search engine chinois majeur' => __('Search engine chinois majeur', 'rankit-agent-ready'),
-            'Bloquer = mort SEO en Chine' => __('Bloquer = mort SEO en Chine', 'rankit-agent-ready'),
-            'Indexation Apple (Spotlight, Siri)' => __('Indexation Apple (Spotlight, Siri)', 'rankit-agent-ready'),
-            'Distinct d\'Applebot-Extended (IA), à ne pas confondre' => __('Distinct d\'Applebot-Extended (IA), à ne pas confondre', 'rankit-agent-ready'),
-            'Alimente Mistral Le Chat, Perplexity, Claude (fallback)' => __('Alimente Mistral Le Chat, Perplexity, Claude (fallback)', 'rankit-agent-ready'),
-            'Bloquer = perdre la visibilité dans 3+ LLMs simultanément' => __('Bloquer = perdre la visibilité dans 3+ LLMs simultanément', 'rankit-agent-ready'),
-            'Moteur indépendant utilisé par certains agents IA' => __('Moteur indépendant utilisé par certains agents IA', 'rankit-agent-ready'),
-            'Faible volume mais visibilité IA marginale' => __('Faible volume mais visibilité IA marginale', 'rankit-agent-ready'),
+            'Crawler officiel OpenAI pour entraîner les modèles GPT' => __('Official OpenAI crawler for training GPT models', 'rankit-agent-ready'),
+            'Crawler Anthropic pour entraîner les modèles Claude' => __('Anthropic crawler for training Claude models', 'rankit-agent-ready'),
+            'User-Agent legacy Anthropic (pré-ClaudeBot)' => __('Legacy Anthropic User-Agent (pre-ClaudeBot)', 'rankit-agent-ready'),
+            'Crawler Meta pour entraîner les modèles Llama' => __('Meta crawler for training Llama models', 'rankit-agent-ready'),
+            'Fetcher Meta associé à Meta-ExternalAgent' => __('Meta fetcher associated with Meta-ExternalAgent', 'rankit-agent-ready'),
+            'Crawler ByteDance/TikTok pour entraîner Doubao/Cici' => __('ByteDance/TikTok crawler for training Doubao/Cici', 'rankit-agent-ready'),
+            'Crawler DeepSeek pour entraîner les modèles DeepSeek' => __('DeepSeek crawler for training DeepSeek models', 'rankit-agent-ready'),
+            'Extension Apple Intelligence pour Apple Foundation Models' => __('Apple Intelligence extension for Apple Foundation Models', 'rankit-agent-ready'),
+            'Crawler Cohere pour entraîner les modèles Command' => __('Cohere crawler for training Command models', 'rankit-agent-ready'),
+            'Common Crawl, alimente indirectement GPT, Claude, Mistral, Llama' => __('Common Crawl, indirectly feeds GPT, Claude, Mistral, Llama', 'rankit-agent-ready'),
+            'Extension Gemini : entraînement (distinct du SEO Googlebot)' => __('Gemini extension: training (separate from Googlebot SEO)', 'rankit-agent-ready'),
+            'Webz.io (anciennement omgili), agrégateur de datasets' => __('Webz.io (formerly omgili), dataset aggregator', 'rankit-agent-ready'),
+            'Crawler Amazon pour Alexa+ et Amazon Q' => __('Amazon crawler for Alexa+ and Amazon Q', 'rankit-agent-ready'),
+            'Crawler ChatGPT Search (RAG, pas d\'entraînement)' => __('ChatGPT Search crawler (RAG, no training)', 'rankit-agent-ready'),
+            'Crawler de recherche Claude (RAG)' => __('Claude search crawler (RAG)', 'rankit-agent-ready'),
+            'Crawler Perplexity pour la recherche en temps réel' => __('Perplexity crawler for real-time search', 'rankit-agent-ready'),
+            'Crawler DuckAssist (DuckDuckGo) pour réponses IA' => __('DuckAssist (DuckDuckGo) crawler for AI answers', 'rankit-agent-ready'),
+            'Crawler You.com pour la recherche assistée par IA' => __('You.com crawler for AI-assisted search', 'rankit-agent-ready'),
+            'Accès à la demande explicite d\'un utilisateur ChatGPT' => __('Access on explicit request from a ChatGPT user', 'rankit-agent-ready'),
+            'Accès à la demande explicite d\'un utilisateur Claude' => __('Access on explicit request from a Claude user', 'rankit-agent-ready'),
+            'Accès à la demande explicite d\'un utilisateur Perplexity' => __('Access on explicit request from a Perplexity user', 'rankit-agent-ready'),
+            'Accès à la demande explicite d\'un utilisateur Le Chat' => __('Access on explicit request from a Le Chat user', 'rankit-agent-ready'),
+            'Accès à la demande explicite d\'un utilisateur Gemini' => __('Access on explicit request from a Gemini user', 'rankit-agent-ready'),
+            'Agent Google pour requêtes utilisateur (NotebookLM, Project Mariner)' => __('Google agent for user requests (NotebookLM, Project Mariner)', 'rankit-agent-ready'),
+            'Crawler NotebookLM, accès aux sources ajoutées par l\'utilisateur' => __('NotebookLM crawler, accesses sources added by the user', 'rankit-agent-ready'),
+            'User-Agent legacy Claude pour navigation web utilisateur' => __('Legacy Claude User-Agent for user web browsing', 'rankit-agent-ready'),
+            'Crawler Google Search (SEO classique, ne jamais bloquer)' => __('Google Search crawler (classic SEO, never block)', 'rankit-agent-ready'),
+            'Crawler Bing Search (SEO classique, ne jamais bloquer)' => __('Bing Search crawler (classic SEO, never block)', 'rankit-agent-ready'),
+            'Crawler xAI/Grok, training et recherche live mêlés' => __('xAI/Grok crawler, mixing training and live search', 'rankit-agent-ready'),
+            'Diffbot Knowledge Graph, datasets B2B et inférence' => __('Diffbot Knowledge Graph, B2B datasets and inference', 'rankit-agent-ready'),
+            'Crawler du moteur de recherche européen Ibou (Babbar), index web indépendant servant aussi de socle aux LLMs' => __('Crawler for Ibou (Babbar), the European search engine: an independent web index that also serves as a foundation for LLMs', 'rankit-agent-ready'),
+            'Crawler Facebook pour previews et signalement IA' => __('Facebook crawler for link previews and AI reporting', 'rankit-agent-ready'),
+            'Crawler LinkedIn pour previews et alimentation Microsoft AI' => __('LinkedIn crawler for link previews and feeding Microsoft AI', 'rankit-agent-ready'),
+            'Analyse de backlinks et audit SEO commercial' => __('Backlink analysis and commercial SEO auditing', 'rankit-agent-ready'),
+            'Outil SEO commercial : monitoring positions et concurrence' => __('Commercial SEO tool: rank and competitor monitoring', 'rankit-agent-ready'),
+            'Site Audit de Semrush (vérifie les problèmes techniques)' => __('Semrush Site Audit (checks technical issues)', 'rankit-agent-ready'),
+            'Audit technique Semrush (variante)' => __('Semrush technical audit (variant)', 'rankit-agent-ready'),
+            'Crawler Majestic SEO pour analyse de backlinks' => __('Majestic SEO crawler for backlink analysis', 'rankit-agent-ready'),
+            'Crawler Moz pour Link Explorer et autres outils' => __('Moz crawler for Link Explorer and other tools', 'rankit-agent-ready'),
+            'Crawler Moz pour Site Crawl (audit de site)' => __('Moz crawler for Site Crawl (site audit)', 'rankit-agent-ready'),
+            'Crawler WebMeUp Backlink Tool' => __('WebMeUp Backlink Tool crawler', 'rankit-agent-ready'),
+            'API SEO commerciale (utilisée par de nombreux outils tiers)' => __('Commercial SEO API (used by many third-party tools)', 'rankit-agent-ready'),
+            'Outil SEO commercial (analyse concurrentielle)' => __('Commercial SEO tool (competitive analysis)', 'rankit-agent-ready'),
+            'Outil SEO commercial allemand (Visibility Index)' => __('German commercial SEO tool (Visibility Index)', 'rankit-agent-ready'),
+            'Analyse de backlinks (russe, faible volume)' => __('Backlink analysis (Russian, low volume)', 'rankit-agent-ready'),
+            'Outil SEO desktop : seulement si quelqu\'un crawle votre site avec Screaming Frog' => __('Desktop SEO tool: only if someone crawls your site with Screaming Frog', 'rankit-agent-ready'),
+            'Crawler Huawei pour le moteur de recherche Petal Search' => __('Huawei crawler for the Petal Search engine', 'rankit-agent-ready'),
+            'Moteur de recherche chinois (faible visibilité hors Chine)' => __('Chinese search engine (low visibility outside China)', 'rankit-agent-ready'),
+            'Moteur de recherche chinois 360 (Qihoo)' => __('Chinese search engine 360 (Qihoo)', 'rankit-agent-ready'),
+            'Crawler chinois utilisé pour scraping commercial' => __('Chinese crawler used for commercial scraping', 'rankit-agent-ready'),
+            'Scrape les contenus pour alimenter sa base de traduction' => __('Scrapes content to feed its translation database', 'rankit-agent-ready'),
+            'Scrape pour alimenter base de données B2B (prospection)' => __('Scrapes to feed a B2B database (prospecting)', 'rankit-agent-ready'),
+            'Scrapy Cloud, scraping commercial à la demande' => __('Scrapy Cloud, on-demand commercial scraping', 'rankit-agent-ready'),
+            'Pattern générique de scraping non identifié' => __('Generic pattern for unidentified scraping', 'rankit-agent-ready'),
+            'Moteur de recherche tchèque (utile uniquement si trafic tchèque)' => __('Czech search engine (useful only if you get Czech traffic)', 'rankit-agent-ready'),
+            'Search engine majeur' => __('Major search engine', 'rankit-agent-ready'),
+            'Bloquer = mort SEO Google' => __('Blocking = kills your Google SEO', 'rankit-agent-ready'),
+            'Bloquer = pas d\'images dans Google Images' => __('Blocking = no images in Google Images', 'rankit-agent-ready'),
+            'Bloquer = pas d\'apparition dans Google News' => __('Blocking = no presence in Google News', 'rankit-agent-ready'),
+            'Bloquer = pas d\'apparition dans Google Vidéos' => __('Blocking = no presence in Google Videos', 'rankit-agent-ready'),
+            'Bloquer = mort SEO Bing/Microsoft (et donc Copilot search)' => __('Blocking = kills your Bing/Microsoft SEO (and Copilot search with it)', 'rankit-agent-ready'),
+            'Aperçus pour résultats Bing' => __('Previews for Bing results', 'rankit-agent-ready'),
+            'Search engine respectueux de la vie privée' => __('Privacy-respecting search engine', 'rankit-agent-ready'),
+            'Bloquer = mort visibilité DuckDuckGo' => __('Blocking = no DuckDuckGo visibility', 'rankit-agent-ready'),
+            'Search engine Yahoo' => __('Yahoo search engine', 'rankit-agent-ready'),
+            'Bloquer = mort SEO Yahoo (toujours utilisé dans certains pays)' => __('Blocking = kills your Yahoo SEO (still used in some countries)', 'rankit-agent-ready'),
+            'Search engine russe majeur' => __('Major Russian search engine', 'rankit-agent-ready'),
+            'Bloquer = mort SEO en Russie et CEI' => __('Blocking = kills your SEO in Russia and the CIS', 'rankit-agent-ready'),
+            'Search engine chinois majeur' => __('Major Chinese search engine', 'rankit-agent-ready'),
+            'Bloquer = mort SEO en Chine' => __('Blocking = kills your SEO in China', 'rankit-agent-ready'),
+            'Indexation Apple (Spotlight, Siri)' => __('Apple indexing (Spotlight, Siri)', 'rankit-agent-ready'),
+            'Distinct d\'Applebot-Extended (IA), à ne pas confondre' => __('Separate from Applebot-Extended (AI), not to be confused', 'rankit-agent-ready'),
+            'Alimente Mistral Le Chat, Perplexity, Claude (fallback)' => __('Feeds Mistral Le Chat, Perplexity, Claude (fallback)', 'rankit-agent-ready'),
+            'Bloquer = perdre la visibilité dans 3+ LLMs simultanément' => __('Blocking = losing visibility in 3+ LLMs at once', 'rankit-agent-ready'),
+            'Moteur indépendant utilisé par certains agents IA' => __('Independent engine used by some AI agents', 'rankit-agent-ready'),
+            'Faible volume mais visibilité IA marginale' => __('Low volume, but marginal AI visibility', 'rankit-agent-ready'),
         ];
     }
     return $map[$text] ?? $text;
@@ -2139,7 +2145,7 @@ add_action('wp_head', function () {
 add_filter('rankagre_markdown_output', function ($md, $post) {
     $settings = get_plugin_settings();
     if (empty($settings['credit_md_footer'])) return $md;
-    return rtrim($md, "\n") . "\n\n---\n\n*" . esc_md(__('Servi par Rankit Agent Ready', 'rankit-agent-ready')) . "* (https://wp-agent-ready.com)\n";
+    return rtrim($md, "\n") . "\n\n---\n\n*" . esc_md(__('Served by Rankit Agent Ready', 'rankit-agent-ready')) . "* (https://wp-agent-ready.com)\n";
 }, 10, 2);
 
 /**
@@ -2356,13 +2362,13 @@ function serve_reader_shell(string $md_url, string $canonical_url, string $fallb
     $version    = RANKAGRE_VERSION;
     $site_name  = wp_strip_all_tags(get_bloginfo('name'));
     $site_url   = home_url('/');
-    $home_label = __('Voir la version complète', 'rankit-agent-ready');
-    $loading    = __('Chargement…', 'rankit-agent-ready');
-    $error_msg  = __('Impossible de charger le contenu.', 'rankit-agent-ready');
-    $by_label   = __('Par', 'rankit-agent-ready');
-    $on_label   = __('le', 'rankit-agent-ready');
-    $credit     = __('Lecture allégée propulsée par Rankit Agent Ready', 'rankit-agent-ready');
-    $noscript   = __('JavaScript est requis pour afficher le mode Reader. Vous pouvez aussi consulter directement la version Markdown brute :', 'rankit-agent-ready');
+    $home_label = __('View the full version', 'rankit-agent-ready');
+    $loading    = __('Loading…', 'rankit-agent-ready');
+    $error_msg  = __('Unable to load content.', 'rankit-agent-ready');
+    $by_label   = __('By', 'rankit-agent-ready');
+    $on_label   = __('on', 'rankit-agent-ready');
+    $credit     = __('Lightweight reading powered by Rankit Agent Ready', 'rankit-agent-ready');
+    $noscript   = __('JavaScript is required to display Reader mode. You can also view the raw Markdown version directly:', 'rankit-agent-ready');
 
     // Headers : HTML, cache 1h, robots noindex (la version canonique reste le HTML)
     header('Content-Type: text/html; charset=' . get_option('blog_charset'));
@@ -2768,6 +2774,10 @@ function build_homepage_markdown(bool $allow_static = true): string
     $homepage_locale    = short_code_to_locale($homepage_lang_code);
     $md .= 'lang: ' . yaml_quote($homepage_locale) . "\n";
     $md .= 'type: ' . yaml_quote('homepage') . "\n";
+    // 1.1.0 : bloc « agent: » (point de recherche), présent seulement si la recherche pour les agents est activée.
+    if (function_exists(__NAMESPACE__ . '\\rankagre_agent_search_front_matter')) {
+        $md .= rankagre_agent_search_front_matter();
+    }
     $md .= "---\n\n";
 
     $md .= '# ' . esc_md($site_name) . "\n\n";
@@ -2778,7 +2788,7 @@ function build_homepage_markdown(bool $allow_static = true): string
     // Section "À propos" personnalisable via filtre (utile pour positionnement)
     $about = apply_filters('rankagre_homepage_about', '', $description);
     if ($about !== '') {
-        $md .= '## ' . esc_md(__('À propos', 'rankit-agent-ready')) . "\n\n" . $about . "\n\n";
+        $md .= '## ' . esc_md(__('About', 'rankit-agent-ready')) . "\n\n" . $about . "\n\n";
     }
 
     // Articles récents avec extraits
@@ -2844,8 +2854,8 @@ function build_homepage_markdown(bool $allow_static = true): string
     }
 
     // Liens utiles pour les agents IA
-    $md .= '## ' . esc_md(__('Ressources pour agents', 'rankit-agent-ready')) . "\n\n";
-    $md .= '- [' . esc_md(__('Liste complète des articles (feed Markdown)', 'rankit-agent-ready')) . '](' . get_feed_link('markdown') . ")\n";
+    $md .= '## ' . esc_md(__('Resources for agents', 'rankit-agent-ready')) . "\n\n";
+    $md .= '- [' . esc_md(__('Full list of posts (Markdown feed)', 'rankit-agent-ready')) . '](' . get_feed_link('markdown') . ")\n";
     $md .= '- [Index llms.txt](' . home_url('/llms.txt') . ")\n";
     $md .= '- [Sitemap XML](' . home_url('/sitemap.xml') . ")\n";
 
@@ -3078,7 +3088,7 @@ function output_markdown_feed(): void
             $rankagre_out .= escape_markdown_text($excerpt) . "\n\n";
         }
 
-        $rankagre_out .= '*[' . esc_md(__('Lire la version complète', 'rankit-agent-ready')) . '](' . md_url((string) get_permalink($post)) . ')*' . "\n\n";
+        $rankagre_out .= '*[' . esc_md(__('Read the full version', 'rankit-agent-ready')) . '](' . md_url((string) get_permalink($post)) . ')*' . "\n\n";
         $rankagre_out .= "---\n\n";
     }
 
@@ -3451,7 +3461,7 @@ function detect_llms_txt_owner(): array
             return [
                 'owner'       => 'yoast',
                 'label'       => 'Yoast SEO',
-                'where'       => __('Yoast SEO → Réglages → Fonctionnalités du site → llms.txt', 'rankit-agent-ready'),
+                'where'       => __('Yoast SEO → Settings → Site features → llms.txt', 'rankit-agent-ready'),
                 'regenerates' => $yoast_on,
             ];
         }
@@ -3459,7 +3469,7 @@ function detect_llms_txt_owner(): array
             return [
                 'owner'       => 'rankmath',
                 'label'       => 'Rank Math',
-                'where'       => __('Rank Math → Tableau de bord → Modules → LLMS Txt', 'rankit-agent-ready'),
+                'where'       => __('Rank Math → Dashboard → Modules → LLMS Txt', 'rankit-agent-ready'),
                 'regenerates' => $rankmath_on,
             ];
         }
@@ -3467,13 +3477,13 @@ function detect_llms_txt_owner(): array
             return [
                 'owner'       => 'aioseo',
                 'label'       => 'All in One SEO',
-                'where'       => __('All in One SEO → Réglages généraux → llms.txt', 'rankit-agent-ready'),
+                'where'       => __('All in One SEO → General Settings → llms.txt', 'rankit-agent-ready'),
                 'regenerates' => true,
             ];
         }
         return [
             'owner'       => 'other',
-            'label'       => __('un fichier llms.txt placé à la racine du site', 'rankit-agent-ready'),
+            'label'       => __('an llms.txt file placed at the site root', 'rankit-agent-ready'),
             'where'       => '',
             'regenerates' => false,
         ];
@@ -3483,7 +3493,7 @@ function detect_llms_txt_owner(): array
         return [
             'owner'       => 'rankmath',
             'label'       => 'Rank Math',
-            'where'       => __('Rank Math → Tableau de bord → Modules → LLMS Txt', 'rankit-agent-ready'),
+            'where'       => __('Rank Math → Dashboard → Modules → LLMS Txt', 'rankit-agent-ready'),
             'regenerates' => true,
         ];
     }
@@ -3542,6 +3552,11 @@ function output_llms_txt(): void
             . esc_md(__('full published content as an Open Knowledge Format bundle (always up to date)', 'rankit-agent-ready')) . "\n";
         $rankagre_out .= '- [' . esc_md(__('OKF discovery map', 'rankit-agent-ready')) . '](' . esc_url($okf_base . '/llms.txt') . '): '
             . esc_md(__('structure of the OKF bundle', 'rankit-agent-ready')) . "\n\n";
+    }
+
+    // 1.1.0 : annonce du point de recherche pour les agents, s'il est activé.
+    if (function_exists(__NAMESPACE__ . '\\rankagre_agent_search_llms_section')) {
+        $rankagre_out .= rankagre_agent_search_llms_section();
     }
 
     // Section principale : derniers articles
@@ -3628,7 +3643,7 @@ function output_llms_txt(): void
     // Section "Optional" : feed et sitemap
     $rankagre_out .= "## Optional\n\n";
     if (apply_filters('rankagre_markdown_feed_enabled', true)) {
-        $rankagre_out .= '- [' . esc_md(__('Feed Markdown des derniers articles', 'rankit-agent-ready')) . '](' . get_feed_link('markdown') . ")\n";
+        $rankagre_out .= '- [' . esc_md(__('Markdown feed of the latest posts', 'rankit-agent-ready')) . '](' . get_feed_link('markdown') . ")\n";
 
         // v0.6.4 / v0.9.101 : annonce feed.md statique (URL pure-Apache servable
         // sans PHP) UNIQUEMENT si le fichier statique existe sur disque, pour éviter
@@ -3639,11 +3654,11 @@ function output_llms_txt(): void
         ) {
             $static_url_root = static_root_url();
             if ($static_url_root !== null) {
-                $rankagre_out .= '- [Feed Markdown statique (servi directement par Apache, plus rapide)](' . $static_url_root . "feed.md)\n";
+                $rankagre_out .= '- [Static Markdown feed (served directly by the web server, faster)](' . $static_url_root . "feed.md)\n";
             }
         }
     }
-    $rankagre_out .= '- [Feed RSS standard](' . get_feed_link() . ")\n";
+    $rankagre_out .= '- [Standard RSS feed](' . get_feed_link() . ")\n";
     $rankagre_out .= '- [Sitemap XML](' . home_url('/sitemap.xml') . ")\n";
 
     /* v0.9.900 : annonce des nouveaux endpoints index dédiés aux LLMs.
@@ -3652,12 +3667,12 @@ function output_llms_txt(): void
     if (apply_filters('rankagre_llms_full_txt_announce_in_llms_txt', true)
         && apply_filters('rankagre_llms_full_txt_enabled', (bool) get_plugin_setting('llms_full_txt_enabled', 1))
     ) {
-        $rankagre_out .= '- [Index complet en Markdown (llms-full.txt)](' . home_url('/llms-full.txt') . ') — ' . esc_md(__('tout le contenu du site en un fichier', 'rankit-agent-ready')) . "\n";
+        $rankagre_out .= '- [Index complet en Markdown (llms-full.txt)](' . home_url('/llms-full.txt') . ') — ' . esc_md(__('all site content in a single file', 'rankit-agent-ready')) . "\n";
     }
     if (apply_filters('rankagre_sitemap_md_announce_in_llms_txt', true)
         && apply_filters('rankagre_sitemap_md_enabled', (bool) get_plugin_setting('sitemap_md_enabled', 1))
     ) {
-        $rankagre_out .= '- [' . esc_md(__('Sitemap dédié aux .md', 'rankit-agent-ready')) . '](' . home_url('/sitemap-md.xml') . ') — ' . esc_md(__('liste structurée des URLs Markdown', 'rankit-agent-ready')) . "\n";
+        $rankagre_out .= '- [' . esc_md(__('Sitemap of the .md files', 'rankit-agent-ready')) . '](' . home_url('/sitemap-md.xml') . ') — ' . esc_md(__('structured list of Markdown URLs', 'rankit-agent-ready')) . "\n";
     }
 
     $output = $rankagre_out;
@@ -3780,7 +3795,7 @@ function build_llms_full_txt_content(bool $force_refresh = false): string
 
     $rankagre_out .= "_" . sprintf(
         /* translators: %s: date de génération */
-        __('Index complet — généré le %s. Contient le contenu Markdown de tous les articles publiés, concaténé pour ingestion par les LLMs.', 'rankit-agent-ready'),
+        __('Full index — generated on %s. Contains the Markdown content of all published posts, concatenated for LLM ingestion.', 'rankit-agent-ready'),
         date_i18n(get_option('date_format'))
     ) . "_\n\n";
 
@@ -3870,7 +3885,7 @@ function build_llms_full_txt_content(bool $force_refresh = false): string
     if ($truncated) {
         $rankagre_out .= "\n\n_" . sprintf(
             /* translators: %s: URL du sitemap-md.xml */
-            __('Contenu tronqué pour respecter la taille maximale. Pour la liste complète des URLs Markdown, voir %s', 'rankit-agent-ready'),
+            __('Content truncated to stay within the maximum size. For the full list of Markdown URLs, see %s', 'rankit-agent-ready'),
             home_url('/sitemap-md.xml')
         ) . "_\n";
     }
@@ -5017,19 +5032,19 @@ function output_md_archive_render(string $type, string $slug, bool $apply_filter
     if ($type === 'category') {
         $rankagre_out .= '> ' . sprintf(
             /* translators: %s: nom de la catégorie */
-            esc_md(__('Catégorie : articles publiés dans %s', 'rankit-agent-ready')),
+            esc_md(__('Category: posts published in %s', 'rankit-agent-ready')),
             esc_md($archive_title)
         ) . "\n\n";
     } elseif ($type === 'tag') {
         $rankagre_out .= '> ' . sprintf(
             /* translators: %s: nom du tag */
-            esc_md(__('Tag : articles taggés %s', 'rankit-agent-ready')),
+            esc_md(__('Tag: posts tagged %s', 'rankit-agent-ready')),
             esc_md($archive_title)
         ) . "\n\n";
     } elseif ($type === 'author') {
         $rankagre_out .= '> ' . sprintf(
             /* translators: %s: nom de l'auteur */
-            esc_md(__('Auteur : articles publiés par %s', 'rankit-agent-ready')),
+            esc_md(__('Author: posts published by %s', 'rankit-agent-ready')),
             esc_md($archive_title)
         ) . "\n\n";
     }
@@ -5041,16 +5056,16 @@ function output_md_archive_render(string $type, string $slug, bool $apply_filter
 
     // Lien vers la version HTML de l'archive
     if ($archive_url) {
-        $rankagre_out .= '[' . esc_md(__('Voir l\'archive HTML', 'rankit-agent-ready')) . '](' . $archive_url . ")\n\n";
+        $rankagre_out .= '[' . esc_md(__('View the HTML archive', 'rankit-agent-ready')) . '](' . $archive_url . ")\n\n";
     }
 
     // Liste des articles
     if (empty($articles)) {
-        $rankagre_out .= '*' . esc_md(__('Aucun article publié actuellement.', 'rankit-agent-ready')) . "*\n";
+        $rankagre_out .= '*' . esc_md(__('No posts published yet.', 'rankit-agent-ready')) . "*\n";
     } else {
         $rankagre_out .= '## ' . sprintf(
             /* translators: %d: nombre d'articles dans l'archive */
-            _n('%d article', '%d articles', count($articles), 'rankit-agent-ready'),
+            _n('%d post', '%d posts', count($articles), 'rankit-agent-ready'),
             count($articles)
         ) . "\n\n";
 
@@ -5078,7 +5093,7 @@ function output_md_archive_render(string $type, string $slug, bool $apply_filter
     if ($static_url_root !== null) {
         $index_md_link = $static_url_root . 'index.md';
     }
-    $rankagre_out .= '*' . esc_md(__('Index général :', 'rankit-agent-ready')) . '* '
+    $rankagre_out .= '*' . esc_md(__('Main index:', 'rankit-agent-ready')) . '* '
        . '[/llms.txt](' . home_url('/llms.txt') . ') · '
        . '[index.md](' . $index_md_link . ")\n";
 
@@ -6654,6 +6669,10 @@ function build_markdown(\WP_Post $post): string
         $names = array_map(fn($t) => $t->name, $tags);
         $md .= 'tags: [' . implode(', ', array_map('RankitAgentReady\\yaml_quote', $names)) . "]\n";
     }
+    // 1.1.0 : bloc « agent: » (point de recherche), présent seulement si la recherche pour les agents est activée.
+    if (function_exists(__NAMESPACE__ . '\\rankagre_agent_search_front_matter')) {
+        $md .= rankagre_agent_search_front_matter();
+    }
     $md .= "---\n\n";
 
     // Titre H1 + corps
@@ -6731,8 +6750,8 @@ function content_to_markdown(string $content): string
             ));
         }
         return "<!-- Markdown conversion skipped -->\n\n"
-            . '> **' . esc_md(__('Conversion Markdown impossible', 'rankit-agent-ready')) . "**\n"
-            . '> ' . sprintf(/* translators: 1: content size in MB, 2: configured limit in MB */ __('Cet article fait %1$s Mo et dépasse la limite configurée (%2$s Mo). Un administrateur peut ajuster la limite via le filtre rankagre_max_content_size.', 'rankit-agent-ready'), $size_mb, $limit_mb) . "\n";
+            . '> **' . esc_md(__('Markdown conversion not possible', 'rankit-agent-ready')) . "**\n"
+            . '> ' . sprintf(/* translators: 1: content size in MB, 2: configured limit in MB */ __('This post is %1$s MB, above the configured limit (%2$s MB). An administrator can adjust the limit with the rankagre_max_content_size filter.', 'rankit-agent-ready'), $size_mb, $limit_mb) . "\n";
     }
 
     $cache_key = 'rankagre_md_' . md5($content);
@@ -6790,14 +6809,14 @@ function content_to_markdown(string $content): string
             if (function_exists(__NAMESPACE__ . '\\rankagre_log_error')) {
                 rankagre_log_error(
                     'markdown',
-                    __('Contrôle d\'intégrité de la bibliothèque de conversion en échec : conversion refusée par sécurité.', 'rankit-agent-ready'),
+                    __('Conversion library integrity check failed: conversion refused for security.', 'rankit-agent-ready'),
                     RANKAGRE_PLUGIN_FILE,
                     __LINE__
                 );
             }
             return "<!-- Markdown conversion blocked: vendor integrity check failed -->\n\n" .
-                '> **' . esc_md(__('Conversion Markdown bloquée pour raisons de sécurité', 'rankit-agent-ready')) . "**\n" .
-                '> ' . esc_md(__('L\'intégrité de la bibliothèque de conversion a été compromise. Voir la notice dans l\'administration de Rankit Agent Ready.', 'rankit-agent-ready')) . "\n";
+                '> **' . esc_md(__('Markdown conversion blocked for security reasons', 'rankit-agent-ready')) . "**\n" .
+                '> ' . esc_md(__('The integrity of the conversion library has been compromised. See the notice in the Rankit Agent Ready admin.', 'rankit-agent-ready')) . "\n";
         }
         /* v1.0.0-rc21 — Guard anti-fatal : c'est LE correctif du bug terrain
            « erreur 500 sur tout le site dès qu'un bot IA visite » (rapporté
@@ -6813,14 +6832,14 @@ function content_to_markdown(string $content): string
             if (function_exists(__NAMESPACE__ . '\\rankagre_log_error')) {
                 rankagre_log_error(
                     'markdown',
-                    __('Bibliothèque de conversion introuvable (vendor_prefixed absent ou incomplet). Réinstallez le plugin depuis un ZIP complet.', 'rankit-agent-ready'),
+                    __('Conversion library not found (vendor_prefixed missing or incomplete). Reinstall the plugin from a complete ZIP.', 'rankit-agent-ready'),
                     RANKAGRE_PLUGIN_FILE,
                     __LINE__
                 );
             }
             return "<!-- Markdown conversion unavailable: converter library missing -->\n\n" .
-                '> **' . esc_md(__('Conversion Markdown indisponible', 'rankit-agent-ready')) . "**\n" .
-                '> ' . esc_md(__('La bibliothèque de conversion est manquante (installation incomplète du plugin). Réinstallez Rankit Agent Ready depuis un ZIP complet.', 'rankit-agent-ready')) . "\n";
+                '> **' . esc_md(__('Markdown conversion unavailable', 'rankit-agent-ready')) . "**\n" .
+                '> ' . esc_md(__('The conversion library is missing (incomplete plugin installation). Reinstall Rankit Agent Ready from a complete ZIP.', 'rankit-agent-ready')) . "\n";
         }
         $converter = new \RankitAgentReady\Vendor\League\HTMLToMarkdown\HtmlConverter($options);
         $table_class = '\\RankitAgentReady\\Vendor\\League\\HTMLToMarkdown\\Converter\\TableConverter';
@@ -6854,14 +6873,14 @@ function content_to_markdown(string $content): string
         if (function_exists(__NAMESPACE__ . '\\rankagre_log_error')) {
             rankagre_log_error(
                 'markdown',
-                sprintf(/* translators: 1: exception class, 2: error message */ __('Échec de conversion Markdown (%1$s : %2$s)', 'rankit-agent-ready'), get_class($e), $e->getMessage()),
+                sprintf(/* translators: 1: exception class, 2: error message */ __('Markdown conversion failed (%1$s: %2$s)', 'rankit-agent-ready'), get_class($e), $e->getMessage()),
                 $e->getFile(),
                 (int) $e->getLine()
             );
         }
         return "<!-- Markdown conversion error -->\n\n" .
-            '> **' . esc_md(__('Conversion Markdown échouée', 'rankit-agent-ready')) . "**\n" .
-            '> ' . esc_md(__('Cet article n\'a pas pu être converti en Markdown (erreur d\'analyse). Activez WP_DEBUG_LOG dans wp-config.php pour voir le détail technique.', 'rankit-agent-ready')) . "\n";
+            '> **' . esc_md(__('Markdown conversion failed', 'rankit-agent-ready')) . "**\n" .
+            '> ' . esc_md(__('This post could not be converted to Markdown (parsing error). Enable WP_DEBUG_LOG in wp-config.php to see the technical details.', 'rankit-agent-ready')) . "\n";
     }
 
     $markdown = preg_replace("/\n{3,}/", "\n\n", $markdown);
@@ -6982,6 +7001,12 @@ add_action('save_post', function ($post_id, $post) {
 
         // Régénère aussi l'index.md (devient obsolète sinon)
         regenerate_homepage_md();
+    } catch (\Throwable $e) {
+        /* 1.1.0 : un shortcode ou un constructeur de pages qui lève une erreur
+           pendant la conversion ne doit pas faire échouer l'enregistrement de
+           l'article. Le fichier n'est pas écrit ; la régénération par lots
+           signalera ce contenu avec la raison. */
+        debug_log('static .md generation failed on save for post #' . $post_id . ': ' . $e->getMessage());
     } finally {
         $running = false;
     }
@@ -8032,6 +8057,96 @@ add_filter('robots_txt', function ($content, $public) {
 }, PHP_INT_MAX, 2);
 
 /**
+ * 1.1.0 : raison pour laquelle generate_md_for_post() n'a rien écrit pour un
+ * contenu pourtant éligible (adresse partagée, écriture impossible, erreur de
+ * construction). Vide quand le contenu est simplement exclu ou protégé.
+ *
+ * @return array{code:string,detail:string}
+ */
+function rankagre_md_fail(?string $code = null, string $detail = ''): array
+{
+    static $last = ['code' => '', 'detail' => ''];
+    if ($code !== null) {
+        $last = ['code' => $code, 'detail' => $detail];
+    }
+    return $last;
+}
+
+/** Journal des contenus restés sans fichier .md lors de la dernière régénération. */
+function rankagre_md_skip_log_get(): array
+{
+    $log = get_option('rankagre_md_skip_log', []);
+    return (is_array($log) && isset($log['items']) && is_array($log['items'])) ? $log['items'] : [];
+}
+
+function rankagre_md_skip_log_reset(): void
+{
+    update_option('rankagre_md_skip_log', ['time' => time(), 'items' => []], false);
+}
+
+function rankagre_md_skip_log_add(int $post_id, string $code, string $detail = ''): void
+{
+    if ($post_id <= 0) return;
+    $items = rankagre_md_skip_log_get();
+    if (!isset($items[$post_id]) && count($items) >= 500) return;
+    $detail = wp_strip_all_tags($detail);
+    if (defined('ABSPATH')) {
+        $detail = str_replace([ABSPATH, wp_normalize_path(ABSPATH)], '', $detail);
+    }
+    if (strlen($detail) > 240) {
+        $detail = substr($detail, 0, 240) . '…';
+    }
+    $items[$post_id] = ['code' => sanitize_key($code), 'detail' => $detail];
+    update_option('rankagre_md_skip_log', ['time' => time(), 'items' => $items], false);
+}
+
+/** Explication lisible d'une raison du journal. */
+function rankagre_md_skip_reason_label(string $code, string $detail = ''): string
+{
+    switch ($code) {
+        case 'collision':
+            /* translators: %d: ID of the other content */
+            return sprintf(__('its address is already used by another content (ID %d). Change the slug of one of them.', 'rankit-agent-ready'), (int) $detail);
+        case 'no_path':
+            return __('its address cannot be turned into a file name.', 'rankit-agent-ready');
+        case 'write':
+            return __('the file could not be written. Check the permissions of the wp-content/uploads/rankit-agent-ready folder and the remaining disk space.', 'rankit-agent-ready');
+        case 'build':
+            /* translators: %s: PHP error message */
+            return sprintf(__('an error occurred while converting it to Markdown: %s', 'rankit-agent-ready'), $detail !== '' ? $detail : __('unknown error', 'rankit-agent-ready'));
+        case 'crash':
+            $label = __('the server stopped while processing this content (memory limit, time limit or security firewall of the host).', 'rankit-agent-ready');
+            return $detail !== '' ? $label . ' ' . $detail : $label;
+    }
+    return __('unknown reason.', 'rankit-agent-ready');
+}
+
+/**
+ * Entrées du journal encore d'actualité : contenu toujours publié et toujours sans fichier.
+ *
+ * @return array<int,array{post:\WP_Post,reason:string}>
+ */
+function rankagre_md_skip_items_for_display(): array
+{
+    $out = [];
+    $front_id = (get_option('show_on_front') === 'page') ? (int) get_option('page_on_front', 0) : 0;
+    foreach (rankagre_md_skip_log_get() as $post_id => $row) {
+        $post = get_post((int) $post_id);
+        if (!$post instanceof \WP_Post || $post->post_status !== 'publish') continue;
+        if ($front_id > 0 && $post->ID === $front_id) continue;
+        if (is_protected_post($post)) continue;
+        if (function_exists(__NAMESPACE__ . '\\rankagre_should_expose_markdown') && !rankagre_should_expose_markdown($post)) continue;
+        $path = static_md_path_for_post($post);
+        if ($path !== null && is_file($path) && !is_link($path)) continue;
+        $out[] = [
+            'post'   => $post,
+            'reason' => rankagre_md_skip_reason_label((string) ($row['code'] ?? ''), (string) ($row['detail'] ?? '')),
+        ];
+    }
+    return $out;
+}
+
+/**
  * Génère le fichier .md d'un article donné.
  *
  * Helper public utilisable depuis WP-CLI, REST API custom ou code tiers.
@@ -8043,6 +8158,7 @@ add_filter('robots_txt', function ($content, $public) {
  */
 function generate_md_for_post(int $post_id): bool
 {
+    rankagre_md_fail('');
     $post = get_post($post_id);
     if (!$post || $post->post_status !== 'publish') return false;
 
@@ -8081,13 +8197,17 @@ function generate_md_for_post(int $post_id): bool
     }
 
     $path = static_md_path_for_post($post);
-    if ($path === null) return false;
+    if ($path === null) {
+        rankagre_md_fail('no_path');
+        return false;
+    }
 
     /* Collision de slug entre types (un article « about » et une page « about ») :
        si l'URL de ce contenu résout vers un autre objet, pas de jumeau, sinon il
        écraserait celui de l'objet visible. */
     $resolved = url_to_postid(get_permalink($post));
     if ($resolved > 0 && $resolved !== (int) $post->ID) {
+        rankagre_md_fail('collision', (string) $resolved);
         return false;
     }
 
@@ -8095,8 +8215,13 @@ function generate_md_for_post(int $post_id): bool
         $markdown = build_markdown($post);
         $dir = dirname($path);
         if (!is_dir($dir)) wp_mkdir_p($dir);
-        return fs_write($path, $markdown) !== false;
+        if (fs_write($path, $markdown) === false) {
+            rankagre_md_fail('write');
+            return false;
+        }
+        return true;
     } catch (\Throwable $e) {
+        rankagre_md_fail('build', $e->getMessage());
         // v0.9.96 : log diagnostique (no-op en prod, actif si WP_DEBUG_LOG=true).
         // Critique pour debug : si build_markdown échoue silencieusement, l'admin
         // voit "Régénérer les .md" finir avec X échecs sans savoir pourquoi.
@@ -8266,13 +8391,13 @@ function enrich_physical_robots_txt(): array
 
     $path = rankagre_root_path('robots.txt');
     if (!file_exists($path)) {
-        $diag['error'] = __('Aucun fichier robots.txt physique. Le robots.txt virtuel WordPress fonctionne déjà.', 'rankit-agent-ready');
+        $diag['error'] = __('No physical robots.txt file. The WordPress virtual robots.txt already works.', 'rankit-agent-ready');
         return $diag;
     }
 
     $current = safe_read_file($path);
     if ($current === null) {
-        $diag['error'] = __('Lecture du robots.txt impossible (fichier introuvable, illisible ou anormalement volumineux).', 'rankit-agent-ready');
+        $diag['error'] = __('Cannot read robots.txt (missing, unreadable or abnormally large file).', 'rankit-agent-ready');
         return $diag;
     }
 
@@ -8517,7 +8642,7 @@ function enrich_physical_robots_txt(): array
     $diag['manual']           = true;
     $diag['proposed_content'] = $new;
     $diag['up_to_date']       = (trim(str_replace("\r\n", "\n", $current)) === trim($new));
-    $diag['error']            = __('Le plugin ne modifie pas votre fichier robots.txt physique. Copiez le contenu proposé dans l\'onglet Découverte IA et remplacez celui de votre fichier.', 'rankit-agent-ready');
+    $diag['error']            = __('The plugin does not modify your physical robots.txt file. Copy the suggested content from the AI Discovery tab and replace your file\'s content with it.', 'rankit-agent-ready');
     return $diag;
 }
 
@@ -8763,8 +8888,13 @@ function rankagre_load_bundled_textdomain(): void
         || is_readable(WP_LANG_DIR . '/plugins/rankit-agent-ready-' . $locale . '.l10n.php')) {
         return;
     }
-    $bundle = (strpos($locale, 'fr') === 0) ? 'fr_FR' : 'en_US';
-    load_textdomain('rankit-agent-ready', __DIR__ . '/languages/rankit-agent-ready-' . $bundle . '.mo', $locale);
+    /* 1.1.0 : les textes source du plugin sont désormais en anglais, comme
+       l'attend translate.wordpress.org. Seule la traduction française reste
+       embarquée, en attendant le paquet de langue officiel ; toute autre
+       locale affiche le texte source anglais. */
+    if (strpos($locale, 'fr') === 0) {
+        load_textdomain('rankit-agent-ready', __DIR__ . '/languages/rankit-agent-ready-fr_FR.mo', $locale);
+    }
 }
 add_action('init', __NAMESPACE__ . '\\rankagre_load_bundled_textdomain', 0);
 /* switch_to_locale() (e-mails, REST, WP-CLI) ne connaît que les paquets de
@@ -8955,14 +9085,14 @@ $rankagre_activate = function () {
                 && !class_exists('\\RankitAgentReady\\Vendor\\League\\HTMLToMarkdown\\HtmlConverter')) {
                 rankagre_log_error(
                     'activation',
-                    __('Bibliothèque de conversion Markdown introuvable à l\'activation (vendor_prefixed absent ou incomplet). Réinstallez le plugin depuis un ZIP complet.', 'rankit-agent-ready'),
+                    __('Markdown conversion library not found at activation (vendor_prefixed missing or incomplete). Reinstall the plugin from a complete ZIP.', 'rankit-agent-ready'),
                     RANKAGRE_PLUGIN_FILE,
                     __LINE__
                 );
             } elseif (!class_exists('\\DOMDocument')) {
                 rankagre_log_error(
                     'activation',
-                    __('Extension PHP "dom" absente : la conversion Markdown ne fonctionnera pas. Demandez son activation à votre hébergeur.', 'rankit-agent-ready'),
+                    __('PHP "dom" extension missing: Markdown conversion will not work. Ask your host to enable it.', 'rankit-agent-ready'),
                     RANKAGRE_PLUGIN_FILE,
                     __LINE__
                 );
@@ -9520,10 +9650,10 @@ if (defined('WP_CLI') && \WP_CLI) {
                 \WP_CLI::warning("  ✗ {$post->post_name}: " . $e->getMessage());
             }
         }
-        $msg = "$count fichiers .md générés.";
-        if ($failed) $msg .= " ($failed échecs)";
-        if ($skipped_protected) $msg .= " ($skipped_protected posts protégés ignorés)";
-        if ($skipped_excluded) $msg .= " ($skipped_excluded posts exclus par taxonomie/rôle ignorés)";
+        $msg = "$count .md files generated.";
+        if ($failed) $msg .= " ($failed failed)";
+        if ($skipped_protected) $msg .= " ($skipped_protected protected posts skipped)";
+        if ($skipped_excluded) $msg .= " ($skipped_excluded posts excluded by taxonomy/role skipped)";
         \WP_CLI::success($msg);
     });
 
@@ -9536,7 +9666,7 @@ if (defined('WP_CLI') && \WP_CLI) {
            d'autre sur le disque n'est parcouru ni supprimé. */
         $root = static_root_dir();
         if ($root === null || !is_dir($root)) {
-            \WP_CLI::log(__('Aucun fichier .md à supprimer.', 'rankit-agent-ready'));
+            \WP_CLI::log(__('No .md file to delete.', 'rankit-agent-ready'));
             return;
         }
         $iterator = new \RecursiveIteratorIterator(
@@ -9544,7 +9674,7 @@ if (defined('WP_CLI') && \WP_CLI) {
         );
         foreach ($iterator as $file) {
             if (++$scanned > $max_scan) {
-                \WP_CLI::warning("Limite de $max_scan fichiers scannés atteinte. Augmenter via le filtre rankagre_iterator_max_files si nécessaire.");
+                \WP_CLI::warning("Limit of $max_scan scanned files reached. Raise it with the rankagre_iterator_max_files filter if needed.");
                 break;
             }
             if ($file->getExtension() === 'md' && $file->isFile() && !$file->isLink()) {
@@ -9552,17 +9682,17 @@ if (defined('WP_CLI') && \WP_CLI) {
             }
         }
         if (empty($files)) {
-            \WP_CLI::log(__('Aucun fichier .md à supprimer.', 'rankit-agent-ready'));
+            \WP_CLI::log(__('No .md file to delete.', 'rankit-agent-ready'));
             return;
         }
         $count = 0;
         foreach ($files as $file) {
             if (fs_delete($file)) {
                 $count++;
-                \WP_CLI::log('  ✓ ' . __('Supprimé :', 'rankit-agent-ready') . ' ' . basename($file));
+                \WP_CLI::log('  ✓ ' . __('Deleted:', 'rankit-agent-ready') . ' ' . basename($file));
             }
         }
-        \WP_CLI::success("$count fichiers .md supprimés.");
+        \WP_CLI::success("$count .md files deleted.");
     });
 }
 
@@ -9607,38 +9737,38 @@ function detect_cache_plugins(): array
             'name' => 'WP Fastest Cache',
             'level' => 'critical',
             'auto_config' => false,
-            'manual_note' => __('Dans WP Fastest Cache → onglet « Exclude » → « Exclude User-Agents », ajoutez les User-Agents IA listés ci-dessous, puis videz le cache.', 'rankit-agent-ready'),
+            'manual_note' => __('In WP Fastest Cache → "Exclude" tab → "Exclude User-Agents", add the AI User-Agents listed below, then clear the cache.', 'rankit-agent-ready'),
         ],
         'wp-super-cache/wp-cache.php' => [
             'name' => 'WP Super Cache',
             'level' => 'critical',
             'auto_config' => false,
-            'manual_note' => __('Allez dans Réglages → WP Super Cache → onglet Avancé → "Rejected User Agents" et ajoutez les User-Agents IA listés ci-dessous.', 'rankit-agent-ready'),
+            'manual_note' => __('Go to Settings → WP Super Cache → Advanced tab → "Rejected User Agents" and add the AI User-Agents listed below.', 'rankit-agent-ready'),
         ],
         // CONFIGURABLE : passent par PHP, exclusions possibles via filtres ou options
         'wp-rocket/wp-rocket.php' => [
             'name' => 'WP Rocket',
             'level' => 'configurable',
             'auto_config' => false,
-            'manual_note' => __('Dans WP Rocket → « Règles avancées » → « Ne jamais envoyer de pages en cache à ces User-Agents », ajoutez les User-Agents IA listés ci-dessous, puis videz le cache.', 'rankit-agent-ready'),
+            'manual_note' => __('In WP Rocket → "Advanced Rules" → "Never send cached pages for these user agents", add the AI User-Agents listed below, then clear the cache.', 'rankit-agent-ready'),
         ],
         'w3-total-cache/w3-total-cache.php' => [
             'name' => 'W3 Total Cache',
             'level' => 'configurable',
             'auto_config' => false,
-            'manual_note' => __('Allez dans Performance → Page Cache → "Rejected user agents" et ajoutez les User-Agents IA.', 'rankit-agent-ready'),
+            'manual_note' => __('Go to Performance → Page Cache → "Rejected user agents" and add the AI User-Agents.', 'rankit-agent-ready'),
         ],
         'litespeed-cache/litespeed-cache.php' => [
             'name' => 'LiteSpeed Cache',
             'level' => 'configurable',
             'auto_config' => false,
-            'manual_note' => __('Dans LiteSpeed Cache → Cache → onglet « Exclure » → « Ne pas mettre en cache les User-Agents », ajoutez les User-Agents IA listés ci-dessous, puis purgez le cache.', 'rankit-agent-ready'),
+            'manual_note' => __('In LiteSpeed Cache → Cache → "Excludes" tab → "Do Not Cache User Agents", add the AI User-Agents listed below, then purge the cache.', 'rankit-agent-ready'),
         ],
         'cache-enabler/cache-enabler.php' => [
             'name' => 'Cache Enabler',
             'level' => 'configurable',
             'auto_config' => false,
-            'manual_note' => __('Cache Enabler n\'a pas d\'option User-Agent native. Utilisez le filtre cache_enabler_bypass_cache dans un mu-plugin.', 'rankit-agent-ready'),
+            'manual_note' => __('Cache Enabler has no native User-Agent option. Use the cache_enabler_bypass_cache filter in a mu-plugin.', 'rankit-agent-ready'),
         ],
         // COMPATIBLE : ne touchent pas au cache HTML
         'autoptimize/autoptimize.php' => [
@@ -9649,7 +9779,7 @@ function detect_cache_plugins(): array
             'name' => 'SG Optimizer',
             'level' => 'configurable',
             'auto_config' => false,
-            'manual_note' => __('SG Optimizer cache via Memcached côté SiteGround. Contactez le support pour exclure les User-Agents IA.', 'rankit-agent-ready'),
+            'manual_note' => __('SG Optimizer caches through Memcached on SiteGround. Contact their support to exclude AI User-Agents.', 'rankit-agent-ready'),
         ],
     ];
 
@@ -9820,18 +9950,18 @@ function inject_htaccess_rules(array $bots): array
     if (!rankagre_root_files_allowed()) { $diag['error'] = 'multisite_subsite'; return $diag; } // rc35
 
     if (!file_exists($diag['path'])) {
-        $diag['error'] = __('Fichier .htaccess racine introuvable.', 'rankit-agent-ready');
+        $diag['error'] = __('Root .htaccess file not found.', 'rankit-agent-ready');
         return $diag;
     }
 
     if (!fs_is_writable($diag['path'])) {
-        $diag['error'] = __('Fichier .htaccess racine non accessible en écriture (permissions du serveur).', 'rankit-agent-ready');
+        $diag['error'] = __('Root .htaccess file is not writable (server permissions).', 'rankit-agent-ready');
         return $diag;
     }
 
     $current = safe_read_file($diag['path']);
     if ($current === null) {
-        $diag['error'] = __('Lecture du .htaccess impossible (fichier introuvable, illisible ou anormalement volumineux).', 'rankit-agent-ready');
+        $diag['error'] = __('Cannot read .htaccess (missing, unreadable or abnormally large file).', 'rankit-agent-ready');
         return $diag;
     }
 
@@ -9980,7 +10110,28 @@ function inject_htaccess_rules(array $bots): array
     $block .= "RewriteCond %{REQUEST_URI} !^/wp-(admin|content|includes)/\n";
     $block .= "RewriteCond %{REQUEST_URI} !^/(robots\\.txt|favicon\\.ico|llms\\.txt)$\n";
     $block .= "RewriteCond %{REQUEST_URI} !\\.(css|js|jpg|jpeg|png|gif|svg|webp|ico|woff2?|ttf|eot|pdf|zip|xml)$ [NC]\n";
-    $block .= "RewriteRule . /index.php [L]\n";
+    /* 1.1.0 : « ^ » au lieu de « . » pour couvrir aussi la page d'accueil.
+       Dans un .htaccess, le chemin de « / » est vide et « . » ne le reconnaît
+       pas : un robot IA recevait alors la page d'accueil HTML mise en cache.
+       Vérifié sous Apache 2.4 avec un cache servi par .htaccess. */
+    $block .= "RewriteRule ^ /index.php [L]\n";
+    /* 1.1.0 : même traitement quand un client demande explicitement du
+       Markdown (Accept: text/markdown) sans s'annoncer comme robot IA. Sans
+       cette règle, un plugin de cache qui sert ses pages HTML depuis le
+       .htaccess répond avant WordPress, et la négociation de contenu échoue
+       (test 3 de la page de tests). Placée après la garde anti-boucle
+       « ^index\.php$ » ci-dessus, avec les mêmes exclusions que la règle des
+       robots. Aucun navigateur n'envoie cet en-tête : les visiteurs ne sont
+       pas concernés. */
+    $block .= "\n";
+    $block .= "# Same routing when a client explicitly asks for Markdown (Accept: text/markdown)\n";
+    $block .= "RewriteCond %{HTTP_ACCEPT} text/markdown [NC]\n";
+    $block .= "RewriteRule .* - [E=HTTP_NO_CACHE:1,E=NO_LSCACHE:1,E=NO_CACHE:1]\n";
+    $block .= "RewriteCond %{HTTP_ACCEPT} text/markdown [NC]\n";
+    $block .= "RewriteCond %{REQUEST_URI} !^/wp-(admin|content|includes)/\n";
+    $block .= "RewriteCond %{REQUEST_URI} !^/(robots\\.txt|favicon\\.ico|llms\\.txt)$\n";
+    $block .= "RewriteCond %{REQUEST_URI} !\\.(css|js|jpg|jpeg|png|gif|svg|webp|ico|woff2?|ttf|eot|pdf|zip|xml|md)$ [NC]\n";
+    $block .= "RewriteRule ^ /index.php [L]\n";
     $block .= "</IfModule>\n";
     $block .= "\n";
 
@@ -9990,6 +10141,7 @@ function inject_htaccess_rules(array $bots): array
     $block .= "<IfModule mod_setenvif.c>\n";
     $block .= "SetEnvIfNoCase User-Agent \"($ua_pattern)\" WPFC_NO_CACHE=1\n";
     $block .= "SetEnvIfNoCase User-Agent \"($ua_pattern)\" RANKAGRE_AI_BOT=1\n";
+    $block .= "SetEnvIfNoCase Accept \"text/markdown\" WPFC_NO_CACHE=1\n";
     $block .= "</IfModule>\n";
     $block .= "\n";
 
@@ -10288,7 +10440,7 @@ function inject_htaccess_rules(array $bots): array
 
     $written = fs_write($diag['path'], $new);
     if ($written === false) {
-        $diag['error'] = __('Écriture du .htaccess impossible.', 'rankit-agent-ready');
+        $diag['error'] = __('Cannot write .htaccess.', 'rankit-agent-ready');
         return $diag;
     }
 
@@ -10495,16 +10647,16 @@ function rankagre_selfcheck_diagnose($response): string
     $body   = strtolower(substr((string) wp_remote_retrieve_body($response), 0, 6000));
     $hints  = [];
     if (wp_remote_retrieve_header($response, 'x-ws-origin') !== '' || wp_remote_retrieve_header($response, 'x-ws-ratelimit-limit') !== '') {
-        $hints[] = __('la protection anti-robots de l\'hébergeur (o2switch, en-têtes x-ws-*), qui limite ou filtre les requêtes de robots non vérifiés', 'rankit-agent-ready');
+        $hints[] = __('the host\'s anti-bot protection (o2switch, x-ws-* headers), which limits or filters requests from unverified bots', 'rankit-agent-ready');
     }
     if (strpos($body, 'imunify') !== false) {
-        $hints[] = __('le pare-feu Imunify360 de l\'hébergeur', 'rankit-agent-ready');
+        $hints[] = __('the host\'s Imunify360 firewall', 'rankit-agent-ready');
     }
     if (wp_remote_retrieve_header($response, 'cf-ray') !== '') {
-        $hints[] = __('Cloudflare (règle de pare-feu ou mode anti-robots)', 'rankit-agent-ready');
+        $hints[] = __('Cloudflare (firewall rule or bot fight mode)', 'rankit-agent-ready');
     }
     if (wp_remote_retrieve_header($response, 'x-sucuri-id') !== '' || strpos($body, 'sucuri') !== false) {
-        $hints[] = __('le pare-feu Sucuri', 'rankit-agent-ready');
+        $hints[] = __('the Sucuri firewall', 'rankit-agent-ready');
     }
     if (strpos($body, 'wordfence') !== false) {
         $hints[] = __('Wordfence', 'rankit-agent-ready');
@@ -10513,28 +10665,28 @@ function rankagre_selfcheck_diagnose($response): string
         $hints[] = __('SecuPress', 'rankit-agent-ready');
     }
     if (strpos($body, 'mod_security') !== false || strpos($body, 'modsecurity') !== false) {
-        $hints[] = __('ModSecurity (pare-feu du serveur)', 'rankit-agent-ready');
+        $hints[] = __('ModSecurity (server firewall)', 'rankit-agent-ready');
     }
     if (strpos($body, 'resource limit') !== false || strpos($body, 'entry processes') !== false) {
-        $hints[] = __('une limite de ressources de l\'hébergement (processus PHP simultanés)', 'rankit-agent-ready');
+        $hints[] = __('a hosting resource limit (concurrent PHP processes)', 'rankit-agent-ready');
     }
     if (!$hints) {
         $hints[] = $code === 503 || $code === 429
-            ? __('une surcharge ou une limitation temporaire du serveur (processus PHP occupés, limitation de débit)', 'rankit-agent-ready')
-            : __('non identifiée (configuration du serveur ou plugin de sécurité)', 'rankit-agent-ready');
+            ? __('a temporary server overload or limit (busy PHP processes, rate limiting)', 'rankit-agent-ready')
+            : __('unidentified (server configuration or security plugin)', 'rankit-agent-ready');
     }
     $details = [];
     if ($server !== '') {
         /* translators: %s: value of the Server response header */
-        $details[] = sprintf(__('serveur : %s', 'rankit-agent-ready'), $server);
+        $details[] = sprintf(__('server: %s', 'rankit-agent-ready'), $server);
     }
     if ($retry !== '') {
         /* translators: %s: value of the Retry-After response header */
-        $details[] = sprintf(__('réessayer après : %s s', 'rankit-agent-ready'), $retry);
+        $details[] = sprintf(__('retry after: %s s', 'rankit-agent-ready'), $retry);
     }
     return sprintf(
         /* translators: 1: probable cause(s), 2: technical details between parentheses (may be empty) */
-        __('Origine probable : %1$s%2$s.', 'rankit-agent-ready'),
+        __('Probable cause: %1$s%2$s.', 'rankit-agent-ready'),
         implode(', ', $hints),
         $details ? ' (' . implode(', ', $details) . ')' : ''
     );
@@ -10549,7 +10701,7 @@ function rankagre_selfcheck_diagnose($response): string
 function rankagre_selfcheck_recent_ai_visits(): string
 {
     if (!function_exists(__NAMESPACE__ . '\\get_route_stats')) {
-        return __('demandez à ChatGPT ou à Perplexity de lire une page du site par son adresse pour le vérifier.', 'rankit-agent-ready');
+        return __('ask ChatGPT or Perplexity to read a page of the site by its address to check.', 'rankit-agent-ready');
     }
     $stats = get_route_stats(1);
     $total = (int) ($stats['grand_total'] ?? 0);
@@ -10557,12 +10709,12 @@ function rankagre_selfcheck_recent_ai_visits(): string
         $bots = array_slice(array_keys((array) ($stats['totals_by_bot'] ?? [])), 0, 3);
         return sprintf(
             /* translators: 1: number of visits, 2: comma-separated bot names */
-            _n('%1$d visite de robot IA a bien été servie ces dernières 24 heures (%2$s) : les robots accèdent au site.', '%1$d visites de robots IA ont bien été servies ces dernières 24 heures (%2$s) : les robots accèdent au site.', $total, 'rankit-agent-ready'),
+            _n('%1$d AI crawler visit was served in the last 24 hours (%2$s): crawlers do reach the site.', '%1$d AI crawler visits were served in the last 24 hours (%2$s): crawlers do reach the site.', $total, 'rankit-agent-ready'),
             $total,
             implode(', ', array_map('sanitize_text_field', $bots))
         );
     }
-    return __('aucune visite de robot IA n\'a été enregistrée ces dernières 24 heures ; demandez à ChatGPT ou à Perplexity de lire une page du site par son adresse pour le vérifier.', 'rankit-agent-ready');
+    return __('no AI crawler visit was recorded in the last 24 hours; ask ChatGPT or Perplexity to read a page of the site by its address to check.', 'rankit-agent-ready');
 }
 
 /**
@@ -10657,7 +10809,7 @@ function rankagre_htaccess_self_check(): void
                 'ai_access',
                 sprintf(
                     /* translators: 1: HTTP status code, 2: diagnostic sentence, 3: AI crawler visits recorded in the last 24 hours */
-                    __('Contrôle automatique : la requête de test que le serveur s\'envoie à lui-même (User-Agent « WP-Agent-Ready-SelfCheck ») a reçu deux fois de suite une erreur HTTP %1$d. %2$s Ce code ne peut pas venir des règles .htaccess du plugin, qui n\'ont pas été modifiées. Les vrais robots IA arrivent de leurs propres adresses et ne sont pas forcément concernés : %3$s', 'rankit-agent-ready'),
+                    __('Automatic check: the test request the server sends to itself (User-Agent "WP-Agent-Ready-SelfCheck") received an HTTP %1$d error twice in a row. %2$s This code cannot come from the plugin\'s .htaccess rules, which were left unchanged. Real AI crawlers come from their own addresses and are not necessarily affected: %3$s', 'rankit-agent-ready'),
                     $retry_code,
                     rankagre_selfcheck_diagnose($retry),
                     rankagre_selfcheck_recent_ai_visits()
@@ -10681,7 +10833,7 @@ function rankagre_htaccess_self_check(): void
         if (function_exists(__NAMESPACE__ . '\\rankagre_log_error')) {
             rankagre_log_error(
                 'htaccess',
-                sprintf(/* translators: %d: HTTP status code */ __('Erreur HTTP %d détectée pour les bots IA, mais le retrait des règles .htaccess a échoué (fichier non modifiable ?). Vérifiez le .htaccess manuellement.', 'rankit-agent-ready'), $code),
+                sprintf(/* translators: %d: HTTP status code */ __('HTTP %d error detected for AI bots, but removing the .htaccess rules failed (file not writable?). Check .htaccess manually.', 'rankit-agent-ready'), $code),
                 RANKAGRE_PLUGIN_FILE,
                 __LINE__
             );
@@ -10709,7 +10861,7 @@ function rankagre_htaccess_self_check(): void
                 if (function_exists(__NAMESPACE__ . '\\rankagre_log_error')) {
                     rankagre_log_error(
                         'htaccess',
-                        sprintf(/* translators: %d: HTTP status code */ __('.htaccess RESTAURÉ automatiquement depuis la sauvegarde : une écriture du plugin avait provoqué une erreur HTTP %d que le simple retrait du bloc ne corrigeait pas. Le site répond de nouveau.', 'rankit-agent-ready'), $code),
+                        sprintf(/* translators: %d: HTTP status code */ __('.htaccess automatically RESTORED from the backup: a plugin write had caused an HTTP %d error that removing the block alone did not fix. The site responds again.', 'rankit-agent-ready'), $code),
                         RANKAGRE_PLUGIN_FILE,
                         __LINE__
                     );
@@ -10731,7 +10883,7 @@ function rankagre_htaccess_self_check(): void
                 'ai_access',
                 sprintf(
                     /* translators: 1: HTTP status code, 2: diagnostic sentence, 3: AI crawler visits recorded in the last 24 hours */
-                    __('Contrôle automatique : la requête de test que le serveur s\'envoie à lui-même (User-Agent « WP-Agent-Ready-SelfCheck ») reçoit une erreur HTTP %1$d, même sans les règles .htaccess du plugin : la cause est ailleurs (plugin de sécurité, pare-feu ou configuration du serveur). %2$s Les vrais robots IA arrivent de leurs propres adresses et ne sont pas forcément concernés : %3$s', 'rankit-agent-ready'),
+                    __('Automatic check: the test request the server sends to itself (User-Agent "WP-Agent-Ready-SelfCheck") gets an HTTP %1$d error even without the plugin\'s .htaccess rules, so the cause is elsewhere (security plugin, firewall or server configuration). %2$s Real AI crawlers come from their own addresses and are not necessarily affected: %3$s', 'rankit-agent-ready'),
                     $code,
                     $diagnosis,
                     rankagre_selfcheck_recent_ai_visits()
@@ -10749,7 +10901,7 @@ function rankagre_htaccess_self_check(): void
     if (function_exists(__NAMESPACE__ . '\\rankagre_log_error')) {
         rankagre_log_error(
             'htaccess',
-            sprintf(/* translators: %d: HTTP status code */ __('Règles .htaccess retirées AUTOMATIQUEMENT : elles provoquaient une erreur HTTP %d pour les bots IA. Le site répond de nouveau. Le plugin continue en mode PHP seul (aucune fonctionnalité essentielle perdue).', 'rankit-agent-ready'), $code),
+            sprintf(/* translators: %d: HTTP status code */ __('.htaccess rules removed AUTOMATICALLY: they caused an HTTP %d error for AI bots. The site responds again. The plugin keeps running in PHP-only mode (no essential feature lost).', 'rankit-agent-ready'), $code),
             RANKAGRE_PLUGIN_FILE,
             __LINE__
         );
@@ -11993,7 +12145,7 @@ function inject_bot_filter_htaccess(?array $settings = null): array
 
     // Vérification finale longueur
     if (strlen($regex) > 4096) {
-        $diag['error'] = __('Regex Apache trop longue (>4096 chars). Réduisez le nombre de patterns.', 'rankit-agent-ready');
+        $diag['error'] = __('Apache regex too long (>4096 characters). Reduce the number of patterns.', 'rankit-agent-ready');
         return $diag;
     }
 
@@ -12025,17 +12177,17 @@ function inject_bot_filter_htaccess(?array $settings = null): array
     $diag['path'] = $path;
 
     if (!file_exists($path)) {
-        $diag['error'] = __('Fichier .htaccess racine introuvable.', 'rankit-agent-ready');
+        $diag['error'] = __('Root .htaccess file not found.', 'rankit-agent-ready');
         return $diag;
     }
     if (!fs_is_writable($path)) {
-        $diag['error'] = __('Fichier .htaccess racine non accessible en écriture (permissions du serveur).', 'rankit-agent-ready');
+        $diag['error'] = __('Root .htaccess file is not writable (server permissions).', 'rankit-agent-ready');
         return $diag;
     }
 
     $current = safe_read_file($path);
     if ($current === null) {
-        $diag['error'] = __('Lecture du .htaccess impossible.', 'rankit-agent-ready');
+        $diag['error'] = __('Cannot read .htaccess.', 'rankit-agent-ready');
         return $diag;
     }
 
@@ -12072,7 +12224,7 @@ function inject_bot_filter_htaccess(?array $settings = null): array
 
     $written = fs_write($path, $new);
     if ($written === false) {
-        $diag['error'] = __('Écriture du .htaccess impossible.', 'rankit-agent-ready');
+        $diag['error'] = __('Cannot write .htaccess.', 'rankit-agent-ready');
         return $diag;
     }
 

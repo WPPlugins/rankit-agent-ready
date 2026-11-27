@@ -247,7 +247,7 @@ function rankagre_okf_render_route(string $route): ?string
             return null; // 404 : statistiques non publiées
         }
         $m = rankagre_okf_metrics_concept();
-        return $m ?? "# " . __('Aucune donnée de métriques disponible.', 'rankit-agent-ready') . "\n";
+        return $m ?? "# " . __('No metrics data available.', 'rankit-agent-ready') . "\n";
     }
 
 
@@ -294,18 +294,18 @@ function rankagre_okf_bundle_llms_txt(): string
     $l = [];
     $l[] = '# ' . $site . ' — OKF bundle';
     $l[] = '';
-    $l[] = '> ' . __('Base de connaissance au format Open Knowledge Format (OKF v0.2), générée dynamiquement depuis le site et toujours à jour.', 'rankit-agent-ready');
+    $l[] = '> ' . __('Knowledge base in Open Knowledge Format (OKF v0.2), generated dynamically from the site and always up to date.', 'rankit-agent-ready');
     $l[] = '';
     $l[] = '## ' . __('Bundle', 'rankit-agent-ready');
     $l[] = '';
-    $l[] = '- [index.md](' . esc_url($base . '/index.md') . '): ' . __('sommaire de tous les contenus', 'rankit-agent-ready');
-    $l[] = '- [reading-contract.md](' . esc_url($base . '/reading-contract.md') . '): ' . __('périmètre et limites (à lire en premier)', 'rankit-agent-ready');
-    $l[] = '- [README.md](' . esc_url($base . '/README.md') . '): ' . __('mode d\'emploi', 'rankit-agent-ready');
+    $l[] = '- [index.md](' . esc_url($base . '/index.md') . '): ' . __('table of contents for all content', 'rankit-agent-ready');
+    $l[] = '- [reading-contract.md](' . esc_url($base . '/reading-contract.md') . '): ' . __('scope and limitations (read this first)', 'rankit-agent-ready');
+    $l[] = '- [README.md](' . esc_url($base . '/README.md') . '): ' . __('instructions', 'rankit-agent-ready');
     $settings = function_exists(__NAMESPACE__ . '\\get_plugin_settings') ? get_plugin_settings() : [];
     if (!empty($settings['okf_publish_metrics'])) {
-        $l[] = '- [metrics/ai-activity.md](' . esc_url($base . '/metrics/ai-activity.md') . '): ' . __('activité des bots IA', 'rankit-agent-ready');
+        $l[] = '- [metrics/ai-activity.md](' . esc_url($base . '/metrics/ai-activity.md') . '): ' . __('activity of AI bots', 'rankit-agent-ready');
     }
-    $l[] = '- [viz.html](' . esc_url($base . '/viz.html') . '): ' . __('graphe de connaissance', 'rankit-agent-ready');
+    $l[] = '- [viz.html](' . esc_url($base . '/viz.html') . '): ' . __('knowledge graph', 'rankit-agent-ready');
     $l[] = '';
     return implode("\n", $l) . "\n";
 }
@@ -479,38 +479,38 @@ function rankagre_okf_render_publish_section(): void
     $okf_url = home_url('/okf/');
     ?>
     <hr style="margin:28px 0;">
-    <h2><?php echo esc_html__('Publier le bundle à /okf/ (optionnel)', 'rankit-agent-ready'); ?></h2>
+    <h2><?php echo esc_html__('Publish the bundle at /okf/ (optional)', 'rankit-agent-ready'); ?></h2>
     <div style="background:#f6f7f7;border:1px solid #dcdcde;border-left:4px solid #2271b1;border-radius:4px;padding:14px 16px;margin:12px 0;max-width:760px;">
         <p style="margin:0 0 8px;">
-            <?php echo esc_html__('En plus du téléchargement privé, vous pouvez exposer le bundle à une adresse publique de votre site. Contrairement à un dossier figé, il est généré à la volée depuis votre contenu : toujours à jour, sans rien à régénérer ni re-téléverser.', 'rankit-agent-ready'); ?>
+            <?php echo esc_html__('In addition to the private download, you can expose the bundle at a public address on your site. Unlike a static folder, it is generated on the fly from your content: always up to date, with nothing to regenerate or re-upload.', 'rankit-agent-ready'); ?>
         </p>
         <p style="margin:0;font-size:13px;color:#8a1f11;">
             <span class="dashicons dashicons-warning"></span>
-            <?php echo esc_html__('Activer cette option EXPOSE PUBLIQUEMENT votre contenu publié (articles et pages) à l\'adresse ci-dessous, lisible par n\'importe qui. Le contenu concerné est déjà public sur votre site, mais /okf/ le rassemble et le rend facilement récupérable. Laissez désactivé si vous préférez ne remettre le bundle qu\'en main propre.', 'rankit-agent-ready'); ?>
+            <?php echo esc_html__('Enabling this option PUBLICLY EXPOSES your published content (posts and pages) at the address below, readable by anyone. This content is already public on your site, but /okf/ gathers it and makes it easy to retrieve. Leave it disabled if you prefer to hand over the bundle directly only.', 'rankit-agent-ready'); ?>
         </p>
     </div>
     <table class="form-table" role="presentation">
         <tr>
-            <th scope="row"><?php echo esc_html__('Publication /okf/', 'rankit-agent-ready'); ?></th>
+            <th scope="row"><?php echo esc_html__('/okf/ publishing', 'rankit-agent-ready'); ?></th>
             <td>
                 <label>
                     <input type="checkbox" id="rankagre-okf-publish-toggle" <?php checked($enabled); ?> />
-                    <?php echo esc_html__('Publier le bundle OKF à /okf/ (public)', 'rankit-agent-ready'); ?>
+                    <?php echo esc_html__('Publish the OKF bundle at /okf/ (public)', 'rankit-agent-ready'); ?>
                 </label>
                 <span id="rankagre-okf-publish-spinner" style="display:none;margin-left:8px;">…</span>
                 <br>
                 <label style="display:inline-block;margin-top:8px">
                     <input type="checkbox" id="rankagre-okf-metrics-toggle" <?php checked(!empty(get_plugin_settings()['okf_publish_metrics'])); ?> />
-                    <?php echo esc_html__('Publier aussi les statistiques des bots IA (visites par bot et par page, 30 jours) dans /okf/metrics/', 'rankit-agent-ready'); ?>
+                    <?php echo esc_html__('Also publish AI crawler statistics (visits per bot and per page, 30 days) in /okf/metrics/', 'rankit-agent-ready'); ?>
                 </label>
                 <p class="description" id="rankagre-okf-publish-status">
                     <?php if ($enabled) : ?>
-                        <?php echo esc_html__('Actif. Bundle accessible à :', 'rankit-agent-ready'); ?>
+                        <?php echo esc_html__('Active. Bundle available at:', 'rankit-agent-ready'); ?>
                         <a href="<?php echo esc_url($okf_url); ?>" target="_blank" rel="noopener noreferrer"><?php echo esc_html($okf_url); ?></a>
-                        · <?php echo esc_html__('Cache disque :', 'rankit-agent-ready'); ?>
-                        <?php echo rankagre_okf_cache_enabled() ? esc_html__('activé (rafraîchi à chaque publication)', 'rankit-agent-ready') : esc_html__('désactivé', 'rankit-agent-ready'); ?>
+                        · <?php echo esc_html__('Disk cache:', 'rankit-agent-ready'); ?>
+                        <?php echo rankagre_okf_cache_enabled() ? esc_html__('enabled (refreshed on every publish)', 'rankit-agent-ready') : esc_html__('disabled', 'rankit-agent-ready'); ?>
                     <?php else : ?>
-                        <?php echo esc_html__('Désactivé. Le contenu n\'est pas exposé à /okf/.', 'rankit-agent-ready'); ?>
+                        <?php echo esc_html__('Disabled. Content is not exposed at /okf/.', 'rankit-agent-ready'); ?>
                     <?php endif; ?>
                 </p>
             </td>
@@ -549,7 +549,7 @@ function rankagre_okf_render_publish_section(): void
               .then(function(res){
                 sp.style.display='none';
                 if(res&&res.success){ st.innerHTML=res.data.html; }
-                else { t.checked=!t.checked; alert((res&&res.data)?res.data:<?php echo wp_json_encode(__('Erreur', 'rankit-agent-ready')); ?>); }
+                else { t.checked=!t.checked; alert((res&&res.data)?res.data:<?php echo wp_json_encode(__('Error', 'rankit-agent-ready')); ?>); }
               }).catch(function(){ sp.style.display='none'; t.checked=!t.checked; });
         });
     })();
@@ -566,7 +566,7 @@ function rankagre_okf_ajax_toggle_publish(): void
 {
     check_ajax_referer('rankagre_okf_publish');
     if (!current_user_can('manage_options')) {
-        wp_send_json_error(__('Permissions insuffisantes.', 'rankit-agent-ready'), 403);
+        wp_send_json_error(__('Insufficient permissions.', 'rankit-agent-ready'), 403);
     }
     $enabled = isset($_POST['enabled']) && $_POST['enabled'] === '1';
 
@@ -606,11 +606,11 @@ function rankagre_okf_ajax_toggle_publish(): void
     if ($enabled) {
         $html = sprintf(
             /* translators: %s: URL /okf/ */
-            esc_html__('Actif. Bundle accessible à : %s', 'rankit-agent-ready'),
+            esc_html__('Active. Bundle available at: %s', 'rankit-agent-ready'),
             '<a href="' . esc_url($okf_url) . '" target="_blank" rel="noopener noreferrer">' . esc_html($okf_url) . '</a>'
         );
     } else {
-        $html = esc_html__('Désactivé. Le contenu n\'est pas exposé à /okf/.', 'rankit-agent-ready');
+        $html = esc_html__('Disabled. Content is not exposed at /okf/.', 'rankit-agent-ready');
     }
     wp_send_json_success(['html' => $html]);
 }
@@ -690,7 +690,7 @@ function rankagre_okf_viz_print(): void
 <title><?php echo esc_html($site . ' — Knowledge Graph'); ?></title>
 <?php wp_print_styles(['rankagre-okf-viz']); ?>
 </head><body>
-<div id="h"><?php echo esc_html($site . ' — ' . __('Graphe de connaissance', 'rankit-agent-ready') . ' · ' . count($nodes) . ' ' . __('contenus', 'rankit-agent-ready') . ', ' . count($edges) . ' ' . __('liens', 'rankit-agent-ready')); ?></div>
+<div id="h"><?php echo esc_html($site . ' — ' . __('Knowledge graph', 'rankit-agent-ready') . ' · ' . count($nodes) . ' ' . __('items', 'rankit-agent-ready') . ', ' . count($edges) . ' ' . __('links', 'rankit-agent-ready')); ?></div>
 <canvas id="c"></canvas>
 <?php wp_print_scripts(['rankagre-okf-viz']); ?>
 </body></html><?php

@@ -52,17 +52,17 @@ function audit_available_checks(): array
     return [
         // === Catégorie 1 : Discoverability (4 checks) ===
         'robotsTxt' => [
-            'label'             => __('robots.txt présent et valide', 'rankit-agent-ready'),
+            'label'             => __('robots.txt present and valid', 'rankit-agent-ready'),
             'category'          => __('Discoverability', 'rankit-agent-ready'),
             'covered_by_plugin' => true,
         ],
         'sitemap' => [
-            'label'             => __('Sitemap référencé', 'rankit-agent-ready'),
+            'label'             => __('Sitemap referenced', 'rankit-agent-ready'),
             'category'          => __('Discoverability', 'rankit-agent-ready'),
             'covered_by_plugin' => true,
         ],
         'linkHeaders' => [
-            'label'             => __('Link headers HTTP', 'rankit-agent-ready'),
+            'label'             => __('HTTP Link headers', 'rankit-agent-ready'),
             'category'          => __('Discoverability', 'rankit-agent-ready'),
             'covered_by_plugin' => true,
         ],
@@ -74,24 +74,24 @@ function audit_available_checks(): array
 
         // === Catégorie 2 : Content Accessibility (1 check) ===
         'markdownNegotiation' => [
-            'label'             => __('Négociation de contenu Markdown (Accept: text/markdown)', 'rankit-agent-ready'),
+            'label'             => __('Markdown content negotiation (Accept: text/markdown)', 'rankit-agent-ready'),
             'category'          => __('Content Accessibility', 'rankit-agent-ready'),
             'covered_by_plugin' => true,
         ],
 
         // === Catégorie 3 : Bot Access Control (3 checks) ===
         'robotsTxtAiRules' => [
-            'label'             => __('Règles robots.txt spécifiques aux bots IA', 'rankit-agent-ready'),
+            'label'             => __('AI bot-specific robots.txt rules', 'rankit-agent-ready'),
             'category'          => __('Bot Access Control', 'rankit-agent-ready'),
             'covered_by_plugin' => true,
         ],
         'contentSignals' => [
-            'label'             => __('Directive Content-Signal dans robots.txt', 'rankit-agent-ready'),
+            'label'             => __('Content-Signal directive in robots.txt', 'rankit-agent-ready'),
             'category'          => __('Bot Access Control', 'rankit-agent-ready'),
             'covered_by_plugin' => true,
         ],
         'webBotAuth' => [
-            'label'             => __('Web Bot Auth (RFC 9421) vérification entrante', 'rankit-agent-ready'),
+            'label'             => __('Web Bot Auth (RFC 9421) inbound verification', 'rankit-agent-ready'),
             'category'          => __('Bot Access Control', 'rankit-agent-ready'),
             /* v0.9.985 : passé à false. Le plugin publie le répertoire
                /.well-known/http-message-signatures-directory mais ne vérifie pas
@@ -134,7 +134,7 @@ function audit_available_checks(): array
             'covered_by_plugin' => false,
         ],
         'agentSkills' => [
-            'label'             => __('Agent Skills (SKILL.md sous /.well-known/agent-skills/)', 'rankit-agent-ready'),
+            'label'             => __('Agent Skills (SKILL.md under /.well-known/agent-skills/)', 'rankit-agent-ready'),
             'category'          => __('API / Auth / MCP', 'rankit-agent-ready'),
             'covered_by_plugin' => true,
         ],
@@ -268,12 +268,12 @@ function render_audit_section(): void
             <div class="rankagre-audit-summary-main">
                 <svg class="rankagre-audit-summary-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
                 <div class="rankagre-audit-summary-text">
-                    <strong><?php esc_html_e('Audit Agent Readiness (Cloudflare)', 'rankit-agent-ready'); ?></strong>
+                    <strong><?php esc_html_e('Agent Readiness audit (Cloudflare)', 'rankit-agent-ready'); ?></strong>
                     <span class="rankagre-audit-summary-meta">
                         <?php
                         printf(
                             /* translators: 1: nombre de checks couverts par le plugin, 2: nombre total de checks */
-                            esc_html__('%1$d checks couverts par le plugin sur %2$d disponibles', 'rankit-agent-ready'),
+                            esc_html__('%1$d checks covered by the plugin out of %2$d available', 'rankit-agent-ready'),
                             (int) $default_count,
                             (int) $total_count
                         );
@@ -291,15 +291,15 @@ function render_audit_section(): void
                 <button type="button"
                         class="rankagre-audit-quick-icon"
                         data-rankagre-sync-trigger
-                        title="<?php esc_attr_e('Synchroniser le score Agent Readiness', 'rankit-agent-ready'); ?>"
-                        aria-label="<?php esc_attr_e('Synchroniser le score Agent Readiness', 'rankit-agent-ready'); ?>">
+                        title="<?php esc_attr_e('Sync Agent Readiness score', 'rankit-agent-ready'); ?>"
+                        aria-label="<?php esc_attr_e('Sync Agent Readiness score', 'rankit-agent-ready'); ?>">
                     <svg class="rankagre-audit-quick-icon-svg" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>
                 </button>
                 <span class="rankagre-audit-summary-expand-hint rankagre-audit-hint-closed">
-                    <?php esc_html_e('Déplier ▾', 'rankit-agent-ready'); ?>
+                    <?php esc_html_e('Expand ▾', 'rankit-agent-ready'); ?>
                 </span>
                 <span class="rankagre-audit-summary-expand-hint rankagre-audit-hint-open">
-                    <?php esc_html_e('Replier ▴', 'rankit-agent-ready'); ?>
+                    <?php esc_html_e('Collapse ▴', 'rankit-agent-ready'); ?>
                 </span>
             </div>
         </summary>
@@ -310,7 +310,7 @@ function render_audit_section(): void
             <div class="rankagre-audit-result-panel" data-rankagre-result-panel>
                 <div class="rankagre-audit-result-empty" data-rankagre-result-empty>
                     <p>
-                        <?php esc_html_e('Aucun audit récent. Cliquez sur « Synchroniser le score » pour lancer un scan via isitagentready.com et afficher le résultat ici.', 'rankit-agent-ready'); ?>
+                        <?php esc_html_e('No recent audit. Click “Sync score” to run a scan via isitagentready.com and show the result here.', 'rankit-agent-ready'); ?>
                     </p>
                 </div>
                 <div class="rankagre-audit-result-loaded" data-rankagre-result-loaded hidden></div>
@@ -325,7 +325,7 @@ function render_audit_section(): void
                 <button type="button" class="button button-primary rankagre-audit-sync-btn" data-rankagre-sync-btn>
                     <svg class="rankagre-audit-sync-icon" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>
                     <span class="rankagre-audit-sync-label" data-rankagre-sync-label>
-                        <?php esc_html_e('Synchroniser le score', 'rankit-agent-ready'); ?>
+                        <?php esc_html_e('Sync score', 'rankit-agent-ready'); ?>
                     </span>
                 </button>
                 <span class="rankagre-audit-sync-timestamp" data-rankagre-sync-timestamp hidden></span>
@@ -340,12 +340,12 @@ function render_audit_section(): void
                 <?php if (!$rankagre_audit_consented) : ?>
                 <label>
                     <input type="checkbox" data-rankagre-audit-consent-box>
-                    <?php esc_html_e('J\'accepte que l\'adresse publique de mon site soit envoyée à isitagentready.com, le scanner public de Cloudflare, pour l\'analyser. Aucune autre donnée n\'est envoyée.', 'rankit-agent-ready'); ?>
+                    <?php esc_html_e('I agree that my site\'s public address is sent to isitagentready.com, Cloudflare\'s public scanner, to analyze it. No other data is sent.', 'rankit-agent-ready'); ?>
                 </label>
                 <?php else : ?>
-                <?php esc_html_e('La synchronisation envoie l\'adresse publique de votre site à isitagentready.com (scanner public de Cloudflare). Aucune autre donnée n\'est envoyée.', 'rankit-agent-ready'); ?>
+                <?php esc_html_e('Syncing sends your site\'s public address to isitagentready.com (Cloudflare\'s public scanner). No other data is sent.', 'rankit-agent-ready'); ?>
                 <?php endif; ?>
-                <?php esc_html_e('Les conditions d\'utilisation et la politique de confidentialité du service sont indiquées dans la section « External services » du readme.', 'rankit-agent-ready'); ?>
+                <?php esc_html_e('The service\'s terms of use and privacy policy are listed in the "External services" section of the readme.', 'rankit-agent-ready'); ?>
             </p>
 
             <p class="rankagre-audit-intro">
@@ -356,7 +356,7 @@ function render_audit_section(): void
                    de voir le détail sur l'UI Cloudflare avec les bons paramètres. */
                 printf(
                     /* translators: %s = lien vers isitagentready.com avec les checks par défaut pré-remplis */
-                    esc_html__('Lancez un audit officiel de votre site via %s, le scanner Cloudflare qui vérifie la conformité aux standards AI Agent émergents.', 'rankit-agent-ready'),
+                    esc_html__('Run an official audit of your site via %s, the Cloudflare scanner that checks compliance with emerging AI agent standards.', 'rankit-agent-ready'),
                     '<a href="' . esc_url($quick_url) . '" target="_blank" rel="noopener noreferrer"><code>isitagentready.com</code></a>'
                 );
                 ?>
@@ -378,8 +378,8 @@ function render_audit_section(): void
                         echo esc_html(sprintf(
                             /* translators: %d = nombre de checks couverts par le plugin (calculé dynamiquement) */
                             _n(
-                                'Par défaut, %d check est sélectionné',
-                                'Par défaut, %d checks sont sélectionnés',
+                                'By default, %d check is selected',
+                                'By default, %d checks are selected',
                                 $rankagre_default_checks_count,
                                 'rankit-agent-ready'
                             ),
@@ -387,7 +387,7 @@ function render_audit_section(): void
                         ));
                         ?>
                     </strong> —
-                    <?php esc_html_e('ceux que Rankit Agent Ready implémente directement. Vous pouvez en sélectionner d\'autres pour tester des standards orthogonaux (OAuth, MCP Server Card, etc.).', 'rankit-agent-ready'); ?>
+                    <?php esc_html_e('the ones Rankit Agent Ready implements directly. You can select others to test unrelated standards (OAuth, MCP Server Card, etc.).', 'rankit-agent-ready'); ?>
                 </p>
             </div>
 
@@ -430,11 +430,11 @@ function render_audit_section(): void
                         <?php
                         echo esc_html(sprintf(
                             /* translators: %d = nombre de checks couverts par le plugin */
-                            _n('%d check couvert par le plugin', '%d checks couverts par le plugin', $covered_total, 'rankit-agent-ready'),
+                            _n('%d check covered by the plugin', '%d checks covered by the plugin', $covered_total, 'rankit-agent-ready'),
                             $covered_total
                         ));
                         ?>
-                        <span class="rankagre-audit-block-sub"><?php esc_html_e('— actifs automatiquement', 'rankit-agent-ready'); ?></span>
+                        <span class="rankagre-audit-block-sub"><?php esc_html_e('— enabled automatically', 'rankit-agent-ready'); ?></span>
                     </p>
                     <?php foreach ($covered_by_cat as $cat_label => $cat_checks) : ?>
                         <fieldset class="rankagre-audit-category rankagre-audit-category-covered">
@@ -463,11 +463,11 @@ function render_audit_section(): void
                         <?php
                         echo esc_html(sprintf(
                             /* translators: %d = nombre de standards émergents non couverts */
-                            _n('%d standard émergent non couvert', '%d standards émergents non couverts', $emerging_total, 'rankit-agent-ready'),
+                            _n('%d emerging standard not covered', '%d emerging standards not covered', $emerging_total, 'rankit-agent-ready'),
                             $emerging_total
                         ));
                         ?>
-                        <span class="rankagre-audit-block-sub"><?php esc_html_e('— cochez pour inclure dans le scan officiel', 'rankit-agent-ready'); ?></span>
+                        <span class="rankagre-audit-block-sub"><?php esc_html_e('— check to include in the official scan', 'rankit-agent-ready'); ?></span>
                     </summary>
                     <?php foreach ($emerging_by_cat as $cat_label => $cat_checks) : ?>
                         <fieldset class="rankagre-audit-category rankagre-audit-category-emerging">
@@ -496,10 +496,10 @@ function render_audit_section(): void
                        data-base-url="<?php echo esc_attr(RANKAGRE_AUDIT_PUBLIC_URL . '/' . $domain); ?>"
                        class="button button-primary button-large rankagre-audit-launch-btn">
                         <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:middle;margin-right:4px"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-                        <?php esc_html_e('Lancer l\'audit Cloudflare', 'rankit-agent-ready'); ?>
+                        <?php esc_html_e('Run the Cloudflare audit', 'rankit-agent-ready'); ?>
                     </a>
                     <span class="rankagre-audit-note">
-                        <?php esc_html_e('Ouvre isitagentready.com dans un nouvel onglet — le scan prend environ 20 à 30 secondes.', 'rankit-agent-ready'); ?>
+                        <?php esc_html_e('Opens isitagentready.com in a new tab — the scan takes about 20 to 30 seconds.', 'rankit-agent-ready'); ?>
                     </span>
                 </div>
 
@@ -561,7 +561,7 @@ add_action('admin_print_footer_scripts', function () {
                 link.style.pointerEvents = 'none';
                 link.style.opacity = '0.5';
                 link.setAttribute('href', '#');
-                link.setAttribute('title', <?php echo wp_json_encode(__('Veuillez sélectionner au moins un check.', 'rankit-agent-ready')); ?>);
+                link.setAttribute('title', <?php echo wp_json_encode(__('Please select at least one check.', 'rankit-agent-ready')); ?>);
                 return;
             }
 
@@ -582,7 +582,7 @@ add_action('admin_print_footer_scripts', function () {
         link.addEventListener('click', function (e) {
             if (link.getAttribute('aria-disabled') === 'true') {
                 e.preventDefault();
-                window.alert(<?php echo wp_json_encode(__('Veuillez sélectionner au moins un check à effectuer.', 'rankit-agent-ready')); ?>);
+                window.alert(<?php echo wp_json_encode(__('Please select at least one check to run.', 'rankit-agent-ready')); ?>);
             }
         });
 
@@ -616,38 +616,38 @@ add_action('admin_print_footer_scripts', function () {
 
         // Labels FR localisés depuis PHP (i18n-friendly)
         var i18n = {
-            syncing:         <?php echo wp_json_encode(__('Scan en cours… (20–30s)', 'rankit-agent-ready')); ?>,
-            sync:            <?php echo wp_json_encode(__('Synchroniser le score', 'rankit-agent-ready')); ?>,
+            syncing:         <?php echo wp_json_encode(__('Scanning… (20–30s)', 'rankit-agent-ready')); ?>,
+            sync:            <?php echo wp_json_encode(__('Sync score', 'rankit-agent-ready')); ?>,
             lastScan:        <?php
                 /* translators: %s = relative timestamp (e.g. "il y a 5 min") */
-                echo wp_json_encode(__('Dernier scan : %s', 'rankit-agent-ready')); ?>,
-            justNow:         <?php echo wp_json_encode(__('à l\'instant', 'rankit-agent-ready')); ?>,
+                echo wp_json_encode(__('Last scan: %s', 'rankit-agent-ready')); ?>,
+            justNow:         <?php echo wp_json_encode(__('just now', 'rankit-agent-ready')); ?>,
             minutesAgo:      <?php
                 /* translators: %d = number of minutes */
-                echo wp_json_encode(__('il y a %d min', 'rankit-agent-ready')); ?>,
+                echo wp_json_encode(__('%d min ago', 'rankit-agent-ready')); ?>,
             hoursAgo:        <?php
                 /* translators: %d = number of hours */
-                echo wp_json_encode(__('il y a %d h', 'rankit-agent-ready')); ?>,
+                echo wp_json_encode(__('%d h ago', 'rankit-agent-ready')); ?>,
             daysAgo:         <?php
                 /* translators: %d = number of days */
-                echo wp_json_encode(__('il y a %d j', 'rankit-agent-ready')); ?>,
+                echo wp_json_encode(__('%d d ago', 'rankit-agent-ready')); ?>,
             level:           <?php
                 /* translators: %d = numeric Cloudflare level (0-5) */
-                echo wp_json_encode(__('Niveau %d', 'rankit-agent-ready')); ?>,
+                echo wp_json_encode(__('Level %d', 'rankit-agent-ready')); ?>,
             scoreSuffix:     <?php echo wp_json_encode(__('/100', 'rankit-agent-ready')); ?>,
             cat_discoverability:      <?php echo wp_json_encode(__('Discoverability', 'rankit-agent-ready')); ?>,
             cat_contentAccessibility: <?php echo wp_json_encode(__('Content', 'rankit-agent-ready')); ?>,
             cat_botAccessControl:     <?php echo wp_json_encode(__('Bot Access', 'rankit-agent-ready')); ?>,
             cat_discovery:            <?php echo wp_json_encode(__('Discovery', 'rankit-agent-ready')); ?>,
             cat_commerce:             <?php echo wp_json_encode(__('Commerce', 'rankit-agent-ready')); ?>,
-            commerceExcluded:         <?php echo wp_json_encode(__('(hors score)', 'rankit-agent-ready')); ?>,
-            errorTitle:      <?php echo wp_json_encode(__('Erreur lors du scan', 'rankit-agent-ready')); ?>,
-            consentRequired: <?php echo wp_json_encode(__('Cochez d\'abord la case d\'accord pour envoyer l\'adresse du site à isitagentready.com.', 'rankit-agent-ready')); ?>,
-            timeoutError:    <?php echo wp_json_encode(__('Le scan a dépassé 50 secondes sans réponse. Cloudflare peut avoir activé une protection bot. Patientez 1 minute avant de réessayer.', 'rankit-agent-ready')); ?>,
-            siteErrorTitle:  <?php echo wp_json_encode(__('Le site cible n\'a pas répondu', 'rankit-agent-ready')); ?>,
-            historyTitle:    <?php echo wp_json_encode(__('Évolution récente', 'rankit-agent-ready')); ?>,
-            historyEmpty:    <?php echo wp_json_encode(__('Un seul scan effectué — l\'historique apparaîtra après le prochain scan.', 'rankit-agent-ready')); ?>,
-            viewOnCloudflare: <?php echo wp_json_encode(__('Voir le détail complet sur Cloudflare', 'rankit-agent-ready')); ?>,
+            commerceExcluded:         <?php echo wp_json_encode(__('(not scored)', 'rankit-agent-ready')); ?>,
+            errorTitle:      <?php echo wp_json_encode(__('Scan error', 'rankit-agent-ready')); ?>,
+            consentRequired: <?php echo wp_json_encode(__('First tick the consent box to send the site address to isitagentready.com.', 'rankit-agent-ready')); ?>,
+            timeoutError:    <?php echo wp_json_encode(__('The scan got no response after 50 seconds. Cloudflare may have enabled bot protection. Wait 1 minute before trying again.', 'rankit-agent-ready')); ?>,
+            siteErrorTitle:  <?php echo wp_json_encode(__('The target site did not respond', 'rankit-agent-ready')); ?>,
+            historyTitle:    <?php echo wp_json_encode(__('Recent trend', 'rankit-agent-ready')); ?>,
+            historyEmpty:    <?php echo wp_json_encode(__('Only one scan so far — history will appear after the next scan.', 'rankit-agent-ready')); ?>,
+            viewOnCloudflare: <?php echo wp_json_encode(__('View full details on Cloudflare', 'rankit-agent-ready')); ?>,
         };
 
         // === Couleurs alignées strictement sur Cloudflare CSS (oklch → hex) ===
@@ -1207,7 +1207,7 @@ function handle_ajax_run_audit(): void
 {
     // ===== Sécurité : capacité + nonce =====
     if (!current_user_can('manage_options')) {
-        wp_send_json_error(['message' => __('Permissions insuffisantes.', 'rankit-agent-ready')], 403);
+        wp_send_json_error(['message' => __('Insufficient permissions.', 'rankit-agent-ready')], 403);
     }
     check_ajax_referer('rankagre_audit_nonce', 'nonce');
 
@@ -1217,7 +1217,7 @@ function handle_ajax_run_audit(): void
     if (!get_option('rankagre_audit_consent')) {
         if (empty($_POST['consent'])) {
             wp_send_json_error([
-                'message' => __('Cochez d\'abord la case d\'accord pour envoyer l\'adresse du site à isitagentready.com.', 'rankit-agent-ready'),
+                'message' => __('First tick the consent box to send the site address to isitagentready.com.', 'rankit-agent-ready'),
                 'code'    => 'consent_required',
             ], 400);
         }
@@ -1228,7 +1228,7 @@ function handle_ajax_run_audit(): void
     $rate_key = RANKAGRE_AUDIT_RATE_LIMIT_TRANSIENT . '_' . get_current_user_id();
     if (get_transient($rate_key)) {
         wp_send_json_error([
-            'message' => __('Veuillez patienter au moins 60 secondes entre deux audits.', 'rankit-agent-ready'),
+            'message' => __('Please wait at least 60 seconds between two audits.', 'rankit-agent-ready'),
             'code'    => 'rate_limited',
         ], 429);
     }
@@ -1271,7 +1271,7 @@ function handle_ajax_run_audit(): void
         wp_send_json_error([
             'message' => sprintf(
                 /* translators: %s = message d'erreur technique */
-                __('Erreur lors de l\'appel à isitagentready.com : %s', 'rankit-agent-ready'),
+                __('Error while calling isitagentready.com: %s', 'rankit-agent-ready'),
                 $response->get_error_message()
             ),
             'code'    => 'transport_error',
@@ -1285,7 +1285,7 @@ function handle_ajax_run_audit(): void
         wp_send_json_error([
             'message'     => sprintf(
                 /* translators: %d = code HTTP */
-                __('isitagentready.com a retourné un statut HTTP %d.', 'rankit-agent-ready'),
+                __('isitagentready.com returned HTTP status %d.', 'rankit-agent-ready'),
                 $http_status
             ),
             'code'        => 'http_error',
@@ -1297,7 +1297,7 @@ function handle_ajax_run_audit(): void
     $decoded = json_decode($body, true);
     if (!is_array($decoded)) {
         wp_send_json_error([
-            'message' => __('Réponse non-JSON depuis isitagentready.com.', 'rankit-agent-ready'),
+            'message' => __('Non-JSON response from isitagentready.com.', 'rankit-agent-ready'),
             'code'    => 'invalid_json',
             'body'    => substr($body, 0, 500),
         ], 502);
@@ -1335,7 +1335,7 @@ function handle_ajax_run_audit(): void
 function handle_ajax_get_result(): void
 {
     if (!current_user_can('manage_options')) {
-        wp_send_json_error(['message' => __('Permissions insuffisantes.', 'rankit-agent-ready')], 403);
+        wp_send_json_error(['message' => __('Insufficient permissions.', 'rankit-agent-ready')], 403);
     }
     check_ajax_referer('rankagre_audit_nonce', 'nonce');
 

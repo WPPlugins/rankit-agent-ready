@@ -55,7 +55,7 @@ function register_dashboard_widget(): void
 
     wp_add_dashboard_widget(
         'rankagre_dashboard_widget',                                      // ID DOM (préfixé rankagre_)
-        __('Rankit Agent Ready · Activité IA', 'rankit-agent-ready'),        // Titre visible
+        __('Rankit Agent Ready · AI activity', 'rankit-agent-ready'),        // Titre visible
         __NAMESPACE__ . '\\render_dashboard_widget'                    // Callback de rendu
     );
 }
@@ -78,7 +78,7 @@ function render_dashboard_widget(): void
        Période 7 jours pour rester focus sur l'activité récente.
        get_analytics_data() retourne {total, by_bot, daily, top_posts, coverage}. */
     if (!function_exists(__NAMESPACE__ . '\\get_analytics_data')) {
-        echo '<p>' . esc_html__('Module analytics non disponible.', 'rankit-agent-ready') . '</p>';
+        echo '<p>' . esc_html__('Analytics module not available.', 'rankit-agent-ready') . '</p>';
         return;
     }
 
@@ -100,7 +100,7 @@ function render_dashboard_widget(): void
         $delta_label = sprintf('%+d%%', $delta_pct);
         $delta_color = $delta_pct > 5 ? '#15803d' : ($delta_pct < -5 ? '#b91c1c' : '#6b7280');
     } elseif ($total_7d > 0) {
-        $delta_label = __('nouveau', 'rankit-agent-ready');
+        $delta_label = __('new', 'rankit-agent-ready');
         $delta_color = '#15803d';
     }
 
@@ -129,7 +129,7 @@ function render_dashboard_widget(): void
         <!-- Hero : KPI principal hits 7 jours + delta -->
         <div class="rankagre-dw-hero">
             <span class="rankagre-dw-hero-num"><?php echo esc_html(number_format_i18n($total_7d)); ?></span>
-            <span class="rankagre-dw-hero-unit"><?php esc_html_e('hits IA sur 7 jours', 'rankit-agent-ready'); ?></span>
+            <span class="rankagre-dw-hero-unit"><?php esc_html_e('AI hits over 7 days', 'rankit-agent-ready'); ?></span>
             <?php if ($delta_label !== '') : ?>
                 <span class="rankagre-dw-hero-delta" style="color:<?php echo esc_attr($delta_color); ?>;">
                     <?php echo esc_html($delta_label); ?>
@@ -139,10 +139,10 @@ function render_dashboard_widget(): void
 
         <!-- Top 3 bots -->
         <div class="rankagre-dw-section">
-            <h4><?php esc_html_e('Top crawlers IA', 'rankit-agent-ready'); ?></h4>
+            <h4><?php esc_html_e('Top AI crawlers', 'rankit-agent-ready'); ?></h4>
             <?php if (empty($top_bots)) : ?>
                 <div class="rankagre-dw-empty">
-                    <?php esc_html_e('Aucun hit détecté sur les 7 derniers jours.', 'rankit-agent-ready'); ?>
+                    <?php esc_html_e('No hits detected in the last 7 days.', 'rankit-agent-ready'); ?>
                 </div>
             <?php else : ?>
                 <?php foreach ($top_bots as $bot_name => $bot_hits) :
@@ -162,9 +162,9 @@ function render_dashboard_widget(): void
         <!-- Top 3 articles -->
         <?php if (!empty($top_posts)) : ?>
             <div class="rankagre-dw-section">
-                <h4><?php esc_html_e('Articles les plus consultés', 'rankit-agent-ready'); ?></h4>
+                <h4><?php esc_html_e('Most viewed posts', 'rankit-agent-ready'); ?></h4>
                 <?php foreach ($top_posts as $post_id => $post_data) :
-                    $title = $post_data['title'] ?? __('(sans titre)', 'rankit-agent-ready');
+                    $title = $post_data['title'] ?? __('(untitled)', 'rankit-agent-ready');
                     $hits = (int) ($post_data['total'] ?? 0);
                     $edit_url = get_edit_post_link($post_id);
                 ?>
@@ -190,7 +190,7 @@ function render_dashboard_widget(): void
                 <?php
                 printf(
                     /* translators: 1: nombre articles touchés, 2: total publiés, 3: pourcentage */
-                    esc_html__('Couverture : %1$s / %2$s articles (%3$s%%)', 'rankit-agent-ready'),
+                    esc_html__('Coverage: %1$s / %2$s posts (%3$s%%)', 'rankit-agent-ready'),
                     '<strong>' . esc_html(number_format_i18n((int) $coverage['covered'])) . '</strong>',
                     esc_html(number_format_i18n((int) $coverage['total'])),
                     esc_html((string) $coverage['percent'])
@@ -198,7 +198,7 @@ function render_dashboard_widget(): void
                 ?>
             </span>
             <a href="<?php echo esc_url($analytics_url); ?>" class="rankagre-dw-cta">
-                <?php esc_html_e('Détails', 'rankit-agent-ready'); ?>
+                <?php esc_html_e('Details', 'rankit-agent-ready'); ?>
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
             </a>
         </div>

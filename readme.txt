@@ -5,7 +5,7 @@ Tags: ai, markdown, robots.txt, ai crawlers, content signals
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 8.0
-Stable tag: 1.0.1
+Stable tag: 1.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -44,8 +44,9 @@ Refusing training does not remove you from AI answers: AI search and assistant c
 
 * 10 MCP abilities through the WordPress Abilities API (WordPress 6.9+): readiness score, crawler statistics, bot policy… Write abilities require confirmation.
 * Open Knowledge Format (OKF) export of your published content, and an optional `/okf/` endpoint (off by default).
+* Search for AI agents (off by default): an agent asks a question at `/.well-known/search?q=…` and gets the most relevant passages of your site in Markdown, instead of crawling page after page. The endpoint is advertised with `agent:` meta tags, in Markdown front matter and in llms.txt, following the "Search for Agents" convention introduced by Cloudflare in November 2026. It runs on your own WordPress: no external service, no remote index.
 
-Also: setup wizard, optional "Summarize with AI" widget, settings export and import, WPML and Polylang support. Everything sensitive is opt-in: no credit link on your site, no data sent anywhere unless you turn it on.
+Also: setup wizard, optional "Summarize with AI" widget (position and colors adjustable without CSS), settings export and import, WPML and Polylang support. Everything sensitive is opt-in: no credit link on your site, no data sent anywhere unless you turn it on.
 
 == Installation ==
 
@@ -96,6 +97,16 @@ OKF (Open Knowledge Format) packages your published posts and pages as Markdown 
 = What do I need for the MCP abilities? =
 
 WordPress 6.9 or later (Abilities API). To connect a desktop client such as Claude Desktop, install the official MCP Adapter plugin. Write abilities always ask for confirmation in the MCP client before running.
+
+= How does the search for AI agents work? =
+
+When you turn it on (AI Discovery tab), your site answers at `/.well-known/search`. An agent sends its question with `GET /.well-known/search?q=your+question` and receives a Markdown document: one block per result with the path of the page, a relevance score, its title, its URL, its Markdown URL and the most relevant passage. On servers that allow it, the HTTP `QUERY` method (RFC 10008) is accepted too, with a plain-text body or a JSON body such as `{"q": "your question"}`.
+
+Agents discover the endpoint through four meta tags added to your pages (`agent:instructions`, `agent:endpoint`, `agent:method`, `agent:documentation`), through an `agent:` block in the front matter of Markdown responses, and through a line in llms.txt.
+
+The search only covers content the plugin already exposes in Markdown: drafts, private posts, password-protected posts and excluded content are never returned, and bots you block in your access policy cannot search either. It matches the words of the question (keyword relevance), not their meaning. Results are cached for ten minutes and uncached searches are rate-limited. The plugin counts searches and keeps the most frequent questions on your site, without any IP address; nothing is sent anywhere.
+
+If your site is behind Cloudflare with their "Search for Agents" feature enabled, leave this option off: Cloudflare already answers at this address.
 
 = Does the plugin send data to external servers? =
 
@@ -163,6 +174,16 @@ The plugin bundles these open-source libraries, unmodified except for a namespac
 
 == Changelog ==
 
+= 1.1.0 =
+* New: search for AI agents. An optional `/.well-known/search` endpoint returns the most relevant passages of your site in Markdown, advertised with `agent:` meta tags, Markdown front matter and llms.txt ("Search for Agents" convention). Runs entirely on your site. Off by default; see the FAQ.
+* New: the "Summarize with AI" widget can be placed at the beginning of posts, at the end, or both, and its colors, corner radius and alignment can be set from the settings, without CSS.
+* Improved: the regeneration of .md files now lists the contents it could not process, with the reason (shared address, unwritable file, conversion error, server limit), and resumes by itself when a batch makes the server fail instead of stopping.
+* Fixed: an error raised by a shortcode or a page builder during the Markdown conversion could interrupt the saving of a post.
+* Improved: requests sent with `Accept: text/markdown` now get Markdown on sites where a cache plugin serves HTML from .htaccess.
+* Fixed: on those sites, AI crawlers received the cached HTML home page instead of Markdown.
+* The plugin's source strings are now in English, with the French translation bundled, so that other languages can be translated on translate.wordpress.org.
+* Fixed: a few texts that stayed in French on English sites (llms.txt entries, update notice, WP-CLI messages).
+
 = 1.0.1 =
 * Fixed: on wide screens, the whole WordPress admin (side menu included) was centered and pushed down on the plugin screens. A style meant for the standalone diagnostics page was loaded on the settings screens.
 * Fixed: the standalone diagnostics page (Tests & Tools) is styled again.
@@ -178,6 +199,9 @@ The plugin bundles these open-source libraries, unmodified except for a namespac
 The full version history is in `changelog.txt`.
 
 == Upgrade Notice ==
+
+= 1.1.0 =
+Adds an optional search endpoint for AI agents, widget position and appearance settings, and better Markdown delivery behind cache plugins.
 
 = 1.0.1 =
 Fixes the layout of the plugin screens on wide displays.

@@ -265,12 +265,12 @@ register_deactivation_hook(__DIR__ . '/rankit-agent-ready.php', static function 
 add_action('wp_ajax_rankagre_toggle_bot_lock', static function () {
     // 1. Capability check
     if (!current_user_can('manage_options')) {
-        wp_send_json_error(['message' => __('Permission insuffisante.', 'rankit-agent-ready')], 403);
+        wp_send_json_error(['message' => __('Insufficient permissions.', 'rankit-agent-ready')], 403);
     }
     // 2. Nonce check
     $nonce = isset($_POST['nonce']) ? sanitize_text_field(wp_unslash($_POST['nonce'])) : '';
     if (!wp_verify_nonce($nonce, 'rankagre_lock_toggle')) {
-        wp_send_json_error(['message' => __('Jeton invalide.', 'rankit-agent-ready')], 403);
+        wp_send_json_error(['message' => __('Invalid token.', 'rankit-agent-ready')], 403);
     }
     // 3. Parsing des inputs avec defense-in-depth
     $bot    = isset($_POST['bot'])    ? sanitize_text_field(wp_unslash($_POST['bot']))    : '';
@@ -279,12 +279,12 @@ add_action('wp_ajax_rankagre_toggle_bot_lock', static function () {
     $state  = $state ? 1 : 0;
 
     if (!in_array($target, ['robots', 'htaccess'], true)) {
-        wp_send_json_error(['message' => __('Cible invalide.', 'rankit-agent-ready')], 400);
+        wp_send_json_error(['message' => __('Invalid target.', 'rankit-agent-ready')], 400);
     }
     // 4. Whitelist UA stricte : on ne peut toggler QUE des bots reconnus
     $allowed_uas = htaccess_blockable_uas();
     if (!in_array($bot, $allowed_uas, true)) {
-        wp_send_json_error(['message' => __('Bot non reconnu.', 'rankit-agent-ready')], 400);
+        wp_send_json_error(['message' => __('Unrecognized bot.', 'rankit-agent-ready')], 400);
     }
 
     if ($target === 'robots') {

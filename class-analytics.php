@@ -67,7 +67,7 @@ function get_post_hits_table(): string
         // Cas pathologique : wp-config.php compromis ou mal configuré.
         // wp_die() plutôt qu'interpolation silencieuse d'une chaîne dangereuse.
         wp_die(
-            esc_html__('Configuration WordPress invalide : $table_prefix doit contenir uniquement des caractères alphanumériques et underscore.', 'rankit-agent-ready'),
+            esc_html__('Invalid WordPress configuration: $table_prefix must contain only alphanumeric characters and underscores.', 'rankit-agent-ready'),
             '',
             ['response' => 500]
         );
@@ -438,20 +438,20 @@ function tracking_categories(): array
 {
     return [
         RANKAGRE_CAT_SEO => [
-            'label'       => __('Crawlers SEO commerciaux', 'rankit-agent-ready'),
-            'description' => __('Outils SEO payants (Ahrefs, Semrush, BLEXBot, MJ12bot, etc.)', 'rankit-agent-ready'),
+            'label'       => __('Commercial SEO crawlers', 'rankit-agent-ready'),
+            'description' => __('Paid SEO tools (Ahrefs, Semrush, BLEXBot, MJ12bot, etc.)', 'rankit-agent-ready'),
             'setting_key' => 'track_seo_bots',
             'list_fn'     => __NAMESPACE__ . '\\bot_filter_seo_list',
         ],
         RANKAGRE_CAT_SCRAPER => [
-            'label'       => __('Scrapers commerciaux et bots gourmands', 'rankit-agent-ready'),
-            'description' => __('Bots qui consomment des ressources sans apporter de valeur (Petal, Sogou, Linguee, Zoominfo, Zyte, etc.)', 'rankit-agent-ready'),
+            'label'       => __('Commercial scrapers and resource-hungry bots', 'rankit-agent-ready'),
+            'description' => __('Bots that consume resources without adding value (Petal, Sogou, Linguee, Zoominfo, Zyte, etc.)', 'rankit-agent-ready'),
             'setting_key' => 'track_scraper_bots',
             'list_fn'     => __NAMESPACE__ . '\\bot_filter_commercial_list',
         ],
         RANKAGRE_CAT_SEARCH => [
-            'label'       => __('Search engines legit (lecture seule)', 'rankit-agent-ready'),
-            'description' => __('Moteurs de recherche majeurs (Googlebot, Bingbot, Yandex, Baidu, Apple, Brave, etc.) — protégés contre tout blocage accidentel', 'rankit-agent-ready'),
+            'label'       => __('Legitimate search engines (read-only)', 'rankit-agent-ready'),
+            'description' => __('Major search engines (Googlebot, Bingbot, Yandex, Baidu, Apple, Brave, etc.) — protected against accidental blocking', 'rankit-agent-ready'),
             'setting_key' => 'track_search_bots',
             'list_fn'     => __NAMESPACE__ . '\\bot_filter_whitelist',
         ],
@@ -1799,7 +1799,7 @@ function get_analytics_data(int $days = 30): array
             $title = get_the_title($post_id);
             $url = get_permalink($post_id);
             /* translators: %d: numeric post ID */
-            if (empty($title)) $title = sprintf(__('Article #%d', 'rankit-agent-ready'), $post_id);
+            if (empty($title)) $title = sprintf(__('Post #%d', 'rankit-agent-ready'), $post_id);
             $top_posts[] = [
                 'post_id' => $post_id,
                 'title'   => $title,
@@ -1906,7 +1906,7 @@ add_action('admin_init', function () {
 
     set_transient('rankagre_admin_notice', [
         'type' => 'success',
-        'message' => __('Données analytics effacées.', 'rankit-agent-ready'),
+        'message' => __('Analytics data cleared.', 'rankit-agent-ready'),
     ], 60);
     wp_safe_redirect(admin_url('admin.php?page=rankit-agent-ready#dashboard'));
     exit;
@@ -1960,15 +1960,15 @@ function render_analytics_block(): void
         <div class="rankagre-analytics-disabled">
             <h3 class="rankagre-analytics-title">
                 <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:18px;height:18px;flex-shrink:0;vertical-align:-3px;margin-right:6px"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
-                <?php esc_html_e('Activité IA', 'rankit-agent-ready'); ?>
+                <?php esc_html_e('AI activity', 'rankit-agent-ready'); ?>
             </h3>
             <p style="margin:0 0 10px;font-size:13px;color:#50575e">
-                <?php esc_html_e('Activez le suivi des hits IA pour voir combien de fois ClaudeBot, GPTBot, PerplexityBot et 20 autres bots IA visitent votre site, sur quels articles, et avec quelle fréquence.', 'rankit-agent-ready'); ?>
+                <?php esc_html_e('Enable AI hit tracking to see how often ClaudeBot, GPTBot, PerplexityBot and 20 other AI bots visit your site, which posts they read, and how frequently.', 'rankit-agent-ready'); ?>
             </p>
             <p style="margin:0;font-size:12px;color:#787c82">
-                <?php esc_html_e('Activable dans', 'rankit-agent-ready'); ?>
+                <?php esc_html_e('Can be enabled in', 'rankit-agent-ready'); ?>
                 <a href="<?php echo esc_url(admin_url('admin.php?page=rankit-agent-ready#config')); ?>" class="rankagre-tab-link" data-target-tab="config"><?php esc_html_e('Configuration', 'rankit-agent-ready'); ?></a>
-                <?php esc_html_e('> Activité IA.', 'rankit-agent-ready'); ?>
+                <?php esc_html_e('> AI activity.', 'rankit-agent-ready'); ?>
             </p>
         </div>
         <?php
@@ -1983,10 +1983,10 @@ function render_analytics_block(): void
         <div class="rankagre-analytics-empty">
             <h3 class="rankagre-analytics-title">
                 <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:18px;height:18px;flex-shrink:0;vertical-align:-3px;margin-right:6px"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
-                <?php esc_html_e('Activité IA des 30 derniers jours', 'rankit-agent-ready'); ?>
+                <?php esc_html_e('AI activity over the last 30 days', 'rankit-agent-ready'); ?>
             </h3>
             <p style="margin:0 0 16px;font-size:13px;color:#50575e;font-style:italic">
-                <?php esc_html_e('Aucun hit IA enregistré pour le moment. Le suivi est actif. Les données apparaîtront ici dès que ClaudeBot, GPTBot ou un autre bot IA visitera votre site.', 'rankit-agent-ready'); ?>
+                <?php esc_html_e('No AI hits recorded yet. Tracking is active. Data will appear here as soon as ClaudeBot, GPTBot or another AI bot visits your site.', 'rankit-agent-ready'); ?>
             </p>
             <?php render_tracking_explanation(); ?>
         </div>
@@ -2024,15 +2024,15 @@ function render_analytics_block(): void
         <div class="rankagre-analytics-header">
             <h3 class="rankagre-analytics-title">
                 <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:18px;height:18px;flex-shrink:0;vertical-align:-3px;margin-right:6px"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
-                <?php esc_html_e('Activité IA des 30 derniers jours', 'rankit-agent-ready'); ?>
+                <?php esc_html_e('AI activity over the last 30 days', 'rankit-agent-ready'); ?>
             </h3>
             <div class="rankagre-analytics-actions">
                 <a href="<?php echo esc_url($export_url); ?>" class="button button-small">
                     <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:12px;height:12px;vertical-align:-2px;margin-right:3px"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                    <?php esc_html_e('Exporter CSV', 'rankit-agent-ready'); ?>
+                    <?php esc_html_e('Export CSV', 'rankit-agent-ready'); ?>
                 </a>
-                <a href="<?php echo esc_url($reset_url); ?>" class="rankagre-link-destructive" data-rankagre-confirm="<?php echo esc_attr(__('Effacer toutes les données analytics ? Cette action est irréversible.', 'rankit-agent-ready')); ?>">
-                    <?php esc_html_e('Réinitialiser', 'rankit-agent-ready'); ?>
+                <a href="<?php echo esc_url($reset_url); ?>" class="rankagre-link-destructive" data-rankagre-confirm="<?php echo esc_attr(__('Clear all analytics data? This cannot be undone.', 'rankit-agent-ready')); ?>">
+                    <?php esc_html_e('Reset', 'rankit-agent-ready'); ?>
                 </a>
             </div>
         </div>
@@ -2040,19 +2040,19 @@ function render_analytics_block(): void
         <div class="rankagre-analytics-stats">
             <div class="rankagre-analytics-stat">
                 <span class="rankagre-analytics-stat-value"><?php echo esc_html(number_format_i18n($data['total'])); ?></span>
-                <span class="rankagre-analytics-stat-label"><?php esc_html_e('hits IA total', 'rankit-agent-ready'); ?></span>
+                <span class="rankagre-analytics-stat-label"><?php esc_html_e('total AI hits', 'rankit-agent-ready'); ?></span>
             </div>
             <div class="rankagre-analytics-stat">
                 <span class="rankagre-analytics-stat-value"><?php echo esc_html(count($data['by_bot'])); ?></span>
-                <span class="rankagre-analytics-stat-label"><?php esc_html_e('bots distincts', 'rankit-agent-ready'); ?></span>
+                <span class="rankagre-analytics-stat-label"><?php esc_html_e('unique bots', 'rankit-agent-ready'); ?></span>
             </div>
             <div class="rankagre-analytics-stat">
                 <span class="rankagre-analytics-stat-value"><?php echo esc_html($data['coverage']['covered']); ?> / <?php echo esc_html($data['coverage']['total']); ?></span>
-                <span class="rankagre-analytics-stat-label"><?php esc_html_e('articles touchés', 'rankit-agent-ready'); ?> (<?php echo esc_html($data['coverage']['percent']); ?>%)</span>
+                <span class="rankagre-analytics-stat-label"><?php esc_html_e('posts reached', 'rankit-agent-ready'); ?> (<?php echo esc_html($data['coverage']['percent']); ?>%)</span>
             </div>
-            <div class="rankagre-analytics-stat <?php echo $rejected['total'] > 100 ? 'rankagre-analytics-stat-warning' : ''; ?>" title="<?php esc_attr_e('Hits rejetés par le rate limiting (anti-DoS) sur les 24 dernières heures.', 'rankit-agent-ready'); ?>">
+            <div class="rankagre-analytics-stat <?php echo $rejected['total'] > 100 ? 'rankagre-analytics-stat-warning' : ''; ?>" title="<?php esc_attr_e('Hits rejected by rate limiting (anti-DoS) over the last 24 hours.', 'rankit-agent-ready'); ?>">
                 <span class="rankagre-analytics-stat-value"><?php echo esc_html(number_format_i18n($rejected['total'])); ?></span>
-                <span class="rankagre-analytics-stat-label"><?php esc_html_e('rejets 24h (sécurité)', 'rankit-agent-ready'); ?></span>
+                <span class="rankagre-analytics-stat-label"><?php esc_html_e('rejections 24h (security)', 'rankit-agent-ready'); ?></span>
             </div>
         </div>
 
@@ -2064,31 +2064,31 @@ function render_analytics_block(): void
                 <line x1="12" y1="17" x2="12.01" y2="17"/>
             </svg>
             <div>
-                <strong><?php esc_html_e('Activité de rate limiting élevée détectée', 'rankit-agent-ready'); ?></strong>
+                <strong><?php esc_html_e('High rate-limiting activity detected', 'rankit-agent-ready'); ?></strong>
                 <p>
                     <?php
                     printf(
                         /* translators: %d: number of hits rejected by rate limiting in the last 24 hours */
-                        esc_html__('%d hits ont été rejetés par le rate limiting sur les dernières 24h. Détail :', 'rankit-agent-ready'),
+                        esc_html__('%d hits were rejected by rate limiting over the last 24h. Details:', 'rankit-agent-ready'),
                         (int) $rejected['total']
                     );
                     ?>
                     <span class="rankagre-rejected-detail"><?php
                         $detail_parts = [];
                         if ($rejected['by_reason']['rate_limit_ip'] > 0) {
-                            $detail_parts[] = sprintf('%d %s', $rejected['by_reason']['rate_limit_ip'], __('par IP', 'rankit-agent-ready'));
+                            $detail_parts[] = sprintf('%d %s', $rejected['by_reason']['rate_limit_ip'], __('per IP', 'rankit-agent-ready'));
                         }
                         if ($rejected['by_reason']['rate_limit_global'] > 0) {
-                            $detail_parts[] = sprintf('%d %s', $rejected['by_reason']['rate_limit_global'], __('quota global', 'rankit-agent-ready'));
+                            $detail_parts[] = sprintf('%d %s', $rejected['by_reason']['rate_limit_global'], __('global quota', 'rankit-agent-ready'));
                         }
                         if ($rejected['by_reason']['rate_limit_endpoint'] > 0) {
-                            $detail_parts[] = sprintf('%d %s', $rejected['by_reason']['rate_limit_endpoint'], __('endpoint .md', 'rankit-agent-ready'));
+                            $detail_parts[] = sprintf('%d %s', $rejected['by_reason']['rate_limit_endpoint'], __('.md endpoint', 'rankit-agent-ready'));
                         }
                         echo esc_html(implode(' · ', $detail_parts));
                     ?></span>
                 </p>
                 <p class="rankagre-rejected-help">
-                    <?php esc_html_e('Cela peut indiquer une tentative de flooder le tracking, ou un bot IA légitime qui crawle agressivement. Vérifiez vos logs serveur si suspect.', 'rankit-agent-ready'); ?>
+                    <?php esc_html_e('This may indicate an attempt to flood the tracking, or a legitimate AI bot crawling aggressively. Check your server logs if it looks suspicious.', 'rankit-agent-ready'); ?>
                 </p>
             </div>
         </div>
@@ -2096,13 +2096,13 @@ function render_analytics_block(): void
 
         <div class="rankagre-analytics-charts">
             <div class="rankagre-analytics-chart-wrap">
-                <h4><?php esc_html_e('Hits par jour', 'rankit-agent-ready'); ?></h4>
+                <h4><?php esc_html_e('Hits per day', 'rankit-agent-ready'); ?></h4>
                 <div class="rankagre-analytics-chart-canvas-wrap">
                     <canvas id="rankagre-analytics-daily"></canvas>
                 </div>
             </div>
             <div class="rankagre-analytics-chart-wrap">
-                <h4><?php esc_html_e('Répartition par bot', 'rankit-agent-ready'); ?></h4>
+                <h4><?php esc_html_e('Breakdown by bot', 'rankit-agent-ready'); ?></h4>
                 <div class="rankagre-analytics-chart-canvas-wrap">
                     <canvas id="rankagre-analytics-bots"></canvas>
                 </div>
@@ -2137,13 +2137,13 @@ function render_analytics_block(): void
         <div class="rankagre-seo-analytics" style="margin-top:24px;background:#fff;border:1px solid #dcdcde;border-left:3px solid #1d4ed8;border-radius:8px;padding:20px 24px;box-shadow:0 1px 2px rgba(0,0,0,0.04)">
             <h3 class="rankagre-analytics-title" style="margin:0 0 4px;font-size:15px;font-weight:600;color:#1d2327;display:flex;align-items:center;gap:6px">
                 <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1d4ed8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:18px;height:18px;flex-shrink:0"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-                <?php esc_html_e('Bots IA détectés', 'rankit-agent-ready'); ?>
+                <?php esc_html_e('AI bots detected', 'rankit-agent-ready'); ?>
             </h3>
             <p style="margin:0 0 16px;font-size:12px;color:#787c82">
                 <?php
                 printf(
                     /* translators: 1: total hits, 2: nombre de bots distincts */
-                    esc_html__('%1$s hits sur 30 jours par %2$s bot(s) distinct(s).', 'rankit-agent-ready'),
+                    esc_html__('%1$s hits over 30 days from %2$s unique bot(s).', 'rankit-agent-ready'),
                     '<strong>' . esc_html(number_format_i18n($bots_total)) . '</strong>',
                     '<strong>' . esc_html((string) count($data['by_bot'])) . '</strong>'
                 );
@@ -2153,9 +2153,9 @@ function render_analytics_block(): void
             <table class="wp-list-table widefat striped" style="margin-top:8px">
                 <thead>
                     <tr>
-                        <th style="width:40%"><?php esc_html_e('Bot détecté', 'rankit-agent-ready'); ?></th>
+                        <th style="width:40%"><?php esc_html_e('Detected bot', 'rankit-agent-ready'); ?></th>
                         <th style="width:35%"><?php esc_html_e('Vendor', 'rankit-agent-ready'); ?></th>
-                        <th style="width:25%;text-align:right"><?php esc_html_e('Hits 30j', 'rankit-agent-ready'); ?></th>
+                        <th style="width:25%;text-align:right"><?php esc_html_e('Hits 30d', 'rankit-agent-ready'); ?></th>
                     </tr>
                 </thead>
                 <tbody>
@@ -2194,8 +2194,8 @@ function render_analytics_block(): void
                     echo esc_html(sprintf(
                         /* translators: %d: nombre de bots supplémentaires non affichés */
                         _n(
-                            '+ %d autre bot moins actif (longue traîne, non affiché ici)',
-                            '+ %d autres bots moins actifs (longue traîne, non affichés ici)',
+                            '+ %d other less active bot (long tail, not shown here)',
+                            '+ %d other less active bots (long tail, not shown here)',
                             $remaining,
                             'rankit-agent-ready'
                         ),
@@ -2206,9 +2206,9 @@ function render_analytics_block(): void
             <?php endif; ?>
 
             <p style="margin:14px 0 0;font-size:12px;color:#50575e;line-height:1.5">
-                <strong><?php esc_html_e('Pour bloquer ou autoriser un bot IA :', 'rankit-agent-ready'); ?></strong>
-                <a href="<?php echo esc_url($bot_filter_config_url); ?>" style="color:#1d4ed8;text-decoration:underline"><?php esc_html_e('Configuration → Filtrage robots', 'rankit-agent-ready'); ?></a>.
-                <?php esc_html_e('Vous y trouverez les cases à cocher du bloc .htaccess de filtrage par bot IA.', 'rankit-agent-ready'); ?>
+                <strong><?php esc_html_e('To block or allow an AI bot:', 'rankit-agent-ready'); ?></strong>
+                <a href="<?php echo esc_url($bot_filter_config_url); ?>" style="color:#1d4ed8;text-decoration:underline"><?php esc_html_e('Configuration → Robots filtering', 'rankit-agent-ready'); ?></a>.
+                <?php esc_html_e('There you will find the checkboxes for the per-AI-bot .htaccess filtering block.', 'rankit-agent-ready'); ?>
             </p>
         </div>
         <?php endif; ?>
@@ -2223,15 +2223,15 @@ function render_analytics_block(): void
             // Cohérent avec la limite de la matrice routes pour éviter une table trop large.
             $top_bots_for_posts = array_slice(array_keys($data['by_bot']), 0, 5);
         ?>
-            <h4 class="rankagre-analytics-subtitle"><?php esc_html_e('Top 10 articles consultés par les IA', 'rankit-agent-ready'); ?></h4>
+            <h4 class="rankagre-analytics-subtitle"><?php esc_html_e('Top 10 posts read by AI', 'rankit-agent-ready'); ?></h4>
             <p class="rankagre-analytics-route-help">
-                <?php esc_html_e('Quel bot a consulté quel article. Les colonnes affichent les 5 bots les plus actifs sur la période ; le total à droite couvre tous les bots (y compris ceux non affichés).', 'rankit-agent-ready'); ?>
+                <?php esc_html_e('Which bot read which post. The columns show the 5 most active bots over the period; the total on the right covers all bots (including those not shown).', 'rankit-agent-ready'); ?>
             </p>
             <div class="rankagre-analytics-route-table-wrap">
                 <table class="rankagre-analytics-route-table">
                     <thead>
                         <tr>
-                            <th class="rankagre-route-th-route"><?php esc_html_e('Article', 'rankit-agent-ready'); ?></th>
+                            <th class="rankagre-route-th-route"><?php esc_html_e('Post', 'rankit-agent-ready'); ?></th>
                             <?php foreach ($top_bots_for_posts as $bot): ?>
                                 <th class="rankagre-route-th-bot"><?php echo esc_html($bot); ?></th>
                             <?php endforeach; ?>
@@ -2304,11 +2304,11 @@ function render_analytics_block(): void
             $md_accept_pct = (int) round(100 * $md_accept_count / $md_total_tagged);
         ?>
             <div class="rankagre-md-source-summary" style="margin: 16px 0 8px; padding: 10px 14px; background: #f6f7f7; border-left: 3px solid #2271b1; font-size: 13px; line-height: 1.6;">
-                <strong><?php esc_html_e('Mode de service du Markdown (30 derniers jours)', 'rankit-agent-ready'); ?></strong> :
+                <strong><?php esc_html_e('Markdown serving mode (last 30 days)', 'rankit-agent-ready'); ?></strong> :
                 <?php
                 printf(
                     /* translators: %1$d = hits via Accept, %2$d = hits via User-Agent, %3$d = pourcentage Accept */
-                    esc_html__('%1$d via négociation Accept | %2$d via détection User-Agent (soit %3$d%% d\'adoption du standard)', 'rankit-agent-ready'),
+                    esc_html__('%1$d via Accept negotiation | %2$d via User-Agent detection (i.e. %3$d%% standard adoption)', 'rankit-agent-ready'),
                     (int) $md_accept_count,
                     (int) $md_ua_count,
                     (int) $md_accept_pct
@@ -2316,7 +2316,7 @@ function render_analytics_block(): void
                 if ($md_url_count > 0 || $md_query_count > 0) {
                     echo ' &middot; ' . esc_html(sprintf(
                         /* translators: %1$d = hits URL .md directe, %2$d = hits ?format=markdown */
-                        __('autres : %1$d URL .md directe, %2$d ?format=markdown', 'rankit-agent-ready'),
+                        __('others: %1$d direct .md URL, %2$d ?format=markdown', 'rankit-agent-ready'),
                         $md_url_count,
                         $md_query_count
                     ));
@@ -2344,8 +2344,8 @@ function render_analytics_block(): void
             // on indique clairement que ce sont des hits historiques d'avant la
             // catégorisation. Ces hits sont auto-purgés après 30 jours (cf. ci-dessous).
             $route_labels = [
-                'markdown-cache-hit' => __('Markdown servi depuis cache disque', 'rankit-agent-ready'),
-                'markdown-rebuild' => __('Markdown régénéré à la volée', 'rankit-agent-ready'),
+                'markdown-cache-hit' => __('Markdown served from disk cache', 'rankit-agent-ready'),
+                'markdown-rebuild' => __('Markdown regenerated on the fly', 'rankit-agent-ready'),
                 // v0.9.9997 : libellés pour les variantes suffixées (par source de négociation)
                 'markdown-cache-hit-accept'      => __('Markdown cache · via Accept', 'rankit-agent-ready'),
                 'markdown-cache-hit-user-agent'  => __('Markdown cache · via User-Agent', 'rankit-agent-ready'),
@@ -2355,18 +2355,18 @@ function render_analytics_block(): void
                 'markdown-rebuild-user-agent'    => __('Markdown rebuild · via User-Agent', 'rankit-agent-ready'),
                 'markdown-rebuild-md-url'        => __('Markdown rebuild · via URL .md', 'rankit-agent-ready'),
                 'markdown-rebuild-query'         => __('Markdown rebuild · via ?format=md', 'rankit-agent-ready'),
-                'markdown-static' => __('Téléchargement direct .md', 'rankit-agent-ready'),
-                'markdown' => __('Markdown (avant catégorisation, historique)', 'rankit-agent-ready'),
+                'markdown-static' => __('Direct .md download', 'rankit-agent-ready'),
+                'markdown' => __('Markdown (before categorization, legacy)', 'rankit-agent-ready'),
                 'llms-txt' => __('/llms.txt', 'rankit-agent-ready'),
-                'llms-full-txt' => __('/llms-full.txt (index complet)', 'rankit-agent-ready'),
-                'sitemap-md' => __('/sitemap-md.xml (liste des .md)', 'rankit-agent-ready'),
-                'homepage' => __('Page d\'accueil (Markdown)', 'rankit-agent-ready'),
+                'llms-full-txt' => __('/llms-full.txt (full index)', 'rankit-agent-ready'),
+                'sitemap-md' => __('/sitemap-md.xml (list of .md files)', 'rankit-agent-ready'),
+                'homepage' => __('Homepage (Markdown)', 'rankit-agent-ready'),
                 'web-bot-auth' => __('Web Bot Auth', 'rankit-agent-ready'),
                 'api-catalog' => __('/.well-known/api-catalog', 'rankit-agent-ready'),
                 'agent-skills-index' => __('/.well-known/agent-skills/ (index)', 'rankit-agent-ready'),
                 'auth-md' => __('/auth.md', 'rankit-agent-ready'),
-                'html-silent' => __('HTML servi (UA off — angle mort)', 'rankit-agent-ready'),
-                'unknown' => __('Autres', 'rankit-agent-ready'),
+                'html-silent' => __('HTML served (UA off — blind spot)', 'rankit-agent-ready'),
+                'unknown' => __('Others', 'rankit-agent-ready'),
             ];
             /* v0.9.964 : ajout du préfixe 'agent-skill-' (dynamique : chaque skill a son slug).
                Détection au runtime et mapping vers un libellé propre. */
@@ -2388,10 +2388,10 @@ function render_analytics_block(): void
             $top_bots = array_slice($route_stats['bots'], 0, 5);
         ?>
             <h4 class="rankagre-analytics-subtitle">
-                <?php esc_html_e('Routes lues par les IA (30 derniers jours)', 'rankit-agent-ready'); ?>
+                <?php esc_html_e('Routes read by AI (last 30 days)', 'rankit-agent-ready'); ?>
             </h4>
             <p class="rankagre-analytics-route-help">
-                <?php esc_html_e('Vérifiez quels bots IA visitent réellement chaque route. Particulièrement utile pour mesurer si /llms.txt est consulté ou non.', 'rankit-agent-ready'); ?>
+                <?php esc_html_e('See which AI bots actually visit each route. Especially useful to measure whether /llms.txt is being read.', 'rankit-agent-ready'); ?>
             </p>
 
             <?php /* v0.9.904 : callout pédagogique en collapsible. Fermé par défaut
@@ -2404,24 +2404,24 @@ function render_analytics_block(): void
                     <span style="display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;flex-shrink:0;color:#2271b1">
                         <?php echo wp_kses(\RankitAgentReady\icon('info', ['size' => 22]), \RankitAgentReady\kses_svg()); ?>
                     </span>
-                    <span class="rankagre-callout-title" style="flex:1;font-weight:600;color:#1d2327;text-transform:uppercase;font-size:12px;letter-spacing:0.4px"><?php esc_html_e('Comprendre les 3 routes Markdown', 'rankit-agent-ready'); ?></span>
+                    <span class="rankagre-callout-title" style="flex:1;font-weight:600;color:#1d2327;text-transform:uppercase;font-size:12px;letter-spacing:0.4px"><?php esc_html_e('Understanding the 3 Markdown routes', 'rankit-agent-ready'); ?></span>
                     <span style="color:#646970;font-size:18px;line-height:1" class="rankagre-collapsible-chevron-fallback">▸</span>
                 </summary>
                 <div style="padding:12px 0 4px 32px">
                     <ul style="margin:0;padding:0;list-style:none;font-size:13px;line-height:1.65;color:#1d2327">
                         <li style="margin-bottom:10px">
-                            <strong><?php esc_html_e('Téléchargement direct .md', 'rankit-agent-ready'); ?></strong> —
-                            <?php esc_html_e('Le bot demande directement l\'URL du fichier .md (ex. /wp-content/uploads/rankit-agent-ready/posts/article.html.md). Cas le plus rapide : Apache sert le fichier sans charger WordPress. Les bots IA reconnus passent par un endpoint PHP minimal pour le tracking, mais le pipeline WordPress reste à l\'écart.', 'rankit-agent-ready'); ?>
+                            <strong><?php esc_html_e('Direct .md download', 'rankit-agent-ready'); ?></strong> —
+                            <?php esc_html_e('The bot requests the .md file URL directly (e.g. /wp-content/uploads/rankit-agent-ready/posts/article.html.md). Fastest case: Apache serves the file without loading WordPress. Recognized AI bots go through a minimal PHP endpoint for tracking, but the WordPress pipeline stays out of the way.', 'rankit-agent-ready'); ?>
                         </li>
                         <li style="margin-bottom:10px">
-                            <strong><?php esc_html_e('Markdown servi depuis cache disque', 'rankit-agent-ready'); ?></strong> —
-                            <?php esc_html_e('Le bot demande l\'URL canonique de l\'article (ex. /mon-article/) avec l\'en-tête HTTP', 'rankit-agent-ready'); ?>
+                            <strong><?php esc_html_e('Markdown served from disk cache', 'rankit-agent-ready'); ?></strong> —
+                            <?php esc_html_e('The bot requests the post\'s canonical URL (e.g. /my-post/) with the HTTP header', 'rankit-agent-ready'); ?>
                             <code>Accept: text/markdown</code>
-                            <?php esc_html_e('(ou via son User-Agent IA reconnu). WordPress charge, puis sert le fichier .md jumeau s\'il existe sur disque. Rapide (~10 ms) car juste un readfile().', 'rankit-agent-ready'); ?>
+                            <?php esc_html_e('(or via its recognized AI User-Agent). WordPress loads, then serves the .md twin file if it exists on disk. Fast (~10 ms) since it is just a readfile().', 'rankit-agent-ready'); ?>
                         </li>
                         <li>
-                            <strong><?php esc_html_e('Markdown régénéré à la volée', 'rankit-agent-ready'); ?></strong> —
-                            <?php esc_html_e('Même requête que ci-dessus mais le fichier .md jumeau n\'existe pas sur disque. WordPress reconstruit le Markdown via PHP (~150-500 ms). Si vous voyez beaucoup de hits ici, lancez la régénération depuis l\'onglet Cache & Statique pour décharger le serveur.', 'rankit-agent-ready'); ?>
+                            <strong><?php esc_html_e('Markdown regenerated on the fly', 'rankit-agent-ready'); ?></strong> —
+                            <?php esc_html_e('Same request as above, but the .md twin file does not exist on disk. WordPress rebuilds the Markdown in PHP (~150-500 ms). If you see many hits here, run regeneration from the Cache & Static tab to reduce server load.', 'rankit-agent-ready'); ?>
                         </li>
                     </ul>
                 </div>
@@ -2452,7 +2452,7 @@ function render_analytics_block(): void
                                 $skill_name = substr($type, strlen('agent-skill-'));
                                 return sprintf(
                                     /* translators: %s: nom du skill */
-                                    __('Agent Skill : %s', 'rankit-agent-ready'),
+                                    __('Agent Skill: %s', 'rankit-agent-ready'),
                                     $skill_name
                                 );
                             }
@@ -2501,7 +2501,7 @@ function render_analytics_block(): void
                         <?php if ($markdown_rows_shown > 1): /* Affiche Total HTTP seulement s'il y a au moins 2 lignes markdown-* à agréger */ ?>
                             <tr class="rankagre-route-subtotal">
                                 <td class="rankagre-route-td-route" style="font-style:italic;border-top:1px solid #dcdcde;padding-top:10px">
-                                    <?php esc_html_e('Total HTTP (dynamique + statique)', 'rankit-agent-ready'); ?>
+                                    <?php esc_html_e('HTTP total (dynamic + static)', 'rankit-agent-ready'); ?>
                                 </td>
                                 <?php foreach ($top_bots as $bot): ?>
                                     <td class="rankagre-route-td-cell <?php echo esc_attr($markdown_total_by_bot[$bot] === 0 ? 'rankagre-route-zero' : ''); ?>" style="border-top:1px solid #dcdcde;padding-top:10px">
@@ -2576,16 +2576,16 @@ function render_analytics_block(): void
             if ($llms_total === 0 && $route_stats['grand_total'] > 10):
             ?>
                 <p class="rankagre-analytics-route-insight rankagre-route-insight-empty">
-                    <strong><?php esc_html_e('Insight :', 'rankit-agent-ready'); ?></strong>
-                    <?php esc_html_e('Sur les 30 derniers jours, aucun bot IA n\'a consulté /llms.txt malgré son activité sur d\'autres routes. Le fichier reste utile pour les futurs crawlers, mais son adoption actuelle est faible.', 'rankit-agent-ready'); ?>
+                    <strong><?php esc_html_e('Insight:', 'rankit-agent-ready'); ?></strong>
+                    <?php esc_html_e('Over the last 30 days, no AI bot has read /llms.txt despite activity on other routes. The file remains useful for future crawlers, but its current adoption is low.', 'rankit-agent-ready'); ?>
                 </p>
             <?php elseif ($llms_total > 0): ?>
                 <p class="rankagre-analytics-route-insight rankagre-route-insight-positive">
-                    <strong><?php esc_html_e('Insight :', 'rankit-agent-ready'); ?></strong>
+                    <strong><?php esc_html_e('Insight:', 'rankit-agent-ready'); ?></strong>
                     <?php
                     printf(
                         /* translators: %d: total number of /llms.txt requests over the last 30 days */
-                        esc_html__('/llms.txt a été consulté %d fois sur les 30 derniers jours. Le fichier a une utilité mesurable.', 'rankit-agent-ready'),
+                        esc_html__('/llms.txt was read %d times over the last 30 days. The file has measurable value.', 'rankit-agent-ready'),
                         absint($llms_total)
                     );
                     ?>
@@ -2625,7 +2625,7 @@ function render_analytics_block(): void
                     data: {
                         labels: dailyLabels,
                         datasets: [{
-                            label: '<?php echo esc_js(__('Hits IA', 'rankit-agent-ready')); ?>',
+                            label: '<?php echo esc_js(__('AI hits', 'rankit-agent-ready')); ?>',
                             data: dailyData,
                             backgroundColor: '#1d4ed8',
                             borderRadius: 3,
@@ -2738,9 +2738,9 @@ function render_other_category_block(string $category, array $info): void
                 <?php echo esc_html($cat_description); ?>
             </p>
             <p style="margin:0;font-size:12px;color:#787c82">
-                <?php esc_html_e('Activable dans', 'rankit-agent-ready'); ?>
+                <?php esc_html_e('Can be enabled in', 'rankit-agent-ready'); ?>
                 <a href="<?php echo esc_url(admin_url('admin.php?page=rankit-agent-ready#config')); ?>" class="rankagre-tab-link" data-target-tab="config"><?php esc_html_e('Configuration', 'rankit-agent-ready'); ?></a>
-                <?php esc_html_e('> Crawlers non-IA.', 'rankit-agent-ready'); ?>
+                <?php esc_html_e('> Non-AI crawlers.', 'rankit-agent-ready'); ?>
             </p>
         </div>
         <?php
@@ -2758,7 +2758,7 @@ function render_other_category_block(string $category, array $info): void
                 <?php echo esc_html($cat_label); ?>
             </h3>
             <p style="margin:0;font-size:13px;color:#50575e">
-                <?php esc_html_e('Le suivi est activé mais aucun bot de cette catégorie n\'a encore visité votre site sur les 30 derniers jours. Les données apparaîtront ici dès qu\'un bot reconnu crawlera une de vos pages.', 'rankit-agent-ready'); ?>
+                <?php esc_html_e('Tracking is enabled, but no bot in this category has visited your site in the last 30 days. Data will appear here as soon as a recognized bot crawls one of your pages.', 'rankit-agent-ready'); ?>
             </p>
         </div>
         <?php
@@ -2789,7 +2789,7 @@ function render_other_category_block(string $category, array $info): void
             <?php
             printf(
                 /* translators: 1: total hits, 2: nombre de bots distincts, 3: jours avec activité */
-                esc_html__('%1$s hits sur 30 jours par %2$s bot(s) distinct(s) — %3$s jour(s) avec activité.', 'rankit-agent-ready'),
+                esc_html__('%1$s hits over 30 days from %2$s unique bot(s) — %3$s day(s) with activity.', 'rankit-agent-ready'),
                 '<strong>' . esc_html(number_format_i18n((int) $data['total'])) . '</strong>',
                 '<strong>' . esc_html((string) count($data['by_bot'])) . '</strong>',
                 '<strong>' . esc_html((string) $data['days_with_activity']) . '</strong>'
@@ -2800,9 +2800,9 @@ function render_other_category_block(string $category, array $info): void
         <table class="wp-list-table widefat striped" style="margin-top:8px">
             <thead>
                 <tr>
-                    <th style="width:40%"><?php esc_html_e('Bot détecté', 'rankit-agent-ready'); ?></th>
+                    <th style="width:40%"><?php esc_html_e('Detected bot', 'rankit-agent-ready'); ?></th>
                     <th style="width:35%"><?php esc_html_e('Vendor', 'rankit-agent-ready'); ?></th>
-                    <th style="width:25%;text-align:right"><?php esc_html_e('Hits 30j', 'rankit-agent-ready'); ?></th>
+                    <th style="width:25%;text-align:right"><?php esc_html_e('Hits 30d', 'rankit-agent-ready'); ?></th>
                 </tr>
             </thead>
             <tbody>
@@ -2839,8 +2839,8 @@ function render_other_category_block(string $category, array $info): void
 
         <?php if ($is_search) : ?>
             <p style="margin:14px 0 0;font-size:11px;color:#787c82;line-height:1.5">
-                <strong><?php esc_html_e('Lecture seule :', 'rankit-agent-ready'); ?></strong>
-                <?php esc_html_e('Ces moteurs de recherche sont protégés contre tout blocage accidentel (un mauvais clic sur Googlebot peut coûter des milliers d\'euros en revenu publicitaire). Pour les bloquer malgré tout, modifiez manuellement votre .htaccess.', 'rankit-agent-ready'); ?>
+                <strong><?php esc_html_e('Read-only:', 'rankit-agent-ready'); ?></strong>
+                <?php esc_html_e('These search engines are protected against accidental blocking (one wrong click on Googlebot can cost thousands of euros in ad revenue). To block them anyway, edit your .htaccess manually.', 'rankit-agent-ready'); ?>
             </p>
         <?php else : ?>
             <?php
@@ -2849,13 +2849,13 @@ function render_other_category_block(string $category, array $info): void
             $bot_filter_config_url = admin_url('admin.php?page=rankit-agent-ready#rankagre-bot-filter-section');
             ?>
             <p style="margin:14px 0 0;font-size:12px;color:#50575e;line-height:1.5">
-                <strong><?php esc_html_e('Pour bloquer ou autoriser un bot :', 'rankit-agent-ready'); ?></strong>
-                <a href="<?php echo esc_url($bot_filter_config_url); ?>" style="color:#1d4ed8;text-decoration:underline"><?php esc_html_e('Configuration → Filtrage robots', 'rankit-agent-ready'); ?></a>.
-                <?php esc_html_e('Vous y trouverez les cases à cocher du bloc .htaccess de filtrage et le pattern cadenas double (robots.txt + .htaccess) par bot.', 'rankit-agent-ready'); ?>
+                <strong><?php esc_html_e('To block or allow a bot:', 'rankit-agent-ready'); ?></strong>
+                <a href="<?php echo esc_url($bot_filter_config_url); ?>" style="color:#1d4ed8;text-decoration:underline"><?php esc_html_e('Configuration → Robots filtering', 'rankit-agent-ready'); ?></a>.
+                <?php esc_html_e('There you will find the checkboxes for the .htaccess filtering block and the double-lock pattern (robots.txt + .htaccess) per bot.', 'rankit-agent-ready'); ?>
             </p>
             <p style="margin:8px 0 0;font-size:11px;color:#787c82;line-height:1.5">
-                <strong><?php esc_html_e('Note confidentialité :', 'rankit-agent-ready'); ?></strong>
-                <?php esc_html_e('Ces données sont stockées localement uniquement (option rankagre_other_route_stats) et ne sont JAMAIS envoyées à l\'observatoire communautaire wp-agent-ready.com. Seules les statistiques des bots IA sont partagées (et uniquement si vous avez activé l\'opt-in).', 'rankit-agent-ready'); ?>
+                <strong><?php esc_html_e('Privacy note:', 'rankit-agent-ready'); ?></strong>
+                <?php esc_html_e('This data is stored locally only (option rankagre_other_route_stats) and is NEVER sent to the wp-agent-ready.com community observatory. Only AI bot statistics are shared (and only if you have opted in).', 'rankit-agent-ready'); ?>
             </p>
         <?php endif; ?>
     </div>
@@ -2886,33 +2886,33 @@ function render_tracking_explanation(): void
                 <line x1="12" y1="16" x2="12" y2="12"/>
                 <line x1="12" y1="8" x2="12.01" y2="8"/>
             </svg>
-            <?php esc_html_e('Que tracke ce dashboard ?', 'rankit-agent-ready'); ?>
+            <?php esc_html_e('What does this dashboard track?', 'rankit-agent-ready'); ?>
         </h4>
 
         <div class="rankagre-tracking-explanation-grid">
 
             <div class="rankagre-tracking-explanation-col">
-                <h5><?php esc_html_e('Routes surveillées', 'rankit-agent-ready'); ?></h5>
+                <h5><?php esc_html_e('Monitored routes', 'rankit-agent-ready'); ?></h5>
                 <ul class="rankagre-tracking-list">
                     <li>
-                        <strong><?php esc_html_e('Pages HTML', 'rankit-agent-ready'); ?></strong>
-                        <span><?php esc_html_e('vos articles, pages et accueil consultés par un bot IA', 'rankit-agent-ready'); ?></span>
+                        <strong><?php esc_html_e('HTML pages', 'rankit-agent-ready'); ?></strong>
+                        <span><?php esc_html_e('your posts, pages and homepage viewed by an AI bot', 'rankit-agent-ready'); ?></span>
                     </li>
                     <li>
-                        <strong><?php esc_html_e('Markdown via négociation HTTP', 'rankit-agent-ready'); ?></strong>
-                        <span><?php esc_html_e('même URLs, mais avec header Accept: text/markdown', 'rankit-agent-ready'); ?></span>
+                        <strong><?php esc_html_e('Markdown via HTTP negotiation', 'rankit-agent-ready'); ?></strong>
+                        <span><?php esc_html_e('same URLs, but with an Accept: text/markdown header', 'rankit-agent-ready'); ?></span>
                     </li>
                     <li>
-                        <strong><?php esc_html_e('Fichiers .md statiques', 'rankit-agent-ready'); ?></strong>
-                        <span><?php esc_html_e('vos articles servis en .md (ex: /mon-article.md, /index.md)', 'rankit-agent-ready'); ?></span>
+                        <strong><?php esc_html_e('Static .md files', 'rankit-agent-ready'); ?></strong>
+                        <span><?php esc_html_e('your posts served as .md (e.g. /my-post.md, /index.md)', 'rankit-agent-ready'); ?></span>
                     </li>
                     <li>
                         <strong><?php esc_html_e('/llms.txt', 'rankit-agent-ready'); ?></strong>
-                        <span><?php esc_html_e('physique ou dynamique, le tracking fonctionne dans les deux cas', 'rankit-agent-ready'); ?></span>
+                        <span><?php esc_html_e('physical or dynamic, tracking works in both cases', 'rankit-agent-ready'); ?></span>
                     </li>
                     <li>
-                        <strong><?php esc_html_e('Annuaire Web Bot Auth', 'rankit-agent-ready'); ?></strong>
-                        <span><?php esc_html_e('routes /.well-known/web-bot-auth/ pour authentification cryptographique', 'rankit-agent-ready'); ?></span>
+                        <strong><?php esc_html_e('Web Bot Auth directory', 'rankit-agent-ready'); ?></strong>
+                        <span><?php esc_html_e('/.well-known/web-bot-auth/ routes for cryptographic authentication', 'rankit-agent-ready'); ?></span>
                     </li>
                 </ul>
             </div>
@@ -2922,13 +2922,13 @@ function render_tracking_explanation(): void
                     <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:14px;height:14px;vertical-align:-2px;margin-right:4px">
                         <polyline points="20 6 9 17 4 12"/>
                     </svg>
-                    <?php esc_html_e('Données collectées', 'rankit-agent-ready'); ?>
+                    <?php esc_html_e('Data collected', 'rankit-agent-ready'); ?>
                 </h5>
                 <ul class="rankagre-tracking-list rankagre-tracking-list-on">
-                    <li><?php esc_html_e('Nom court du bot identifié (ex: ClaudeBot, GPTBot)', 'rankit-agent-ready'); ?></li>
-                    <li><?php esc_html_e('URL de la page consultée', 'rankit-agent-ready'); ?></li>
-                    <li><?php esc_html_e('Date et heure du hit (UTC)', 'rankit-agent-ready'); ?></li>
-                    <li><?php esc_html_e('Type de contenu servi (HTML, Markdown, llms.txt, etc.)', 'rankit-agent-ready'); ?></li>
+                    <li><?php esc_html_e('Short name of the identified bot (e.g. ClaudeBot, GPTBot)', 'rankit-agent-ready'); ?></li>
+                    <li><?php esc_html_e('URL of the visited page', 'rankit-agent-ready'); ?></li>
+                    <li><?php esc_html_e('Date and time of the hit (UTC)', 'rankit-agent-ready'); ?></li>
+                    <li><?php esc_html_e('Type of content served (HTML, Markdown, llms.txt, etc.)', 'rankit-agent-ready'); ?></li>
                 </ul>
 
                 <h5 class="rankagre-tracking-h5-off">
@@ -2936,13 +2936,13 @@ function render_tracking_explanation(): void
                         <line x1="18" y1="6" x2="6" y2="18"/>
                         <line x1="6" y1="6" x2="18" y2="18"/>
                     </svg>
-                    <?php esc_html_e('Données NON collectées (RGPD)', 'rankit-agent-ready'); ?>
+                    <?php esc_html_e('Data NOT collected (GDPR)', 'rankit-agent-ready'); ?>
                 </h5>
                 <ul class="rankagre-tracking-list rankagre-tracking-list-off">
-                    <li><?php esc_html_e('Aucune adresse IP en clair (juste un hash temporaire pour rate-limiting, expire en 1 minute)', 'rankit-agent-ready'); ?></li>
-                    <li><?php esc_html_e('Aucun User-Agent complet (juste le nom court du bot)', 'rankit-agent-ready'); ?></li>
-                    <li><?php esc_html_e('Aucun visiteur humain (uniquement les bots IA reconnus)', 'rankit-agent-ready'); ?></li>
-                    <li><?php esc_html_e('Aucun cookie ; aucun envoi externe, sauf si vous activez vous-même l\'observatoire (statistiques anonymes)', 'rankit-agent-ready'); ?></li>
+                    <li><?php esc_html_e('No plain-text IP address (only a temporary hash for rate limiting, expiring after 1 minute)', 'rankit-agent-ready'); ?></li>
+                    <li><?php esc_html_e('No full User-Agent (only the bot\'s short name)', 'rankit-agent-ready'); ?></li>
+                    <li><?php esc_html_e('No human visitors (recognized AI bots only)', 'rankit-agent-ready'); ?></li>
+                    <li><?php esc_html_e('No cookies; nothing sent to external servers unless you turn on the observatory yourself (anonymous statistics)', 'rankit-agent-ready'); ?></li>
                 </ul>
             </div>
 

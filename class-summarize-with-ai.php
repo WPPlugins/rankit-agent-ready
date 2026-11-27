@@ -81,7 +81,7 @@ function get_summarize_defaults(): array
         'enabled_llms'         => ['chatgpt', 'claude', 'perplexity', 'google_ai', 'gemini', 'mistral'],
         'language'             => 'auto', // 'auto' | 'fr' | 'en'
         'post_types'           => ['post'],
-        'placement'            => 'after_content', // 'after_content' | 'shortcode_only' | 'disabled'
+        'placement'            => 'after_content', // 'after_content' | 'before_content' | 'both' | 'shortcode_only' | 'disabled'
         'custom_prompt_fr'     => '', // si vide, utilise le template par défaut
         'custom_prompt_en'     => '',
         /* v1.0.0-rc37 : crédit 100 % opt-in (guideline 10 WordPress.org).
@@ -92,6 +92,12 @@ function get_summarize_defaults(): array
         'enable_google_source' => 1,  // bouton "Ajouter X à vos sources préférées Google" (activé par défaut)
         'custom_label_fr'      => '', // si vide, utilise "Résumer cet article avec :"
         'custom_label_en'      => '', // si vide, utilise "Summarize with AI:"
+        // 1.1.0 : apparence. Une valeur vide laisse le thème décider.
+        'style_accent'         => '', // couleur principale (bordure, bouton Google), hex
+        'style_text'           => '', // couleur du texte, hex
+        'style_bg'             => '', // couleur de fond, hex
+        'style_radius'         => '', // arrondi des angles en px (0 à 30), vide = 8
+        'style_align'          => 'left', // 'left' | 'center' | 'right'
     ];
 }
 
@@ -345,11 +351,11 @@ function render_summarize_widget(int $post_id = 0, ?array $settings = null): str
        2. Override global via settings 'custom_label_fr' / 'custom_label_en'
        Priorité : post-meta > setting global > default i18n. */
     if ($lang === 'fr') {
-        $default_label = __('Résumer cet article avec :', 'rankit-agent-ready');
-        $aria_label    = __('Résumer cet article avec une IA', 'rankit-agent-ready');
-        $aria_prefix   = __('Résumer avec', 'rankit-agent-ready');
-        $new_tab       = __('(nouvel onglet)', 'rankit-agent-ready');
-        $branding      = __('Propulsé par', 'rankit-agent-ready');
+        $default_label = __('Summarize this post with:', 'rankit-agent-ready');
+        $aria_label    = __('Summarize this post with AI', 'rankit-agent-ready');
+        $aria_prefix   = __('Summarize with', 'rankit-agent-ready');
+        $new_tab       = __('(opens in a new tab)', 'rankit-agent-ready');
+        $branding      = __('Powered by', 'rankit-agent-ready');
         $global_label  = (string) ($settings['custom_label_fr'] ?? '');
     } else {
         $default_label = __('Summarize with AI:', 'rankit-agent-ready');
@@ -465,9 +471,9 @@ function render_summarize_widget(int $post_id = 0, ?array $settings = null): str
 
             if ($lang === 'fr') {
                 /* translators: %s: nom de domaine du site (sans www ni extension) */
-                $google_label = sprintf(__('Ajouter %s à vos sources préférées', 'rankit-agent-ready'), $display_domain);
+                $google_label = sprintf(__('Add %s to your preferred sources', 'rankit-agent-ready'), $display_domain);
                 /* translators: %s: nom de domaine du site (sans www ni extension) */
-                $google_title = sprintf(__('Ajouter %s à vos sources préférées Google', 'rankit-agent-ready'), $display_domain);
+                $google_title = sprintf(__('Add %s to your Google preferred sources', 'rankit-agent-ready'), $display_domain);
             } else {
                 /* translators: %s: nom de domaine du site (sans www ni extension) */
                 $google_label = sprintf(__('Add %s to your preferred sources', 'rankit-agent-ready'), $display_domain);
@@ -529,6 +535,10 @@ function print_summarize_styles(): void
         [],
         RANKAGRE_VERSION
     );
+    $custom = summarize_custom_css();
+    if ($custom !== '') {
+        wp_add_inline_style('rankagre-summarize', $custom);
+    }
 }
 
 /**
@@ -564,7 +574,8 @@ function inject_summarize_after_content(string $content): string
 
     $settings = get_summarize_settings();
     if (empty($settings['enabled'])) return $content;
-    if (($settings['placement'] ?? 'after_content') !== 'after_content') return $content;
+    $placement = (string) ($settings['placement'] ?? 'after_content');
+    if (!in_array($placement, ['after_content', 'before_content', 'both'], true)) return $content;
 
     /* F-001 (v0.9.130) : si le contenu contient déjà le shortcode, on ne
        ré-injecte PAS via auto-injection. Évite le double affichage quand
@@ -595,6 +606,12 @@ function inject_summarize_after_content(string $content): string
 
     if ($widget === '') return $content;
 
+    if ($placement === 'before_content') {
+        return $widget . $content;
+    }
+    if ($placement === 'both') {
+        return $widget . $content . $widget;
+    }
     return $content . $widget;
 }
 
@@ -637,7 +654,7 @@ function sanitize_summarize_settings($input): array
 
     // Placement : whitelist
     $placement = isset($input['placement']) ? (string) $input['placement'] : 'after_content';
-    $clean['placement'] = in_array($placement, ['after_content', 'shortcode_only', 'disabled'], true)
+    $clean['placement'] = in_array($placement, ['after_content', 'before_content', 'both', 'shortcode_only', 'disabled'], true)
         ? $placement
         : 'after_content';
 
@@ -675,7 +692,45 @@ function sanitize_summarize_settings($input): array
         $clean[$field] = $val;
     }
 
+    // 1.1.0 : apparence. Couleurs hexadécimales uniquement, arrondi borné, alignement en liste blanche.
+    foreach (['style_accent', 'style_text', 'style_bg'] as $field) {
+        $val = isset($input[$field]) ? sanitize_hex_color(trim((string) $input[$field])) : '';
+        $clean[$field] = $val ? $val : '';
+    }
+    $radius = isset($input['style_radius']) ? trim((string) $input['style_radius']) : '';
+    $clean['style_radius'] = ($radius === '' || !is_numeric($radius)) ? '' : (string) max(0, min(30, (int) $radius));
+    $align = isset($input['style_align']) ? (string) $input['style_align'] : 'left';
+    $clean['style_align'] = in_array($align, ['left', 'center', 'right'], true) ? $align : 'left';
+
     return $clean;
+}
+
+/**
+ * Règles CSS issues des réglages d'apparence (1.1.0). Chaque valeur a été
+ * validée à l'enregistrement et l'est de nouveau ici ; une valeur vide ne
+ * produit aucune règle, le thème garde alors la main.
+ */
+function summarize_custom_css(?array $settings = null): string
+{
+    $settings = $settings ?? get_summarize_settings();
+    $vars = [];
+    foreach (['style_accent' => '--rankagre-sw-accent', 'style_text' => '--rankagre-sw-text', 'style_bg' => '--rankagre-sw-bg'] as $key => $var) {
+        $val = sanitize_hex_color((string) ($settings[$key] ?? ''));
+        if ($val) {
+            $vars[] = $var . ':' . $val;
+        }
+    }
+    $radius = (string) ($settings['style_radius'] ?? '');
+    if ($radius !== '' && is_numeric($radius)) {
+        $vars[] = '--rankagre-sw-radius:' . max(0, min(30, (int) $radius)) . 'px';
+    }
+    $align = (string) ($settings['style_align'] ?? 'left');
+    if ($align === 'center') {
+        $vars[] = '--rankagre-sw-justify:center';
+    } elseif ($align === 'right') {
+        $vars[] = '--rankagre-sw-justify:flex-end';
+    }
+    return $vars ? '.rankagre-summarize-widget{' . implode(';', $vars) . '}' : '';
 }
 
 // === HOOKS ===
@@ -699,7 +754,7 @@ add_action('wp_enqueue_scripts', function () {
     $placement = $settings['placement'] ?? 'after_content';
 
     // Cas 1 : auto-injection sur singular → CSS toujours imprimé si singular
-    if ($placement === 'after_content' && is_singular()) {
+    if (in_array($placement, ['after_content', 'before_content', 'both'], true) && is_singular()) {
         print_summarize_styles();
         return;
     }
@@ -761,7 +816,7 @@ add_action('wp_enqueue_scripts', function () {
     $placement = $settings['placement'] ?? 'after_content';
 
     $should_enqueue = false;
-    if ($placement === 'after_content' && is_singular()) {
+    if (in_array($placement, ['after_content', 'before_content', 'both'], true) && is_singular()) {
         $should_enqueue = true;
     } elseif ($placement === 'shortcode_only' && is_singular()) {
         global $post;

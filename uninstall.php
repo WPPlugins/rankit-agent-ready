@@ -242,6 +242,8 @@ function rankagre_uninstall_run(): void
            jusqu'ici de cette liste (audit complet des get/update_option du code). */
         'rankagre_summarize_settings',          // widget « Résumer avec une IA »
         'rankagre_error_log',                   // journal d'erreurs interne
+        'rankagre_md_skip_log',                 // 1.1.0 : contenus restés sans fichier .md lors de la dernière régénération
+        'rankagre_agent_search_stats',          // 1.1.0 : statistiques locales de la recherche pour les agents
         'rankagre_audit_last_result',           // dernier audit isitagentready.com
         'rankagre_audit_history',               // historique des audits
         'rankagre_blocked_htaccess',            // état du bloqueur .htaccess

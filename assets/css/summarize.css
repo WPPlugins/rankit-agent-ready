@@ -19,16 +19,19 @@
     display: flex;
     align-items: center;
     flex-wrap: wrap;
+    justify-content: var(--rankagre-sw-justify, flex-start);
     gap: 8px 14px;
     margin: 32px 0;
     padding: 10px 16px;
-    border: 1px solid rgba(127, 127, 127, 0.22);
-    border-radius: 8px;
-    background: transparent;
+    /* 1.1.0 : les variables --rankagre-sw-* viennent des réglages d'apparence ;
+       sans réglage, les valeurs neutres d'origine s'appliquent. */
+    border: 1px solid var(--rankagre-sw-accent, rgba(127, 127, 127, 0.22));
+    border-radius: var(--rankagre-sw-radius, 8px);
+    background: var(--rankagre-sw-bg, transparent);
     font-family: inherit;
     font-size: 14px;
     line-height: 1.4;
-    color: inherit;
+    color: var(--rankagre-sw-text, inherit);
 }
 .rankagre-summarize-label {
     font-weight: 500;
@@ -83,6 +86,7 @@
     flex-basis: 100%;
     display: flex;
     align-items: center;
+    justify-content: var(--rankagre-sw-justify, flex-start);
     margin-top: 2px;
 }
 .rankagre-summarize-google-source {
@@ -90,11 +94,11 @@
     align-items: center;
     gap: 6px;
     padding: 6px 12px 6px 8px;
-    border: 1px solid rgba(127, 127, 127, 0.25);
+    border: 1px solid var(--rankagre-sw-accent, rgba(127, 127, 127, 0.25));
     border-radius: 999px;
     font-size: 13px;
     line-height: 1;
-    color: #1a73e8;
+    color: var(--rankagre-sw-accent, #1a73e8);
     cursor: pointer;
     background: transparent;
     transition: background 0.15s ease, border-color 0.15s ease;

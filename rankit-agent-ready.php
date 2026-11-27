@@ -3,7 +3,7 @@
  * Plugin Name: Rankit Agent Ready
  * Plugin URI: https://wp-agent-ready.com/
  * Description: Tell AI companies how they may use your content, serve them clean Markdown, and see which AI crawlers actually read your site.
- * Version: 1.0.1
+ * Version: 1.1.0
  * Author: Frédéric Jézégou - Rankit.fr
  * Author URI: https://www.rankit.fr
  * License: GPL v2 or later
@@ -50,8 +50,10 @@ function rankagre_loader_textdomain(): void
         return;
     }
     $locale = function_exists('determine_locale') ? determine_locale() : get_locale();
-    $bundle = (strpos($locale, 'fr') === 0) ? 'fr_FR' : 'en_US';
-    load_textdomain('rankit-agent-ready', __DIR__ . '/languages/rankit-agent-ready-' . $bundle . '.mo', $locale);
+    // 1.1.0 : les textes source sont en anglais ; seule la traduction française est embarquée.
+    if (strpos($locale, 'fr') === 0) {
+        load_textdomain('rankit-agent-ready', __DIR__ . '/languages/rankit-agent-ready-fr_FR.mo', $locale);
+    }
 }
 
 /* Confirmation après la bascule (affichée par le cœur, une fois actif). */
@@ -61,7 +63,7 @@ add_action('admin_notices', function () {
     }
     delete_transient('rankit_agent_ready_migrated');
     echo '<div class="notice notice-success is-dismissible"><p>'
-        . esc_html__('WP Agent Ready n\'est plus actif : Rankit Agent Ready a repris vos réglages et vos statistiques. Vous pouvez supprimer WP Agent Ready depuis la page Extensions ; par défaut, la suppression conserve les réglages.', 'rankit-agent-ready')
+        . esc_html__('WP Agent Ready is no longer active: Rankit Agent Ready has taken over your settings and statistics. You can delete WP Agent Ready from the Plugins page; by default, deleting it keeps the settings.', 'rankit-agent-ready')
         . '</p></div>';
 });
 
@@ -80,15 +82,15 @@ if (rankagre_loader_legacy_active()) {
         $network = is_multisite() && isset(((array) get_site_option('active_sitewide_plugins', []))[RANKIT_AGENT_READY_LEGACY]);
         $plugins_url = $network ? network_admin_url('plugins.php') : admin_url('plugins.php');
         echo '<div class="notice notice-warning"><p><strong>'
-            . esc_html__('Rankit Agent Ready remplace WP Agent Ready.', 'rankit-agent-ready')
+            . esc_html__('Rankit Agent Ready replaces WP Agent Ready.', 'rankit-agent-ready')
             . '</strong> '
-            . esc_html__('Les deux extensions ne peuvent pas fonctionner en même temps : Rankit Agent Ready reste en pause tant que WP Agent Ready est actif. Vos réglages et vos statistiques sont conservés et repris tels quels.', 'rankit-agent-ready')
+            . esc_html__('The two plugins cannot run at the same time: Rankit Agent Ready stays paused while WP Agent Ready is active. Your settings and statistics are kept and taken over as they are.', 'rankit-agent-ready')
             . '</p><p>';
         if ($network && !current_user_can('manage_network_plugins')) {
-            echo esc_html__('WP Agent Ready est activé sur tout le réseau : demandez à l\'administrateur du réseau de le désactiver.', 'rankit-agent-ready');
+            echo esc_html__('WP Agent Ready is network-activated: ask the network administrator to deactivate it.', 'rankit-agent-ready');
         } else {
             echo '<a class="button button-primary" href="' . esc_url($plugins_url) . '">'
-                . esc_html__('Ouvrir la page Extensions pour désactiver WP Agent Ready', 'rankit-agent-ready')
+                . esc_html__('Open the Plugins page to deactivate WP Agent Ready', 'rankit-agent-ready')
                 . '</a>';
         }
         echo '</p></div>';

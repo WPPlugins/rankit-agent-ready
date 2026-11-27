@@ -407,7 +407,7 @@ add_action('add_meta_boxes', function () {
     foreach ((array) $post_types as $post_type) {
         add_meta_box(
             'rankagre_ai_usage',
-            __('Préférences d\'usage IA', 'rankit-agent-ready'),
+            __('AI usage preferences', 'rankit-agent-ready'),
             __NAMESPACE__ . '\\rankagre_aiu_render_meta_box',
             $post_type,
             'side',
@@ -431,20 +431,20 @@ function rankagre_aiu_render_meta_box(\WP_Post $post): void
     $labels    = rankagre_aiu_grounding_labels();
     ?>
     <p style="margin-top:0;">
-        <label for="rankagre_aiu_training"><strong><?php esc_html_e('Entraînement IA (Bing)', 'rankit-agent-ready'); ?></strong></label><br>
+        <label for="rankagre_aiu_training"><strong><?php esc_html_e('AI training (Bing)', 'rankit-agent-ready'); ?></strong></label><br>
         <select name="rankagre_aiu_training" id="rankagre_aiu_training" style="width:100%;">
-            <option value="" <?php selected($training, ''); ?>><?php esc_html_e('Hérite du site (robots.txt)', 'rankit-agent-ready'); ?></option>
-            <option value="allow" <?php selected($training, 'allow'); ?>><?php esc_html_e('Autoriser', 'rankit-agent-ready'); ?></option>
-            <option value="disallow" <?php selected($training, 'disallow'); ?>><?php esc_html_e('Refuser', 'rankit-agent-ready'); ?></option>
+            <option value="" <?php selected($training, ''); ?>><?php esc_html_e('Inherit from site (robots.txt)', 'rankit-agent-ready'); ?></option>
+            <option value="allow" <?php selected($training, 'allow'); ?>><?php esc_html_e('Allow', 'rankit-agent-ready'); ?></option>
+            <option value="disallow" <?php selected($training, 'disallow'); ?>><?php esc_html_e('Disallow', 'rankit-agent-ready'); ?></option>
         </select>
     </p>
     <p>
-        <label for="rankagre_aiu_grounding"><strong><?php esc_html_e('Réponses IA citant la page (Bing grounding)', 'rankit-agent-ready'); ?></strong></label><br>
+        <label for="rankagre_aiu_grounding"><strong><?php esc_html_e('AI answers citing the page (Bing grounding)', 'rankit-agent-ready'); ?></strong></label><br>
         <select name="rankagre_aiu_grounding" id="rankagre_aiu_grounding" style="width:100%;">
             <option value="" <?php selected($grounding, ''); ?>>
                 <?php
                 /* translators: %s: libellé du réglage par défaut du site */
-                echo esc_html(sprintf(__('Hérite du site (%s)', 'rankit-agent-ready'), $labels[$s['bing_grounding']]));
+                echo esc_html(sprintf(__('Inherit from site (%s)', 'rankit-agent-ready'), $labels[$s['bing_grounding']]));
                 ?>
             </option>
             <?php foreach ($labels as $value => $label) : ?>
@@ -453,7 +453,7 @@ function rankagre_aiu_render_meta_box(\WP_Post $post): void
         </select>
     </p>
     <p class="description" style="margin-bottom:0;">
-        <?php esc_html_e('Préférences page par page lues par Microsoft Bing à partir du 1er février 2027 (meta Bingbot + en-tête X-Robots-Tag, versions HTML et Markdown). Elles priment sur le robots.txt chez Microsoft uniquement.', 'rankit-agent-ready'); ?>
+        <?php esc_html_e('Per-page preferences read by Microsoft Bing starting February 1, 2027 (Bingbot meta tag + X-Robots-Tag header, HTML and Markdown versions). They take precedence over robots.txt for Microsoft only.', 'rankit-agent-ready'); ?>
     </p>
     <?php
 }
@@ -466,9 +466,9 @@ function rankagre_aiu_render_meta_box(\WP_Post $post): void
 function rankagre_aiu_grounding_labels(): array
 {
     return [
-        'allow'            => __('Autoriser', 'rankit-agent-ready'),
-        'disallowextended' => __('Microsoft uniquement (pas les API tierces)', 'rankit-agent-ready'),
-        'disallow'         => __('Refuser', 'rankit-agent-ready'),
+        'allow'            => __('Allow', 'rankit-agent-ready'),
+        'disallowextended' => __('Microsoft only (not third-party APIs)', 'rankit-agent-ready'),
+        'disallow'         => __('Disallow', 'rankit-agent-ready'),
     ];
 }
 
@@ -539,47 +539,47 @@ function rankagre_aiu_render_section(): void
     <div class="rankagre-cs-section rankagre-aiu-section" id="rankagre-aiu">
         <h2 class="rankagre-cs-title">
             <?php echo wp_kses(function_exists(__NAMESPACE__ . '\\icon') ? icon('sparkles', ['size' => 18]) : '', \RankitAgentReady\kses_svg()); ?>
-            <?php esc_html_e('Préférences d\'usage IA', 'rankit-agent-ready'); ?>
-            <span class="rankagre-cs-badge rankagre-cs-badge-experimental"><?php esc_html_e('signal partagé __usage_ai-training', 'rankit-agent-ready'); ?></span>
+            <?php esc_html_e('AI usage preferences', 'rankit-agent-ready'); ?>
+            <span class="rankagre-cs-badge rankagre-cs-badge-experimental"><?php esc_html_e('shared signal __usage_ai-training', 'rankit-agent-ready'); ?></span>
         </h2>
-        <p class="rankagre-cs-lead"><em><?php esc_html_e('Indépendant de Content-Signal ci-dessus : ce signal est celui annoncé par Google, Microsoft, OpenAI et Anthropic ; Content-Signal est la convention de Cloudflare.', 'rankit-agent-ready'); ?></em></p>
+        <p class="rankagre-cs-lead"><em><?php esc_html_e('Independent from Content-Signal above: this is the signal announced by Google, Microsoft, OpenAI and Anthropic; Content-Signal is Cloudflare\'s convention.', 'rankit-agent-ready'); ?></em></p>
 
         <div style="<?php echo esc_attr($box); ?>">
             <p style="margin:0 0 8px;">
-                <?php esc_html_e('Un signal unique dans robots.txt pour dire si votre contenu peut servir à entraîner les modèles d\'IA générative. Google, Microsoft, OpenAI et Anthropic se sont engagés à le respecter (annonce du 30 octobre 2026) : une seule règle au lieu d\'une par fournisseur.', 'rankit-agent-ready'); ?>
+                <?php esc_html_e('A single signal in robots.txt stating whether your content may be used to train generative AI models. Google, Microsoft, OpenAI and Anthropic have committed to honoring it (announced October 30, 2026): one rule instead of one per provider.', 'rankit-agent-ready'); ?>
             </p>
             <p style="margin:0 0 8px;">
-                <?php esc_html_e('C\'est une préférence d\'USAGE, pas une règle d\'accès : les robots continuent de visiter le site, votre référencement Google et Bing n\'est pas affecté, et vos règles par bot restent inchangées.', 'rankit-agent-ready'); ?>
+                <?php esc_html_e('This is a USAGE preference, not an access rule: crawlers keep visiting the site, your Google and Bing rankings are not affected, and your per-bot rules stay unchanged.', 'rankit-agent-ready'); ?>
             </p>
             <p style="margin:0;font-size:13px;color:#646970;">
-                <?php esc_html_e('Calendrier annoncé : Microsoft à partir du 1er février 2027, Google début 2027, OpenAI dans les prochains mois, Anthropic en cours d\'implémentation. Spécification : brouillon IETF AIPREF (sans statut de standard à ce jour).', 'rankit-agent-ready'); ?>
+                <?php esc_html_e('Announced timeline: Microsoft starting February 1, 2027, Google in early 2027, OpenAI in the coming months, Anthropic currently implementing. Specification: IETF AIPREF draft (not a standard as of today).', 'rankit-agent-ready'); ?>
             </p>
         </div>
 
-            <h3><?php esc_html_e('Entraînement IA (tous fournisseurs)', 'rankit-agent-ready'); ?></h3>
+            <h3><?php esc_html_e('AI training (all providers)', 'rankit-agent-ready'); ?></h3>
             <table class="form-table" role="presentation">
                 <tr>
-                    <th scope="row"><?php esc_html_e('Préférence du site', 'rankit-agent-ready'); ?></th>
+                    <th scope="row"><?php esc_html_e('Site preference', 'rankit-agent-ready'); ?></th>
                     <td>
                         <fieldset>
                             <label><input type="radio" name="<?php echo esc_attr(RANKAGRE_AIU_OPTION); ?>[training]" value="none" <?php checked($s['training'], 'none'); ?> />
-                                <?php esc_html_e('Pas de préférence (rien n\'est ajouté au robots.txt)', 'rankit-agent-ready'); ?></label><br>
+                                <?php esc_html_e('No preference (nothing is added to robots.txt)', 'rankit-agent-ready'); ?></label><br>
                             <label><input type="radio" name="<?php echo esc_attr(RANKAGRE_AIU_OPTION); ?>[training]" value="disallow" <?php checked($s['training'], 'disallow'); ?> />
-                                <?php esc_html_e('Refuser l\'entraînement IA', 'rankit-agent-ready'); ?></label><br>
+                                <?php esc_html_e('Disallow AI training', 'rankit-agent-ready'); ?></label><br>
                             <label><input type="radio" name="<?php echo esc_attr(RANKAGRE_AIU_OPTION); ?>[training]" value="allow" <?php checked($s['training'], 'allow'); ?> />
-                                <?php esc_html_e('Autoriser explicitement l\'entraînement IA', 'rankit-agent-ready'); ?></label>
+                                <?php esc_html_e('Explicitly allow AI training', 'rankit-agent-ready'); ?></label>
                         </fieldset>
-                        <p class="description"><?php esc_html_e('Attention : un « User-agent: * / Disallow: / » existant ne vaut PAS refus d\'entraînement selon la spécification. Seul ce réglage exprime la préférence.', 'rankit-agent-ready'); ?></p>
+                        <p class="description"><?php esc_html_e('Note: an existing “User-agent: * / Disallow: /” does NOT count as a training opt-out under the specification. Only this setting expresses the preference.', 'rankit-agent-ready'); ?></p>
                     </td>
                 </tr>
                 <tr>
-                    <th scope="row"><label for="rankagre-aiu-exceptions"><?php esc_html_e('Exceptions (chemins)', 'rankit-agent-ready'); ?></label></th>
+                    <th scope="row"><label for="rankagre-aiu-exceptions"><?php esc_html_e('Exceptions (paths)', 'rankit-agent-ready'); ?></label></th>
                     <td>
                         <textarea id="rankagre-aiu-exceptions" name="<?php echo esc_attr(RANKAGRE_AIU_OPTION); ?>[exceptions]" rows="4" cols="50" class="code" placeholder="/press-kit/"><?php echo esc_textarea(implode("\n", $s['exceptions'])); ?></textarea>
                         <p class="description">
                             <?php
                             /* translators: %d: nombre maximal de chemins */
-                            echo esc_html(sprintf(__('Un chemin par ligne, commençant par « / » (%d maximum, jokers * et $ admis). Ces chemins reçoivent la préférence inverse : autorisés si vous refusez, refusés si vous autorisez.', 'rankit-agent-ready'), RANKAGRE_AIU_MAX_EXCEPTIONS));
+                            echo esc_html(sprintf(__('One path per line, starting with “/” (%d maximum, * and $ wildcards allowed). These paths get the opposite preference: allowed if you disallow, disallowed if you allow.', 'rankit-agent-ready'), RANKAGRE_AIU_MAX_EXCEPTIONS));
                             ?>
                         </p>
                     </td>
@@ -590,37 +590,37 @@ function rankagre_aiu_render_section(): void
                         <label>
                             <input type="hidden" name="<?php echo esc_attr(RANKAGRE_AIU_OPTION); ?>[keep_gemini]" value="0" />
                             <input type="checkbox" name="<?php echo esc_attr(RANKAGRE_AIU_OPTION); ?>[keep_gemini]" value="1" <?php checked(!empty($s['keep_gemini'])); ?> />
-                            <?php esc_html_e('Rester éligible aux réponses Gemini (recommandé en GEO)', 'rankit-agent-ready'); ?>
+                            <?php esc_html_e('Stay eligible for Gemini answers (recommended for GEO)', 'rankit-agent-ready'); ?>
                         </label>
-                        <p class="description"><?php esc_html_e('S\'applique uniquement si vous refusez l\'entraînement. Google traduit ce refus en refus Google-Extended, qui retire AUSSI vos pages des réponses Gemini (grounding). Cochée, cette option ajoute un groupe « Google-Extended : Allow » : vos pages restent citables dans Gemini, en contrepartie de quoi Google peut les utiliser pour entraîner Gemini (Google ne sépare pas les deux usages).', 'rankit-agent-ready'); ?></p>
+                        <p class="description"><?php esc_html_e('Only applies if you disallow training. Google translates this opt-out into a Google-Extended disallow, which ALSO removes your pages from Gemini answers (grounding). When checked, this option adds a “Google-Extended: Allow” group: your pages remain citable in Gemini, in exchange for which Google may use them to train Gemini (Google does not separate the two uses).', 'rankit-agent-ready'); ?></p>
                     </td>
                 </tr>
             </table>
 
-            <h3><?php esc_html_e('Réponses IA de Microsoft (grounding Bing)', 'rankit-agent-ready'); ?></h3>
+            <h3><?php esc_html_e('Microsoft AI answers (Bing grounding)', 'rankit-agent-ready'); ?></h3>
             <table class="form-table" role="presentation">
                 <tr>
-                    <th scope="row"><label for="rankagre-aiu-grounding"><?php esc_html_e('Préférence par défaut des pages', 'rankit-agent-ready'); ?></label></th>
+                    <th scope="row"><label for="rankagre-aiu-grounding"><?php esc_html_e('Default page preference', 'rankit-agent-ready'); ?></label></th>
                     <td>
                         <select id="rankagre-aiu-grounding" name="<?php echo esc_attr(RANKAGRE_AIU_OPTION); ?>[bing_grounding]">
                             <?php foreach ($labels as $value => $label) : ?>
                                 <option value="<?php echo esc_attr($value); ?>" <?php selected($s['bing_grounding'], $value); ?>><?php echo esc_html($label); ?></option>
                             <?php endforeach; ?>
                         </select>
-                        <p class="description"><?php esc_html_e('Utilisation de vos pages pour composer les réponses de Copilot, Bing AI Mode et Microsoft 365. « Microsoft uniquement » exclut les services de grounding vendus à des tiers (Web IQ, API Foundry). Microsoft avertit que restreindre le grounding réduit la visibilité dans ses expériences IA. Le grounding n\'a pas d\'équivalent dans robots.txt (« There is no site-wide robots.txt grounding preference », Microsoft) : il se règle uniquement page par page, ici pour le défaut du site et dans l\'éditeur pour chaque contenu. Émis en meta Bingbot et en X-Robots-Tag. L\'entraînement, lui, est lu par Bing dans le signal partagé robots.txt ci-dessus (une directive ai-training par page le surcharge).', 'rankit-agent-ready'); ?></p>
+                        <p class="description"><?php esc_html_e('How your pages may be used to compose Copilot, Bing AI Mode and Microsoft 365 answers. “Microsoft only” excludes grounding services sold to third parties (Web IQ, API Foundry). Microsoft warns that restricting grounding reduces visibility in its AI experiences. Grounding has no robots.txt equivalent (“There is no site-wide robots.txt grounding preference”, Microsoft): it is set per page only — here as the site default, and per content in the editor. Emitted as a Bingbot meta tag and as X-Robots-Tag. Training, on the other hand, is read by Bing from the shared robots.txt signal above (a per-page ai-training directive overrides it).', 'rankit-agent-ready'); ?></p>
                     </td>
                 </tr>
             </table>
 
-        <h3><?php esc_html_e('Aperçu robots.txt', 'rankit-agent-ready'); ?></h3>
+        <h3><?php esc_html_e('robots.txt preview', 'rankit-agent-ready'); ?></h3>
         <?php $preview = rankagre_aiu_robots_block(); ?>
         <?php if ($preview === '') : ?>
-            <p class="description"><?php esc_html_e('Aucune ligne ajoutée : aucune préférence d\'entraînement n\'est exprimée.', 'rankit-agent-ready'); ?></p>
+            <p class="description"><?php esc_html_e('No lines added: no training preference is expressed.', 'rankit-agent-ready'); ?></p>
         <?php else : ?>
             <pre style="background:#fff;border:1px solid #dcdcde;padding:12px;max-width:760px;overflow:auto;"><?php echo esc_html(trim($preview)); ?></pre>
         <?php endif; ?>
 
-        <h3><?php esc_html_e('Diagnostic', 'rankit-agent-ready'); ?></h3>
+        <h3><?php esc_html_e('Diagnostics', 'rankit-agent-ready'); ?></h3>
         <?php rankagre_aiu_render_diagnostics(); ?>
     </div>
     <?php
@@ -641,27 +641,27 @@ function rankagre_aiu_static_checks(): array
     $checks = [];
 
     if (!apply_filters('rankagre_extend_robots_txt', true)) {
-        $checks[] = ['level' => 'error', 'msg' => __('L\'extension du robots.txt est désactivée dans les réglages du plugin : le signal partagé ne sera pas publié.', 'rankit-agent-ready')];
+        $checks[] = ['level' => 'error', 'msg' => __('robots.txt extension is disabled in the plugin settings: the shared signal will not be published.', 'rankit-agent-ready')];
     }
 
     if (function_exists(__NAMESPACE__ . '\\detect_physical_robots_txt')) {
         $info = detect_physical_robots_txt();
         if (!empty($info['exists']) && empty($info['has_rankagre_block'])) {
-            $checks[] = ['level' => $s['training'] === 'none' ? 'info' : 'error', 'msg' => __('Un fichier robots.txt physique existe à la racine : il court-circuite le robots.txt de WordPress, le signal partagé n\'y figurera pas tant que vous ne l\'aurez pas ajouté. Copiez le contenu proposé (Rankit Agent Ready → Réglages, onglet Découverte IA) dans votre fichier.', 'rankit-agent-ready')];
+            $checks[] = ['level' => $s['training'] === 'none' ? 'info' : 'error', 'msg' => __('A physical robots.txt file exists at the site root: it bypasses the WordPress robots.txt, so the shared signal will not appear until you add it. Copy the suggested content (Rankit Agent Ready → Settings, AI Discovery tab) into your file.', 'rankit-agent-ready')];
         } elseif (!empty($info['exists']) && empty($info['writable']) && $s['training'] !== 'none') {
-            $checks[] = ['level' => 'warning', 'msg' => __('Le robots.txt physique géré par le plugin n\'est pas accessible en écriture : la préférence n\'a pas pu y être mise à jour.', 'rankit-agent-ready')];
+            $checks[] = ['level' => 'warning', 'msg' => __('The physical robots.txt managed by the plugin is not writable: the preference could not be updated in it.', 'rankit-agent-ready')];
         }
     }
 
     if ($s['training'] === 'disallow' && empty($s['keep_gemini'])) {
-        $checks[] = ['level' => 'warning', 'msg' => __('Refus sans l\'option Gemini : chez Google, ce refus retirera aussi vos pages des réponses Gemini (Gemini Apps, Vertex AI), pas seulement de l\'entraînement.', 'rankit-agent-ready')];
+        $checks[] = ['level' => 'warning', 'msg' => __('Disallow without the Gemini option: at Google, this opt-out will also remove your pages from Gemini answers (Gemini Apps, Vertex AI), not just from training.', 'rankit-agent-ready')];
     }
     if ($s['training'] === 'disallow' && !empty($s['keep_gemini']) && rankagre_aiu_google_extended_blocked()) {
-        $checks[] = ['level' => 'warning', 'msg' => __('Google-Extended est bloqué dans votre politique d\'accès aux bots : le groupe « Google-Extended : Allow » n\'est pas émis pour ne pas annuler ce blocage. Retirez Google-Extended de la liste des bots bloqués si vous voulez rester éligible à Gemini.', 'rankit-agent-ready')];
+        $checks[] = ['level' => 'warning', 'msg' => __('Google-Extended is blocked in your bot access policy: the “Google-Extended: Allow” group is not emitted so as not to cancel that block. Remove Google-Extended from the blocked bots list if you want to stay eligible for Gemini.', 'rankit-agent-ready')];
     }
 
     if (empty($checks)) {
-        $checks[] = ['level' => 'ok', 'msg' => __('Configuration cohérente.', 'rankit-agent-ready')];
+        $checks[] = ['level' => 'ok', 'msg' => __('Configuration is consistent.', 'rankit-agent-ready')];
     }
     return $checks;
 }
@@ -685,19 +685,19 @@ function rankagre_aiu_live_checks(): array
     // 1. robots.txt réellement servi.
     $res = wp_remote_get(home_url('/robots.txt'), $args);
     if (is_wp_error($res) || (int) wp_remote_retrieve_response_code($res) !== 200) {
-        $checks[] = ['level' => 'warning', 'msg' => __('Impossible de lire /robots.txt depuis le serveur (requête en boucle locale refusée) : vérification manuelle conseillée.', 'rankit-agent-ready')];
+        $checks[] = ['level' => 'warning', 'msg' => __('Unable to read /robots.txt from the server (local loopback request refused): manual check recommended.', 'rankit-agent-ready')];
     } else {
         $robots    = (string) wp_remote_retrieve_body($res);
         $has_token = (bool) preg_match('/^\s*user-agent\s*:\s*' . preg_quote(RANKAGRE_AIU_TOKEN, '/') . '\s*$/mi', $robots);
         if ($s['training'] !== 'none' && !$has_token) {
-            $checks[] = ['level' => 'error', 'msg' => __('Le robots.txt servi ne contient pas le groupe __usage_ai-training (cache, fichier physique ou autre plugin). Videz les caches puis relancez le diagnostic.', 'rankit-agent-ready')];
+            $checks[] = ['level' => 'error', 'msg' => __('The served robots.txt does not contain the __usage_ai-training group (cache, physical file or another plugin). Clear the caches, then run the diagnostics again.', 'rankit-agent-ready')];
         } elseif ($s['training'] !== 'none') {
-            $checks[] = ['level' => 'ok', 'msg' => __('Le robots.txt servi contient bien le groupe __usage_ai-training.', 'rankit-agent-ready')];
+            $checks[] = ['level' => 'ok', 'msg' => __('The served robots.txt does contain the __usage_ai-training group.', 'rankit-agent-ready')];
         } elseif ($has_token) {
-            $checks[] = ['level' => 'info', 'msg' => __('Le robots.txt servi contient un groupe __usage_ai-training qui ne vient pas de ce réglage (fichier physique ou autre plugin).', 'rankit-agent-ready')];
+            $checks[] = ['level' => 'info', 'msg' => __('The served robots.txt contains a __usage_ai-training group that does not come from this setting (physical file or another plugin).', 'rankit-agent-ready')];
         }
         if ($s['training'] === 'none' && rankagre_aiu_wildcard_disallows_all($robots)) {
-            $checks[] = ['level' => 'warning', 'msg' => __('Votre robots.txt bloque tout pour « User-agent: * », mais cela n\'exprime AUCUNE préférence d\'entraînement selon la spécification. Choisissez « Refuser l\'entraînement IA » si c\'est votre intention.', 'rankit-agent-ready')];
+            $checks[] = ['level' => 'warning', 'msg' => __('Your robots.txt blocks everything for “User-agent: *”, but under the specification this expresses NO training preference. Choose “Disallow AI training” if that is your intent.', 'rankit-agent-ready')];
         }
     }
 
@@ -716,20 +716,20 @@ function rankagre_aiu_live_checks(): array
         if ($legacy) {
             $has_new = $s['training'] !== 'none' || $s['bing_grounding'] !== 'allow';
             $checks[] = $has_new
-                ? ['level' => 'warning', 'msg' => __('NoArchive ou NoCache détecté sur la page d\'accueil. Comme de nouvelles préférences sont publiées, Microsoft les ignorera dès qu\'il les détectera : vérifiez que l\'entraînement et le grounding choisis ci-dessus reproduisent bien la restriction que vous obteniez avec NoArchive/NoCache.', 'rankit-agent-ready')]
-                : ['level' => 'warning', 'msg' => __('NoArchive ou NoCache détecté sur la page d\'accueil. Microsoft cessera de les lire comme préférences IA après le 1er mars 2027. Pour conserver votre restriction, définissez explicitement l\'entraînement et le grounding ci-dessus.', 'rankit-agent-ready')];
+                ? ['level' => 'warning', 'msg' => __('NoArchive or NoCache detected on the homepage. Since new preferences are being published, Microsoft will ignore them as soon as it detects these: make sure the training and grounding settings chosen above reproduce the restriction you had with NoArchive/NoCache.', 'rankit-agent-ready')]
+                : ['level' => 'warning', 'msg' => __('NoArchive or NoCache detected on the homepage. Microsoft will stop reading them as AI preferences after March 1, 2027. To keep your restriction, explicitly set training and grounding above.', 'rankit-agent-ready')];
         }
         $expected = rankagre_aiu_bing_directives(null);
         if (!empty($expected)) {
             $found = stripos($body, 'name="Bingbot" content="' . $expected[0] . '"') !== false;
             $checks[] = $found
-                ? ['level' => 'ok', 'msg' => __('La meta Bingbot est bien présente dans le HTML de la page d\'accueil.', 'rankit-agent-ready')]
-                : ['level' => 'warning', 'msg' => __('La meta Bingbot attendue est absente du HTML de la page d\'accueil : videz le cache de pages, puis relancez le diagnostic.', 'rankit-agent-ready')];
+                ? ['level' => 'ok', 'msg' => __('The Bingbot meta tag is present in the homepage HTML.', 'rankit-agent-ready')]
+                : ['level' => 'warning', 'msg' => __('The expected Bingbot meta tag is missing from the homepage HTML: clear the page cache, then run the diagnostics again.', 'rankit-agent-ready')];
         }
     }
 
     if (empty($checks)) {
-        $checks[] = ['level' => 'ok', 'msg' => __('Aucun problème détecté en conditions réelles.', 'rankit-agent-ready')];
+        $checks[] = ['level' => 'ok', 'msg' => __('No issues detected under real conditions.', 'rankit-agent-ready')];
     }
     return $checks;
 }
@@ -796,5 +796,5 @@ function rankagre_aiu_render_diagnostics(): void
         add_query_arg(['page' => 'rankit-agent-ready', 'rankagre_aiu_diag' => '1'], admin_url('admin.php')) . '#rankagre-aiu',
         'rankagre_aiu_diag'
     );
-    echo '<p><a class="button" href="' . esc_url($url) . '">' . esc_html__('Vérifier en conditions réelles (robots.txt servi, page d\'accueil)', 'rankit-agent-ready') . '</a></p>';
+    echo '<p><a class="button" href="' . esc_url($url) . '">' . esc_html__('Check under real conditions (served robots.txt, homepage)', 'rankit-agent-ready') . '</a></p>';
 }
